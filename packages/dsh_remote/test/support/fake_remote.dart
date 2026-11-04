@@ -786,6 +786,8 @@ class FakeRemoteHost {
   final List<String> rpcMethods = [];
   final List<Map<String, Object?>> openedStreamParams = [];
   Future<Map<String, Object?>> Function(Map<String, Object?>)? transferRead;
+  /// Holds an open reply after the Host has registered its incoming transfer.
+  Future<void> Function(String transferId)? beforeTransferOpenResponse;
 
   /// Responses above this many bytes answer RESPONSE_TOO_LARGE on the
   /// direct path (forces the transfer path).
@@ -1104,6 +1106,8 @@ class FakeRemoteHost {
           'totalChunks': params['totalChunks'],
           'chunks': <List<int>>[],
         };
+        final beforeOpenResponse = beforeTransferOpenResponse;
+        if (beforeOpenResponse != null) await beforeOpenResponse(params['transferId']! as String);
         respond({'opened': true, 'transferId': params['transferId']});
       case 'harness.remote.transfer.chunk':
         final transfer = connection.transfers[params['transferId']]!;
