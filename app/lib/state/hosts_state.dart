@@ -609,6 +609,16 @@ class RelayAccountController extends AsyncNotifier<RelayAccountState> {
     await future;
   }
 
+  /// Binds this device with a one-time authorization code. Same contract as
+  /// [signInWithPassword]: switch the server first, then call this.
+  Future<void> signInWithCode(String code) async {
+    final backend = _backend;
+    ref.read(readListCredentialEpochProvider.notifier).advance();
+    await backend.loginWithCode(code.trim().toUpperCase());
+    ref.invalidateSelf();
+    await future;
+  }
+
   Future<void> logout() async {
     final backend = _backend;
     _cancelPendingLogin();

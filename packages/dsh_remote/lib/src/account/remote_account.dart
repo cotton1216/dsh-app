@@ -23,6 +23,13 @@ import '../transport/webrtc_transport.dart';
 import '../util/bytes.dart';
 import 'secret_store.dart';
 
+/// Sentinel account label for a device bound with an authorization code.
+///
+/// The Server deliberately does not disclose which account a code belonged to,
+/// so the client stores this marker instead of a name; the UI maps it to a
+/// localized label.
+const codeAccountLabel = 'code';
+
 /// The signed-in account on one Server.
 class RemoteUser {
   const RemoteUser({required this.account, required this.deviceId, required this.serverUrl, this.provider});
@@ -456,6 +463,44 @@ class RemoteAccount {
   Future<RemoteUser> loginWithPassword(String email, String password) => _guard(() async {
     final login = await api.loginWithPassword(email, password);
     return _registerWithAccountToken(login.token, login.account, provider: 'password');
+  });
+
+  /// Bind this device with a one-time authorization code.
+  ///
+  /// This is the path for Servers whose identity provider does not allow
+  /// password sign-in (for example an enterprise IAM that only accepts its own
+  /// browser sign-in): an already signed-in device mints a short code and this
+  /// device redeems it, so no account credential is ever stored here.
+  ///
+  /// The returned account label is the sentinel `code`, because the code carries
+  /// the account and the Server never discloses which one it was.
+  Future<RemoteUser> loginWithCode(String code) => _guard(() async {
+    final normalized = code.trim().toUpperCase();
+    if (normalized.isEmpty) {
+      throw const RemoteApiException('INVALID_MESSAGE', 'An authorization code is required.');
+    }
+    await _restore();
+    var identity = await _ensureIdentity();
+    DeviceTokenPair tokens;
+    try {
+      tokens = await api.redeemRegistrationCode(normalized, _descriptor(identity));
+    } on RemoteApiException catch (error) {
+      // Same recovery as password sign-in: a revoked or conflicting identity is
+      // replaced, because redeeming a code is an explicit re-authorization.
+      // The code was not consumed on these paths, so retrying it is safe.
+      if (error.code != 'DEVICE_REVOKED' && error.code != 'PEER_IDENTITY_MISMATCH') rethrow;
+      identity = await _ensureIdentity(rotate: true);
+      tokens = await api.redeemRegistrationCode(normalized, _descriptor(identity));
+    }
+    await _saveCredentials(
+      _Credentials.fromTokens(identity.deviceId, codeAccountLabel, tokens, provider: codeAccountLabel),
+    );
+    return RemoteUser(
+      account: codeAccountLabel,
+      deviceId: identity.deviceId,
+      serverUrl: serverUrl,
+      provider: codeAccountLabel,
+    );
   });
 
   Future<RemoteUser> _registerWithAccountToken(

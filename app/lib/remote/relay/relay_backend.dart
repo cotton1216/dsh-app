@@ -134,6 +134,13 @@ abstract class RelayBackend {
   /// Email + password: self-hosted servers (and invited accounts).
   Future<RelayUser> loginWithPassword(String email, String password);
 
+  /// Bind this device with a one-time authorization code minted elsewhere.
+  ///
+  /// Used when the Server's identity provider refuses password sign-in (an
+  /// enterprise IAM that only allows its own browser sign-in): the phone never
+  /// sees an account credential at all.
+  Future<RelayUser> loginWithCode(String code);
+
   Future<void> logout();
 
   /// Hosts on the account with live presence. [refresh] bypasses caches.
@@ -193,6 +200,9 @@ class UnavailableRelayBackend implements RelayBackend {
 
   @override
   Future<RelayUser> loginWithPassword(String email, String password) => Future.error(_error);
+
+  @override
+  Future<RelayUser> loginWithCode(String code) => Future.error(_error);
 
   @override
   Future<void> logout() async {}

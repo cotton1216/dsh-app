@@ -432,6 +432,21 @@ class RemoteServerApi {
     );
   }
 
+  /// `POST /api/v1/devices/register-with-code` — bind this device with a
+  /// one-time authorization code minted by an already signed-in device.
+  ///
+  /// The account is carried by the code, so no e-mail or password is involved.
+  Future<DeviceTokenPair> redeemRegistrationCode(String code, DeviceDescriptor device) async {
+    device.validate();
+    return DeviceTokenPair.parse(
+      await _request(
+        'POST',
+        '/api/v1/devices/register-with-code',
+        body: {'v': 1, 'code': code.trim().toUpperCase(), 'device': device.toJson()},
+      ),
+    );
+  }
+
   /// `POST /api/v1/auth/refresh` (rotates the refresh token).
   Future<DeviceTokenPair> refresh(String deviceId, String refreshToken) async => DeviceTokenPair.parse(
     await _request('POST', '/api/v1/auth/refresh', body: {'deviceId': deviceId, 'refreshToken': refreshToken}),

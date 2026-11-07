@@ -24536,6 +24536,42 @@ abstract class L10n {
   /// **'最近观测'**
   String get remoteNetworkObservedAt;
 
+  /// No description provided for @remoteAuthModePassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'邮箱密码'**
+  String get remoteAuthModePassword;
+
+  /// No description provided for @remoteAuthModeCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'授权码'**
+  String get remoteAuthModeCode;
+
+  /// No description provided for @remoteAuthCodeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备授权码'**
+  String get remoteAuthCodeLabel;
+
+  /// No description provided for @remoteAuthCodeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在已登录的电脑上生成，10 分钟内有效、只能用一次。'**
+  String get remoteAuthCodeHint;
+
+  /// No description provided for @remoteAuthCodeRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入设备授权码。'**
+  String get remoteAuthCodeRequired;
+
+  /// No description provided for @remoteCodeBoundAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'授权码绑定'**
+  String get remoteCodeBoundAccount;
+
   /// No description provided for @riskDontShowAgain.
   ///
   /// In zh, this message translates to:

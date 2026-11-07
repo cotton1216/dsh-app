@@ -14126,6 +14126,24 @@ class L10nEn extends L10n {
   String get remoteNetworkObservedAt => 'Last checked';
 
   @override
+  String get remoteAuthModePassword => 'Email & password';
+
+  @override
+  String get remoteAuthModeCode => 'Authorization code';
+
+  @override
+  String get remoteAuthCodeLabel => 'Device authorization code';
+
+  @override
+  String get remoteAuthCodeHint => 'Generate it on a signed-in computer. Valid for 10 minutes and single use.';
+
+  @override
+  String get remoteAuthCodeRequired => 'Enter the device authorization code.';
+
+  @override
+  String get remoteCodeBoundAccount => 'Bound by code';
+
+  @override
   String get riskDontShowAgain => 'Don’t show again';
 
   @override

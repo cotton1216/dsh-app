@@ -13431,6 +13431,24 @@ class L10nZh extends L10n {
   String get remoteNetworkObservedAt => '最近观测';
 
   @override
+  String get remoteAuthModePassword => '邮箱密码';
+
+  @override
+  String get remoteAuthModeCode => '授权码';
+
+  @override
+  String get remoteAuthCodeLabel => '设备授权码';
+
+  @override
+  String get remoteAuthCodeHint => '在已登录的电脑上生成，10 分钟内有效、只能用一次。';
+
+  @override
+  String get remoteAuthCodeRequired => '请输入设备授权码。';
+
+  @override
+  String get remoteCodeBoundAccount => '授权码绑定';
+
+  @override
   String get riskDontShowAgain => '不再提示';
 
   @override

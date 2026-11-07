@@ -33,6 +33,9 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
   );
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  /// `false` = e-mail + password, `true` = one-time authorization code.
+  bool _useCode = false;
   bool _busy = false;
   String? _error;
 
@@ -41,12 +44,22 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
     _server.dispose();
     _email.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
   Future<void> _login() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (_server.text.trim().isEmpty || _email.text.trim().isEmpty || _password.text.isEmpty) {
+    if (_server.text.trim().isEmpty) {
+      setState(() => _error = context.l10n.remoteRelayLoginRequired);
+      return;
+    }
+    if (_useCode) {
+      if (_code.text.trim().isEmpty) {
+        setState(() => _error = context.l10n.remoteAuthCodeRequired);
+        return;
+      }
+    } else if (_email.text.trim().isEmpty || _password.text.isEmpty) {
       setState(() => _error = context.l10n.remoteRelayLoginRequired);
       return;
     }
@@ -58,7 +71,11 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
       // Two steps on purpose: the backend provider watches the server, so the
       // server controller must not reach for the backend itself.
       await ref.read(relayServerProvider.notifier).setServer(_server.text);
-      await ref.read(relayAccountProvider.notifier).signInWithPassword(_email.text, _password.text);
+      if (_useCode) {
+        await ref.read(relayAccountProvider.notifier).signInWithCode(_code.text);
+      } else {
+        await ref.read(relayAccountProvider.notifier).signInWithPassword(_email.text, _password.text);
+      }
       if (mounted) Navigator.of(context).pop();
     } on HostLinkError catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -110,24 +127,56 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
                         hintText: 'https://remote.example.com',
                       ),
                     ),
-                    TextField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autocorrect: false,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(labelText: l10n.remoteEmail),
+                    SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment(value: false, label: Text(l10n.remoteAuthModePassword)),
+                        ButtonSegment(value: true, label: Text(l10n.remoteAuthModeCode)),
+                      ],
+                      selected: {_useCode},
+                      showSelectedIcon: false,
+                      onSelectionChanged: _busy
+                          ? null
+                          : (selection) => setState(() {
+                                _useCode = selection.first;
+                                _error = null;
+                              }),
                     ),
-                    TextField(
-                      controller: _password,
-                      obscureText: true,
-                      obscuringCharacter: '•',
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      autofillHints: const [AutofillHints.password],
-                      onSubmitted: (_) => _login(),
-                      decoration: InputDecoration(labelText: l10n.remotePassword),
-                    ),
+                    if (_useCode)
+                      TextField(
+                        controller: _code,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textCapitalization: TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _login(),
+                        style: AppType.mono(size: 16, color: theme.colorScheme.onSurface, height: 1.4),
+                        decoration: InputDecoration(
+                          labelText: l10n.remoteAuthCodeLabel,
+                          hintText: 'XXXX-XXXX',
+                          helperText: l10n.remoteAuthCodeHint,
+                          helperMaxLines: 2,
+                        ),
+                      )
+                    else ...[
+                      TextField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: InputDecoration(labelText: l10n.remoteEmail),
+                      ),
+                      TextField(
+                        controller: _password,
+                        obscureText: true,
+                        obscuringCharacter: '•',
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        autofillHints: const [AutofillHints.password],
+                        onSubmitted: (_) => _login(),
+                        decoration: InputDecoration(labelText: l10n.remotePassword),
+                      ),
+                    ],
                     if (_error case final e?) Text(e, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
                     FilledButton(
                       onPressed: _busy ? null : _login,

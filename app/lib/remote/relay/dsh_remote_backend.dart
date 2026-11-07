@@ -141,6 +141,20 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend {
   }
 
   @override
+  Future<RelayUser> loginWithCode(String code) async {
+    try {
+      final user = await account.loginWithCode(code);
+      return RelayUser(
+        id: user.deviceId,
+        displayName: appL10n.remoteCodeBoundAccount,
+        provider: user.provider,
+      );
+    } on remote.RemoteConnectException catch (e) {
+      throw describe(e.failure);
+    }
+  }
+
+  @override
   Future<void> logout() => _map(() => account.logout());
 
   @override

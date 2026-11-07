@@ -443,5 +443,11 @@
   "remoteNetworkFallbackTurnTimeout": "TURN timed out; using Relay.",
   "remoteNetworkFallbackPathUnverified": "The WebRTC route type hasn’t been confirmed.",
   "remoteNetworkSnapshotHint": "Shows the last confirmed route and latency. Refresh to check again.",
-  "remoteNetworkObservedAt": "Last checked"
+  "remoteNetworkObservedAt": "Last checked",
+  "remoteAuthModePassword": "Email & password",
+  "remoteAuthModeCode": "Authorization code",
+  "remoteAuthCodeLabel": "Device authorization code",
+  "remoteAuthCodeHint": "Generate it on a signed-in computer. Valid for 10 minutes and single use.",
+  "remoteAuthCodeRequired": "Enter the device authorization code.",
+  "remoteCodeBoundAccount": "Bound by code"
 }

@@ -23,7 +23,7 @@ library;
 export 'package:dsh_client/dsh_client.dart';
 
 export 'src/account/remote_account.dart'
-    show HostTrustPrompt, RemoteAccount, RemoteHost, RemoteHostTrust, RemoteLogin, RemoteUser;
+    show HostTrustPrompt, RemoteAccount, RemoteHost, RemoteHostTrust, RemoteLogin, RemoteUser, codeAccountLabel;
 export 'src/account/secret_store.dart';
 export 'src/carrier/tunnel_carrier.dart';
 export 'src/channel/rpc_client.dart';
