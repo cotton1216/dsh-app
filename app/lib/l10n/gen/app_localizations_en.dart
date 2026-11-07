@@ -13389,7 +13389,7 @@ class L10nEn extends L10n {
   String get remoteManageHosts => 'Manage remote hosts';
 
   @override
-  String get remoteConnectionMethods => 'Via SSH or DSH Remote';
+  String get remoteConnectionMethods => 'Via Ruyi AI';
 
   @override
   String get remoteRelayLoginRequired => 'Enter the server address, email and password';

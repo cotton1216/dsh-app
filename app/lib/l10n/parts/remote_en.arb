@@ -227,7 +227,7 @@
   "remoteRelaySwitchWarning": "DSH Remote connects to one host at a time. Switching disconnects the previous host.",
   "remoteConnectComputer": "Connect a computer or server",
   "remoteManageHosts": "Manage remote hosts",
-  "remoteConnectionMethods": "Via SSH or DSH Remote",
+  "remoteConnectionMethods": "Via Ruyi AI",
   "remoteRelayLoginRequired": "Enter the server address, email and password",
   "remoteErrSignIn": "Couldn’t sign in",
   "remoteSelfHostedServer": "Self-hosted server",

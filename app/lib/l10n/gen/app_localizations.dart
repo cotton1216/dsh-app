@@ -23321,7 +23321,7 @@ abstract class L10n {
   /// No description provided for @remoteConnectionMethods.
   ///
   /// In zh, this message translates to:
-  /// **'通过 SSH 或 DSH Remote'**
+  /// **'通过如意 AI 连接'**
   String get remoteConnectionMethods;
 
   /// No description provided for @remoteRelayLoginRequired.

@@ -12754,7 +12754,7 @@ class L10nZh extends L10n {
   String get remoteManageHosts => '管理远程主机';
 
   @override
-  String get remoteConnectionMethods => '通过 SSH 或 DSH Remote';
+  String get remoteConnectionMethods => '通过如意 AI 连接';
 
   @override
   String get remoteRelayLoginRequired => '填写服务器地址、邮箱和密码';
