@@ -14,9 +14,9 @@ abstract final class AppInfo {
     return parts.length == 2 ? '${parts[0]} (${parts[1]})' : version;
   }
 
-  /// The app's name as the phone shows it: launcher, Recents, notifications, system
-  /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
-  static const name = 'DSH Go';
+  /// 手机上的应用名：桌面图标、多任务、通知、系统设置、许可页。
+  /// 与 `AndroidManifest.xml` 的 `android:label`、iOS 的 `CFBundleDisplayName` 保持一致。
+  static const name = '如意 AI';
 
   /// The in-app wordmark: the drawer's lockup, the welcome page and the brand mark's
   /// spoken label.

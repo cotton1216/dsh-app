@@ -23525,44 +23525,8 @@ abstract class L10n {
   /// No description provided for @remoteRelaySignInHelp.
   ///
   /// In zh, this message translates to:
-  /// **'无需配置网络，连接端到端加密'**
+  /// **'用公司账号登录，手机直接连上电脑'**
   String get remoteRelaySignInHelp;
-
-  /// No description provided for @remoteBrowserSignIn.
-  ///
-  /// In zh, this message translates to:
-  /// **'在浏览器中登录'**
-  String get remoteBrowserSignIn;
-
-  /// No description provided for @remoteSignInWithProvider.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用 {provider} 登录'**
-  String remoteSignInWithProvider(String provider);
-
-  /// No description provided for @remoteComingSoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'即将接入'**
-  String get remoteComingSoon;
-
-  /// No description provided for @remoteSelfHostedEmailSignIn.
-  ///
-  /// In zh, this message translates to:
-  /// **'自建服务器 · 邮箱登录'**
-  String get remoteSelfHostedEmailSignIn;
-
-  /// No description provided for @remoteBrowserSignInPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'在浏览器里完成登录…'**
-  String get remoteBrowserSignInPending;
-
-  /// No description provided for @remoteCopySignInLink.
-  ///
-  /// In zh, this message translates to:
-  /// **'复制登录链接'**
-  String get remoteCopySignInLink;
 
   /// No description provided for @remoteSshAddressRequired.
   ///
@@ -24521,7 +24485,7 @@ abstract class L10n {
   /// No description provided for @remoteScanConnect.
   ///
   /// In zh, this message translates to:
-  /// **'扫码连接'**
+  /// **'扫码登录'**
   String get remoteScanConnect;
 
   /// No description provided for @remoteScanHint.
@@ -24619,6 +24583,30 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'IAM 账号登录'**
   String get remoteIamSignIn;
+
+  /// No description provided for @remoteSshHosts.
+  ///
+  /// In zh, this message translates to:
+  /// **'SSH 主机'**
+  String get remoteSshHosts;
+
+  /// No description provided for @remoteSshRequirements.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要那台主机开着 SSH，并装好 DSH'**
+  String get remoteSshRequirements;
+
+  /// No description provided for @remoteSshDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'不经过第三方服务器'**
+  String get remoteSshDirect;
+
+  /// No description provided for @remoteCodeSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'授权码登录'**
+  String get remoteCodeSignIn;
 
   /// No description provided for @riskDontShowAgain.
   ///
@@ -25447,6 +25435,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'统计,使用统计,匿名,隐私,数据,改进,遥测,分析'**
   String get searchKwUsageStats;
+
+  /// No description provided for @searchKwAddSshHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'SSH,添加主机,连接电脑'**
+  String get searchKwAddSshHost;
 
   /// No description provided for @shellDeletePermanently.
   ///

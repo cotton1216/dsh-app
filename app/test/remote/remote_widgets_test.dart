@@ -97,24 +97,21 @@ void main() {
     expect(find.text('连接如意 AI'), findsOneWidget);
   });
 
-  testWidgets('signed-out card offers one button per sign-in provider, GitHub first', (tester) async {
+  testWidgets('未登录时只给三条入口：IAM 主按钮、扫码、授权码', (tester) async {
     relay.user = null;
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    for (final provider in ['GitHub', '知乎', 'Google']) {
-      expect(find.widgetWithText(FilledButton, '使用 $provider 登录'), findsOneWidget);
-    }
+    // 主路径：IAM 单点登录，独占一行填充按钮。
+    expect(find.widgetWithText(FilledButton, 'IAM 账号登录'), findsOneWidget);
+    // 两条备用入口并排在它下面。
+    expect(find.widgetWithText(OutlinedButton, '扫码登录'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '授权码登录'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('使用 GitHub 登录')).dy,
-      lessThan(tester.getTopLeft(find.text('使用 知乎 登录')).dy),
+      tester.getTopLeft(find.text('IAM 账号登录')).dy,
+      lessThan(tester.getTopLeft(find.text('扫码登录')).dy),
     );
-    await tester.tap(find.text('使用 GitHub 登录'));
-    await tester.pump();
-    expect(relay.loginProviderIds, ['github']);
-    // Let the flow finish so nothing keeps the controller alive after teardown.
-    relay.pendingLogin!.complete(sampleRelayUser);
-    await frames(tester, 4);
-    expect(relay.user?.provider, 'github');
+    // 浏览器登录（托管服务商那条）已不再出现在这张卡上。
+    expect(find.text('在浏览器中登录'), findsNothing);
   });
 
   testWidgets('host-list failure shows retry rather than the empty account copy', (tester) async {
@@ -208,7 +205,10 @@ void main() {
     relay.user = null;
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('自建服务器 · 邮箱登录'));
+    await tester.tap(find.text('授权码登录'));
+    await frames(tester);
+    // 该入口默认落在授权码页签上，这里要测邮箱密码，先切过去。
+    await tester.tap(find.text('邮箱密码'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'remote.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');
@@ -224,7 +224,9 @@ void main() {
     relay.user = null;
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('自建服务器 · 邮箱登录'));
+    await tester.tap(find.text('授权码登录'));
+    await frames(tester);
+    await tester.tap(find.text('邮箱密码'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'http://public.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');

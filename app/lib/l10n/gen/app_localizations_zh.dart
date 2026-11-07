@@ -12864,27 +12864,7 @@ class L10nZh extends L10n {
   String get remoteRelaySignInTitle => '连接如意 AI';
 
   @override
-  String get remoteRelaySignInHelp => '无需配置网络，连接端到端加密';
-
-  @override
-  String get remoteBrowserSignIn => '在浏览器中登录';
-
-  @override
-  String remoteSignInWithProvider(String provider) {
-    return '使用 $provider 登录';
-  }
-
-  @override
-  String get remoteComingSoon => '即将接入';
-
-  @override
-  String get remoteSelfHostedEmailSignIn => '自建服务器 · 邮箱登录';
-
-  @override
-  String get remoteBrowserSignInPending => '在浏览器里完成登录…';
-
-  @override
-  String get remoteCopySignInLink => '复制登录链接';
+  String get remoteRelaySignInHelp => '用公司账号登录，手机直接连上电脑';
 
   @override
   String get remoteSshAddressRequired => '填写主机地址（IP 或域名）';
@@ -13418,7 +13398,7 @@ class L10nZh extends L10n {
   String get remoteCodeBoundAccount => '授权码绑定';
 
   @override
-  String get remoteScanConnect => '扫码连接';
+  String get remoteScanConnect => '扫码登录';
 
   @override
   String get remoteScanHint => '扫描电脑上的配对二维码，确认服务器后完成绑定；再选择电脑并确认指纹进行连接。';
@@ -13467,6 +13447,18 @@ class L10nZh extends L10n {
 
   @override
   String get remoteIamSignIn => 'IAM 账号登录';
+
+  @override
+  String get remoteSshHosts => 'SSH 主机';
+
+  @override
+  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好 DSH';
+
+  @override
+  String get remoteSshDirect => '不经过第三方服务器';
+
+  @override
+  String get remoteCodeSignIn => '授权码登录';
 
   @override
   String get riskDontShowAgain => '不再提示';
@@ -13891,6 +13883,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwUsageStats => '统计,使用统计,匿名,隐私,数据,改进,遥测,分析';
+
+  @override
+  String get searchKwAddSshHost => 'SSH,添加主机,连接电脑';
 
   @override
   String get shellDeletePermanently => '永久删除';

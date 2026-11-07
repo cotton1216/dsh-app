@@ -112,5 +112,6 @@
   "searchKwWebCollapse": "work steps,collapse,web",
   "searchKwWebBusySend": "send,queue,while AI works",
   "searchKwPluginsMarket": "plugin market,install plugins,marketplace",
-  "searchKwUsageStats": "statistics,stats,usage data,analytics,telemetry,anonymous,privacy,data"
+  "searchKwUsageStats": "statistics,stats,usage data,analytics,telemetry,anonymous,privacy,data",
+  "searchKwAddSshHost": "ssh,add host,connect computer"
 }

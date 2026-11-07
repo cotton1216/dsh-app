@@ -10,17 +10,24 @@ import '../theme/theme.dart';
 /// Advanced: sign in to a self-hosted DSH Remote server (ds-harness-remote
 /// `apps/server`) with email + password. The hosted server keeps using the
 /// browser sign-in.
-Future<void> showSelfHostedLogin(BuildContext context) {
+/// 打开自建服务器登录面板。
+///
+/// [codeMode] 直接落在「授权码」页签上：远程主机页把授权码当成一条独立入口，
+/// 用户点它时不该再自己切一次。
+Future<void> showSelfHostedLogin(BuildContext context, {bool codeMode = false}) {
   return showAppSheet<void>(
     context,
     dismissal: SheetDismissal.button,
     isScrollControlled: true,
-    builder: (_) => const SelfHostedLoginSheet(),
+    builder: (_) => SelfHostedLoginSheet(codeMode: codeMode),
   );
 }
 
 class SelfHostedLoginSheet extends ConsumerStatefulWidget {
-  const SelfHostedLoginSheet({super.key});
+  const SelfHostedLoginSheet({super.key, this.codeMode = false});
+
+  /// 打开时就用授权码登录。
+  final bool codeMode;
 
   @override
   ConsumerState<SelfHostedLoginSheet> createState() => _SelfHostedLoginSheetState();
@@ -35,7 +42,7 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
   final _password = TextEditingController();
   final _code = TextEditingController();
   /// `false` = e-mail + password, `true` = one-time authorization code.
-  bool _useCode = false;
+  late bool _useCode = widget.codeMode;
   bool _busy = false;
   String? _error;
 

@@ -1,14 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../remote/relay/relay_backend.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
-import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../common/ask_ai.dart';
@@ -29,12 +26,12 @@ import 'ssh_host_form.dart';
 
 /// 远程主机：这台手机能连的电脑。
 ///
-/// 只有一个入口 —— 连接如意 AI：桌面端用同一个 IAM 账号登录并注册为中继 Host，
-/// 手机发现并连上它（端到端加密，不用配网络）。选中一台电脑后，会话与聊天都
-/// 跟着切过去。
+/// 主路径是「连接如意 AI」：桌面端用同一个 IAM 账号登录并注册为中继 Host，手机
+/// 用下面三种方式之一接入同一账号 —— IAM 单点登录（主）、扫码登录、授权码登录。
+/// 选中一台电脑后，会话与聊天都跟着切过去。
 ///
-/// SSH 主机与网页版控制台不再从这个页面提供：前者要求目标机器开着 SSH 并装好
-/// DSH，后者本来就是给浏览器用的，都与「手机上接着用电脑」这条主路径重复。
+/// SSH 主机保留在这张卡片下面，但它是备选路径：目标机器要自己开 SSH 并装好
+/// DSH，所以不在首屏抢那三条入口的位置。网页版控制台已移除（那是给浏览器用的）。
 class RemoteScreen extends ConsumerWidget {
   const RemoteScreen({super.key});
 
@@ -57,11 +54,23 @@ class RemoteScreen extends ConsumerWidget {
     if (ok && navigator.mounted) navigator.maybePop();
   }
 
+  /// A host added while this phone has nothing to run on (no runtime, first
+  /// run) is the one to use: take it at once instead of a second tap.
+  Future<void> _addSsh(BuildContext context, WidgetRef ref) async {
+    final saved = await Navigator.of(context)
+        .push<SshHostConfig>(MaterialPageRoute(builder: (_) => const SshHostFormPage()));
+    if (saved == null || !context.mounted) return;
+    final nothingHere = ref.read(localRuntimeProvider).status.runtimeMissing;
+    if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(context, ref, HostRef.ssh(saved.id));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final active = ref.watch(activeHostProvider);
     final signedIn = ref.watch(relayAccountProvider.select((a) => a.value?.signedIn ?? false));
+    void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return AppPage.list(
       title: l10n.commonRemoteHost,
       subtitle: Text(l10n.remoteHostsIntro),
@@ -69,8 +78,29 @@ class RemoteScreen extends ConsumerWidget {
       children: [
         _ActiveCard(active: active),
         _RelaySection(onUse: (h) => _use(context, ref, h)),
+        // SSH 是备选路径：目标机器要自己开 SSH 并装好 DSH，所以排在主入口之后。
+        SettingsSection(
+          title: l10n.remoteSshHosts,
+          footer: Text(l10n.remoteSshRequirements),
+          children: [
+            for (final h in ssh)
+              _SshRow(
+                config: h,
+                active: active == HostRef.ssh(h.id),
+                onTap: () => _use(context, ref, HostRef.ssh(h.id)),
+                onEdit: () => push(SshHostFormPage(existing: h)),
+              ),
+            SettingsTile(
+              icon: AppIcons.add,
+              tinted: false,
+              spot: Spots.addSshHost,
+              subtitle: ssh.isEmpty ? l10n.remoteSshDirect : null,
+              onTap: () => unawaited(_addSsh(context, ref)),
+            ),
+          ],
+        ),
         // 没有连过任何电脑时，这个开关没有可作用的对象。
-        if (signedIn)
+        if (signedIn || ssh.isNotEmpty)
           SettingsSection(
             title: l10n.remoteStartupSection,
             children: [
@@ -268,6 +298,38 @@ class _EdgeIconButton extends StatelessWidget {
   }
 }
 
+class _SshRow extends ConsumerWidget {
+  const _SshRow({required this.config, required this.active, required this.onTap, required this.onEdit});
+
+  final SshHostConfig config;
+  final bool active;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : null;
+    return Semantics(
+      selected: active,
+      inMutuallyExclusiveGroup: true,
+      child: SettingsTile(
+        icon: hostKindIcon(HostKind.ssh),
+        tinted: false,
+        title: config.name,
+        subtitle: config.address,
+        onTap: onTap,
+        value: view == null ? null : _HostState(view),
+        trailing: _EdgeIconButton(
+          icon: const Icon(AppIcons.configure, size: 20),
+          tooltip: l10n.commonEdit,
+          onPressed: onEdit,
+        ),
+      ),
+    );
+  }
+}
+
 // ── DSH Remote account ───────────────────────────────────────────────────────
 
 class _RelaySection extends ConsumerWidget {
@@ -369,14 +431,6 @@ class _RelaySection extends ConsumerWidget {
   }
 }
 
-/// GitHub first (the usual way in), then the Server's own order.
-List<RelayAuthProvider> _orderedProviders(List<RelayAuthProvider> providers) => [
-  for (final p in providers)
-    if (p.id == 'github') p,
-  for (final p in providers)
-    if (p.id != 'github') p,
-];
-
 class _LoginCard extends ConsumerWidget {
   const _LoginCard({required this.account, required this.available, required this.loading});
 
@@ -389,9 +443,9 @@ class _LoginCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
-    final notifier = ref.read(relayAccountProvider.notifier);
+    final enabled = available && !loading;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(SettingsMetrics.inset, 12, SettingsMetrics.inset, 12),
+      padding: const EdgeInsets.fromLTRB(SettingsMetrics.inset, 14, SettingsMetrics.inset, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -404,7 +458,7 @@ class _LoginCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l10n.remoteRelaySignInTitle, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
                       l10n.remoteRelaySignInHelp,
                       style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
@@ -414,165 +468,56 @@ class _LoginCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          if (account.loggingIn)
-            _Waiting(url: account.loginUrl, onCancel: notifier.cancelLogin)
-          else if (account.providers.isEmpty)
-            // No provider list (a Server too old to list them, or unreachable):
-            // one generic browser sign-in.
-            FilledButton.icon(
-              onPressed: available && !loading ? () => unawaited(notifier.login()) : null,
-              icon: const Icon(AppIcons.openExternal, size: 18),
-              label: Text(available ? l10n.remoteBrowserSignIn : l10n.remoteComingSoon),
-            )
-          else
-            ..._signInButtons(context, account, notifier, enabled: available && !loading),
+          const SizedBox(height: 16),
+          // 主路径：IAM 单点登录。电脑端已经用这个账号登录，手机登进来就能看到它。
+          FilledButton.icon(
+            key: const ValueKey('remote-iam-sign-in'),
+            onPressed: enabled
+                ? () => Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => const IamLoginPage()),
+                    )
+                : null,
+            icon: const Icon(AppIcons.verified, size: 18),
+            label: Text(l10n.remoteIamSignIn),
+          ),
+          const SizedBox(height: 8),
+          // 两条备用路径并排：扫码最省事，授权码用来给另一台设备临时开通。
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('remote-scan-sign-in'),
+                  onPressed: enabled
+                      ? () async {
+                          final connected = await showScanConnect(context);
+                          // 扫码已经切到远程：退回会话，而不是把用户留在本机。
+                          if (connected == true && context.mounted) Navigator.of(context).maybePop();
+                        }
+                      : null,
+                  icon: const Icon(Icons.qr_code_scanner, size: 18),
+                  label: Text(l10n.remoteScanConnect),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('remote-code-sign-in'),
+                  onPressed: enabled ? () => showSelfHostedLogin(context, codeMode: true) : null,
+                  icon: const Icon(Icons.password_outlined, size: 18),
+                  label: Text(l10n.remoteCodeSignIn),
+                ),
+              ),
+            ],
+          ),
           if (account.error case final e?) ...[
             const SizedBox(height: 10),
             Text(e, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
-          ],
-          if (available) ...[
-            const SizedBox(height: 12),
-            Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: 0.5)),
-            const SizedBox(height: 4),
-            // 备用入口统一左对齐成一行一项：之前三个居中的裸文字按钮会把卡片
-            // 底部撑得零碎，也看不出它们其实是同一组。
-            _LinkAction(
-              icon: Icons.dns_outlined,
-              label: l10n.remoteSelfHostedEmailSignIn,
-              onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
-            ),
-            _LinkAction(
-              icon: Icons.qr_code_scanner,
-              label: l10n.remoteScanConnect,
-              onPressed: account.loggingIn
-                  ? null
-                  : () async {
-                      final connected = await showScanConnect(context);
-                      // 扫码已经切到远程：退回会话，而不是把用户留在本机。
-                      if (connected == true && context.mounted) Navigator.of(context).maybePop();
-                    },
-            ),
-            // IAM 统一登录：只在构建带了 OIDC client_id 时出现，
-            // 否则点进去必然停在「未配置」，不如不显示。
-            if (AppInfo.iamOidcClientId.isNotEmpty)
-              _LinkAction(
-                icon: AppIcons.lock,
-                label: l10n.remoteIamSignIn,
-                onPressed: account.loggingIn
-                    ? null
-                    : () => Navigator.of(context).push<bool>(
-                          MaterialPageRoute(builder: (_) => const IamLoginPage()),
-                        ),
-              ),
           ],
         ],
       ),
     );
   }
 }
-
-/// 卡片底部的次级入口：图标 + 文案左对齐。
-///
-/// 这些是「还有别的登录方式」，不是主操作；左对齐成行比居中堆叠更容易扫读。
-class _LinkAction extends StatelessWidget {
-  const _LinkAction({required this.icon, required this.label, required this.onPressed});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          foregroundColor: colors.textTertiary,
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          minimumSize: const Size(0, 40),
-          textStyle: theme.textTheme.labelMedium,
-        ),
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label),
-      ),
-    );
-  }
-}
-
-/// One button per sign-in provider: the first (GitHub, see
-/// [_orderedProviders]) is the page's filled action, the rest stay tonal.
-List<Widget> _signInButtons(
-  BuildContext context,
-  RelayAccountState account,
-  RelayAccountController notifier, {
-  required bool enabled,
-}) {
-  final l10n = context.l10n;
-  final providers = _orderedProviders(account.providers);
-  VoidCallback? tap(RelayAuthProvider provider) =>
-      enabled ? () => unawaited(notifier.login(providerId: provider.id)) : null;
-  const icon = Icon(AppIcons.openExternal, size: 18);
-  return [
-    for (final (i, provider) in providers.indexed) ...[
-      if (i > 0) const SizedBox(height: 8),
-      if (i == 0)
-        FilledButton.icon(
-          onPressed: tap(provider),
-          icon: icon,
-          label: Text(l10n.remoteSignInWithProvider(provider.displayName)),
-        )
-      else
-        FilledButton.tonalIcon(
-          onPressed: tap(provider),
-          icon: icon,
-          label: Text(l10n.remoteSignInWithProvider(provider.displayName)),
-        ),
-    ],
-  ];
-}
-
-class _Waiting extends StatelessWidget {
-  const _Waiting({required this.url, required this.onCancel});
-
-  final Uri? url;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.2)),
-            const SizedBox(width: 12),
-            Expanded(child: Text(l10n.remoteBrowserSignInPending, style: theme.textTheme.bodyMedium)),
-            TextButton(onPressed: onCancel, child: Text(l10n.commonCancel)),
-          ],
-        ),
-        if (url case final u?)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: colors.textTertiary, padding: EdgeInsets.zero),
-              onPressed: () => Clipboard.setData(ClipboardData(text: u.toString())),
-              icon: const Icon(AppIcons.copy, size: 15),
-              label: Text(l10n.remoteCopySignInLink),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _RelayRow extends ConsumerWidget {
   const _RelayRow({required this.host, required this.active, required this.onTap});
 

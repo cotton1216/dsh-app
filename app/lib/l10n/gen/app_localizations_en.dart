@@ -13500,27 +13500,7 @@ class L10nEn extends L10n {
   String get remoteRelaySignInTitle => 'Connect to Ruyi AI';
 
   @override
-  String get remoteRelaySignInHelp => 'No network setup. End-to-end encrypted connection.';
-
-  @override
-  String get remoteBrowserSignIn => 'Sign in in browser';
-
-  @override
-  String remoteSignInWithProvider(String provider) {
-    return 'Continue with $provider';
-  }
-
-  @override
-  String get remoteComingSoon => 'Coming soon';
-
-  @override
-  String get remoteSelfHostedEmailSignIn => 'Self-hosted server · Email sign-in';
-
-  @override
-  String get remoteBrowserSignInPending => 'Finish signing in in your browser…';
-
-  @override
-  String get remoteCopySignInLink => 'Copy sign-in link';
+  String get remoteRelaySignInHelp => 'Sign in with your company account; the phone connects straight to the computer';
 
   @override
   String get remoteSshAddressRequired => 'Enter a host address (IP or domain)';
@@ -14113,7 +14093,7 @@ class L10nEn extends L10n {
   String get remoteCodeBoundAccount => 'Bound by code';
 
   @override
-  String get remoteScanConnect => 'Scan to connect';
+  String get remoteScanConnect => 'Scan to sign in';
 
   @override
   String get remoteScanHint =>
@@ -14164,6 +14144,18 @@ class L10nEn extends L10n {
 
   @override
   String get remoteIamSignIn => 'Sign in with IAM';
+
+  @override
+  String get remoteSshHosts => 'SSH hosts';
+
+  @override
+  String get remoteSshRequirements => 'Host needs SSH enabled and DSH installed';
+
+  @override
+  String get remoteSshDirect => 'No third-party server';
+
+  @override
+  String get remoteCodeSignIn => 'Sign in with code';
 
   @override
   String get riskDontShowAgain => 'Don’t show again';
@@ -14597,6 +14589,9 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwUsageStats => 'statistics,stats,usage data,analytics,telemetry,anonymous,privacy,data';
+
+  @override
+  String get searchKwAddSshHost => 'ssh,add host,connect computer';
 
   @override
   String get shellDeletePermanently => 'Delete permanently';
