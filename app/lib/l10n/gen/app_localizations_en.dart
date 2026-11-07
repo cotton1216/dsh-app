@@ -13416,31 +13416,10 @@ class L10nEn extends L10n {
   String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
 
   @override
-  String get remoteConsole => 'Remote console';
-
-  @override
-  String get remoteHostsIntro => 'Keep using DSH from your computer or server on your phone';
-
-  @override
-  String get remoteSshHosts => 'SSH hosts';
-
-  @override
-  String get remoteSshRequirements => 'Host needs SSH enabled and DSH installed';
+  String get remoteHostsIntro => 'Keep using DSH from your computer, on your phone';
 
   @override
   String get remoteAddSshHost => 'Add SSH host';
-
-  @override
-  String get remoteSshDirect => 'No third-party server';
-
-  @override
-  String get remoteOtherMethods => 'Other methods';
-
-  @override
-  String get remoteWebConsole => 'Web remote console';
-
-  @override
-  String get remoteWebConsoleProvider => 'third-party page';
 
   @override
   String remoteActiveHost(String name) {
@@ -13518,7 +13497,7 @@ class L10nEn extends L10n {
       'This phone will be removed from your account. DSH and chats on the host stay. You can sign in again anytime.';
 
   @override
-  String get remoteRelaySignInTitle => 'Sign in to DSH Remote';
+  String get remoteRelaySignInTitle => 'Connect to Ruyi AI';
 
   @override
   String get remoteRelaySignInHelp => 'No network setup. End-to-end encrypted connection.';
@@ -14023,16 +14002,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String remoteRelayProvider(String project) {
-    return 'Service by $project';
-  }
-
-  @override
-  String remoteRelayProviderServer(String project, String server) {
-    return 'Service by $project · Current server: $server';
-  }
-
-  @override
   String remoteQuotedHostName(String name) {
     return '“$name”';
   }
@@ -14195,9 +14164,6 @@ class L10nEn extends L10n {
 
   @override
   String get remoteIamSignIn => 'Sign in with IAM';
-
-  @override
-  String get remoteWebConsoleCurrentRelay => 'current relay';
 
   @override
   String get riskDontShowAgain => 'Don’t show again';
@@ -14559,9 +14525,6 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwChatLogUpload => 'privacy,logs,upload logs,telemetry';
-
-  @override
-  String get searchKwAddSshHost => 'ssh,add host,connect computer';
 
   @override
   String get searchKwRemoteAutoConnect => 'auto connect,on launch';

@@ -23372,59 +23372,17 @@ abstract class L10n {
   /// **'改回默认服务器 dsh.r2049.cn'**
   String get remoteRestoreServer;
 
-  /// No description provided for @remoteConsole.
-  ///
-  /// In zh, this message translates to:
-  /// **'远程控制台'**
-  String get remoteConsole;
-
   /// No description provided for @remoteHostsIntro.
   ///
   /// In zh, this message translates to:
-  /// **'在手机上接着用电脑或服务器上的 DSH'**
+  /// **'在手机上继续用电脑上的 DSH'**
   String get remoteHostsIntro;
-
-  /// No description provided for @remoteSshHosts.
-  ///
-  /// In zh, this message translates to:
-  /// **'SSH 主机'**
-  String get remoteSshHosts;
-
-  /// No description provided for @remoteSshRequirements.
-  ///
-  /// In zh, this message translates to:
-  /// **'需要那台主机开着 SSH，并装好 DSH'**
-  String get remoteSshRequirements;
 
   /// No description provided for @remoteAddSshHost.
   ///
   /// In zh, this message translates to:
   /// **'添加 SSH 主机'**
   String get remoteAddSshHost;
-
-  /// No description provided for @remoteSshDirect.
-  ///
-  /// In zh, this message translates to:
-  /// **'不经过第三方服务器'**
-  String get remoteSshDirect;
-
-  /// No description provided for @remoteOtherMethods.
-  ///
-  /// In zh, this message translates to:
-  /// **'其他方式'**
-  String get remoteOtherMethods;
-
-  /// No description provided for @remoteWebConsole.
-  ///
-  /// In zh, this message translates to:
-  /// **'网页版远程控制台'**
-  String get remoteWebConsole;
-
-  /// No description provided for @remoteWebConsoleProvider.
-  ///
-  /// In zh, this message translates to:
-  /// **'第三方页面'**
-  String get remoteWebConsoleProvider;
 
   /// No description provided for @remoteActiveHost.
   ///
@@ -23561,7 +23519,7 @@ abstract class L10n {
   /// No description provided for @remoteRelaySignInTitle.
   ///
   /// In zh, this message translates to:
-  /// **'登录 DSH Remote'**
+  /// **'连接如意 AI'**
   String get remoteRelaySignInTitle;
 
   /// No description provided for @remoteRelaySignInHelp.
@@ -24356,18 +24314,6 @@ abstract class L10n {
   /// **'还没装 DSH？在主机上运行 {command}'**
   String remoteSshInstallCommand(String command);
 
-  /// Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供'**
-  String remoteRelayProvider(String project);
-
-  /// No description provided for @remoteRelayProviderServer.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供 · 当前服务器 {server}'**
-  String remoteRelayProviderServer(String project, String server);
-
   /// No description provided for @remoteQuotedHostName.
   ///
   /// In zh, this message translates to:
@@ -24673,12 +24619,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'IAM 账号登录'**
   String get remoteIamSignIn;
-
-  /// No description provided for @remoteWebConsoleCurrentRelay.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前中继'**
-  String get remoteWebConsoleCurrentRelay;
 
   /// No description provided for @riskDontShowAgain.
   ///
@@ -25369,12 +25309,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'隐私,日志,上传日志,对话日志'**
   String get searchKwChatLogUpload;
-
-  /// No description provided for @searchKwAddSshHost.
-  ///
-  /// In zh, this message translates to:
-  /// **'SSH,添加主机,连接电脑'**
-  String get searchKwAddSshHost;
 
   /// No description provided for @searchKwRemoteAutoConnect.
   ///

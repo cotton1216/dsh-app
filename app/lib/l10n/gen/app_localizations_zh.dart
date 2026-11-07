@@ -12781,31 +12781,10 @@ class L10nZh extends L10n {
   String get remoteRestoreServer => '改回默认服务器 dsh.r2049.cn';
 
   @override
-  String get remoteConsole => '远程控制台';
-
-  @override
-  String get remoteHostsIntro => '在手机上接着用电脑或服务器上的 DSH';
-
-  @override
-  String get remoteSshHosts => 'SSH 主机';
-
-  @override
-  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好 DSH';
+  String get remoteHostsIntro => '在手机上继续用电脑上的 DSH';
 
   @override
   String get remoteAddSshHost => '添加 SSH 主机';
-
-  @override
-  String get remoteSshDirect => '不经过第三方服务器';
-
-  @override
-  String get remoteOtherMethods => '其他方式';
-
-  @override
-  String get remoteWebConsole => '网页版远程控制台';
-
-  @override
-  String get remoteWebConsoleProvider => '第三方页面';
 
   @override
   String remoteActiveHost(String name) {
@@ -12882,7 +12861,7 @@ class L10nZh extends L10n {
   String get remoteRelaySignOutBody => '这台手机会从账号中移除。主机上的 DSH 和对话不受影响，随时可以重新登录。';
 
   @override
-  String get remoteRelaySignInTitle => '登录 DSH Remote';
+  String get remoteRelaySignInTitle => '连接如意 AI';
 
   @override
   String get remoteRelaySignInHelp => '无需配置网络，连接端到端加密';
@@ -13331,16 +13310,6 @@ class L10nZh extends L10n {
   }
 
   @override
-  String remoteRelayProvider(String project) {
-    return '服务由 $project 提供';
-  }
-
-  @override
-  String remoteRelayProviderServer(String project, String server) {
-    return '服务由 $project 提供 · 当前服务器 $server';
-  }
-
-  @override
   String remoteQuotedHostName(String name) {
     return '「$name」';
   }
@@ -13498,9 +13467,6 @@ class L10nZh extends L10n {
 
   @override
   String get remoteIamSignIn => 'IAM 账号登录';
-
-  @override
-  String get remoteWebConsoleCurrentRelay => '当前中继';
 
   @override
   String get riskDontShowAgain => '不再提示';
@@ -13854,9 +13820,6 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwChatLogUpload => '隐私,日志,上传日志,对话日志';
-
-  @override
-  String get searchKwAddSshHost => 'SSH,添加主机,连接电脑';
 
   @override
   String get searchKwRemoteAutoConnect => '自动连接,启动时连接';

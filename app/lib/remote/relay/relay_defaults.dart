@@ -20,13 +20,3 @@ String relayHostOf(String serverUrl) {
   final host = uri?.host;
   return host == null || host.isEmpty ? serverUrl : host;
 }
-
-/// 当前中继的网页版控制台地址。
-///
-/// 中继对任何非 API 的 GET 都返回同一个 SPA（`/app` 走前端路由），所以自建
-/// 中继同样提供控制台。这里必须跟着当前服务器走：写死托管域名会把自建用户
-/// 送到别人的站点上。
-String relayConsoleUrl(String serverUrl) {
-  final base = serverUrl.trim().replaceFirst(RegExp(r'/+$'), '');
-  return '$base/app';
-}

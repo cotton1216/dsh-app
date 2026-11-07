@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/relay/relay_backend.dart';
-import '../../remote/relay/relay_defaults.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/app_info.dart';
@@ -21,44 +20,23 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'iam_login_page.dart';
 import 'scan_connect_sheet.dart';
-import '../web/web_view_page.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
 import 'link_progress.dart';
 import 'network_details_sheet.dart';
-import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
 
-/// 远程主机 (a list page): the computers and servers this phone can drive.
+/// 远程主机：这台手机能连的电脑。
 ///
-/// Two ways in, side by side: a DSH Remote account (李国宝's ds-harness-remote,
-/// end-to-end encrypted relay, no network setup) and SSH hosts (self-contained:
-/// dsh-app starts `dsh web` over SSH and tunnels to it). Picking a host makes
-/// it the active one; the chat and the session list follow. The old Remote
-/// Web console stays as a small fallback at the bottom.
+/// 只有一个入口 —— 连接如意 AI：桌面端用同一个 IAM 账号登录并注册为中继 Host，
+/// 手机发现并连上它（端到端加密，不用配网络）。选中一台电脑后，会话与聊天都
+/// 跟着切过去。
+///
+/// SSH 主机与网页版控制台不再从这个页面提供：前者要求目标机器开着 SSH 并装好
+/// DSH，后者本来就是给浏览器用的，都与「手机上接着用电脑」这条主路径重复。
 class RemoteScreen extends ConsumerWidget {
   const RemoteScreen({super.key});
-
-  void _openConsole(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    // 控制台跟着当前中继走：自建中继也提供同一个 SPA，写死托管域名会把用户
-    // 送到别人的站点上。
-    final server = ref.read(relayServerProvider) ?? defaultRelayServer;
-    final consoleUrl = relayConsoleUrl(server);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WebViewPage(
-          url: Uri.parse(consoleUrl),
-          title: l10n.remoteConsole,
-          subtitle: relayHostOf(consoleUrl),
-          allowOpenExternal: true,
-          // Android suspends the page in the background and its connection drops.
-          reloadAfterBackground: const Duration(seconds: 60),
-        ),
-      ),
-    );
-  }
 
   Future<void> _use(BuildContext context, WidgetRef ref, HostRef host) async {
     final navigator = Navigator.of(context);
@@ -79,25 +57,11 @@ class RemoteScreen extends ConsumerWidget {
     if (ok && navigator.mounted) navigator.maybePop();
   }
 
-  /// A host added while this phone has nothing to run on (no runtime, first
-  /// run) is the one to use: take it at once instead of a second tap.
-  Future<void> _addSsh(BuildContext context, WidgetRef ref) async {
-    final saved = await Navigator.of(context)
-        .push<SshHostConfig>(MaterialPageRoute(builder: (_) => const SshHostFormPage()));
-    if (saved == null || !context.mounted) return;
-    final nothingHere = ref.read(localRuntimeProvider).status.runtimeMissing;
-    if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(context, ref, HostRef.ssh(saved.id));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final active = ref.watch(activeHostProvider);
     final signedIn = ref.watch(relayAccountProvider.select((a) => a.value?.signedIn ?? false));
-    // 网页控制台入口要显示「连的到底是哪台中继」，不能写死托管域名。
-    final consoleServer = ref.watch(relayServerProvider) ?? defaultRelayServer;
-    void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return AppPage.list(
       title: l10n.commonRemoteHost,
       subtitle: Text(l10n.remoteHostsIntro),
@@ -105,42 +69,8 @@ class RemoteScreen extends ConsumerWidget {
       children: [
         _ActiveCard(active: active),
         _RelaySection(onUse: (h) => _use(context, ref, h)),
-        SettingsSection(
-          title: l10n.remoteSshHosts,
-          footer: Text(l10n.remoteSshRequirements),
-          children: [
-            for (final h in ssh)
-              _SshRow(
-                config: h,
-                active: active == HostRef.ssh(h.id),
-                onTap: () => _use(context, ref, HostRef.ssh(h.id)),
-                onEdit: () => push(SshHostFormPage(existing: h)),
-              ),
-            SettingsTile(
-              icon: AppIcons.add,
-              tinted: false,
-              spot: Spots.addSshHost,
-              subtitle: ssh.isEmpty ? l10n.remoteSshDirect : null,
-              onTap: () => unawaited(_addSsh(context, ref)),
-            ),
-          ],
-        ),
-        SettingsSection(
-          title: l10n.remoteOtherMethods,
-          children: [
-            SettingsTile(
-              icon: AppIcons.webConsole,
-              tinted: false,
-              title: l10n.remoteWebConsole,
-              // 托管域名是第三方页面；自建中继则是「当前中继」，别混为一谈。
-              subtitle: '${relayHostOf(consoleServer)} · '
-                  '${relayHostOf(consoleServer) == relayHostOf(AppInfo.remoteConsole) ? l10n.remoteWebConsoleProvider : l10n.remoteWebConsoleCurrentRelay}',
-              onTap: () => _openConsole(context, ref),
-            ),
-          ],
-        ),
-        // Only meaningful once there is a host to come back to.
-        if (ssh.isNotEmpty || signedIn)
+        // 没有连过任何电脑时，这个开关没有可作用的对象。
+        if (signedIn)
           SettingsSection(
             title: l10n.remoteStartupSection,
             children: [
@@ -338,38 +268,6 @@ class _EdgeIconButton extends StatelessWidget {
   }
 }
 
-class _SshRow extends ConsumerWidget {
-  const _SshRow({required this.config, required this.active, required this.onTap, required this.onEdit});
-
-  final SshHostConfig config;
-  final bool active;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : null;
-    return Semantics(
-      selected: active,
-      inMutuallyExclusiveGroup: true,
-      child: SettingsTile(
-        icon: hostKindIcon(HostKind.ssh),
-        tinted: false,
-        title: config.name,
-        subtitle: config.address,
-        onTap: onTap,
-        value: view == null ? null : _HostState(view),
-        trailing: _EdgeIconButton(
-          icon: const Icon(AppIcons.configure, size: 20),
-          tooltip: l10n.commonEdit,
-          onPressed: onEdit,
-        ),
-      ),
-    );
-  }
-}
-
 // ── DSH Remote account ───────────────────────────────────────────────────────
 
 class _RelaySection extends ConsumerWidget {
@@ -388,22 +286,13 @@ class _RelaySection extends ConsumerWidget {
     if (!account.signedIn) {
       // Known before the stored sign-in has been read.
       final available = ref.watch(relayBackendProvider).available;
-      final server = account.server;
       return SettingsSection(
-        title: 'DSH Remote',
-        // The credit's link takes taps in the margin below it, so it carries it.
-        margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
-        footer: available
-            ? RelayCredit(
-                // 额度只属于托管服务商；自建中继（含构建期默认）不显示额度。
-                server: server.isEmpty || relayHostOf(server) == relayHostOf(AppInfo.remoteConsole) ? null : server,
-              )
-            : Text(l10n.remoteUnavailable),
+        // 卡片本身已经说明「连接如意 AI」，再给一个分组标题只会让首屏更挤。
+        footer: available ? null : Text(l10n.remoteUnavailable),
         children: [_LoginCard(account: account, available: available, loading: async.isLoading && !async.hasValue)],
       );
     }
     return SettingsSection(
-      title: 'DSH Remote',
       footer: account.hostsFailed && account.hosts.isNotEmpty
           ? Text(l10n.remoteErrRefreshHosts, style: TextStyle(color: DshColors.of(context).danger))
           : account.hosts.length > 1
@@ -542,66 +431,74 @@ class _LoginCard extends ConsumerWidget {
             const SizedBox(height: 10),
             Text(e, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
           ],
-          if (available)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textTertiary,
-                    minimumSize: const Size(0, 36),
-                    textStyle: theme.textTheme.labelMedium,
-                  ),
-                  onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
-                  child: Text(l10n.remoteSelfHostedEmailSignIn),
-                ),
-              ),
+          if (available) ...[
+            const SizedBox(height: 12),
+            Divider(height: 1, color: Theme.of(context).dividerColor.withValues(alpha: 0.5)),
+            const SizedBox(height: 4),
+            // 备用入口统一左对齐成一行一项：之前三个居中的裸文字按钮会把卡片
+            // 底部撑得零碎，也看不出它们其实是同一组。
+            _LinkAction(
+              icon: Icons.dns_outlined,
+              label: l10n.remoteSelfHostedEmailSignIn,
+              onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
             ),
-          if (available)
-            Padding(
-              padding: const EdgeInsets.only(top: 0),
-              child: Center(
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textTertiary,
-                    minimumSize: const Size(0, 36),
-                    textStyle: theme.textTheme.labelMedium,
-                  ),
-                  onPressed: account.loggingIn
-                      ? null
-                      : () async {
-                          final connected = await showScanConnect(context);
-                          // 扫码已经切到远程：退回会话，而不是把用户留在本机。
-                          if (connected == true && context.mounted) Navigator.of(context).maybePop();
-                        },
-                  icon: const Icon(Icons.qr_code_scanner, size: 18),
-                  label: Text(l10n.remoteScanConnect),
-                ),
-              ),
+            _LinkAction(
+              icon: Icons.qr_code_scanner,
+              label: l10n.remoteScanConnect,
+              onPressed: account.loggingIn
+                  ? null
+                  : () async {
+                      final connected = await showScanConnect(context);
+                      // 扫码已经切到远程：退回会话，而不是把用户留在本机。
+                      if (connected == true && context.mounted) Navigator.of(context).maybePop();
+                    },
             ),
-          // IAM 统一登录：只在构建带了 OIDC client_id 时出现，
-          // 否则点进去必然停在「未配置」，不如不显示。
-          if (available && AppInfo.iamOidcClientId.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 0),
-              child: Center(
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textTertiary,
-                    minimumSize: const Size(0, 36),
-                    textStyle: theme.textTheme.labelMedium,
-                  ),
-                  onPressed: account.loggingIn
-                      ? null
-                      : () => Navigator.of(context).push<bool>(
-                            MaterialPageRoute(builder: (_) => const IamLoginPage()),
-                          ),
-                  icon: const Icon(AppIcons.lock, size: 18),
-                  label: Text(l10n.remoteIamSignIn),
-                ),
+            // IAM 统一登录：只在构建带了 OIDC client_id 时出现，
+            // 否则点进去必然停在「未配置」，不如不显示。
+            if (AppInfo.iamOidcClientId.isNotEmpty)
+              _LinkAction(
+                icon: AppIcons.lock,
+                label: l10n.remoteIamSignIn,
+                onPressed: account.loggingIn
+                    ? null
+                    : () => Navigator.of(context).push<bool>(
+                          MaterialPageRoute(builder: (_) => const IamLoginPage()),
+                        ),
               ),
-            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// 卡片底部的次级入口：图标 + 文案左对齐。
+///
+/// 这些是「还有别的登录方式」，不是主操作；左对齐成行比居中堆叠更容易扫读。
+class _LinkAction extends StatelessWidget {
+  const _LinkAction({required this.icon, required this.label, required this.onPressed});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: colors.textTertiary,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          minimumSize: const Size(0, 40),
+          textStyle: theme.textTheme.labelMedium,
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
       ),
     );
   }

@@ -93,7 +93,8 @@ void main() {
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
     expect(find.text('重新登录'), findsOneWidget);
-    expect(find.text('登录 DSH Remote'), findsOneWidget);
+    // 标题已改为「连接如意 AI」：对外不再出现 DSH Remote 这个牌子。
+    expect(find.text('连接如意 AI'), findsOneWidget);
   });
 
   testWidgets('signed-out card offers one button per sign-in provider, GitHub first', (tester) async {

@@ -30,9 +30,8 @@ abstract final class AppInfo {
   static String get slogan => appL10n.appSlogan;
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
-  static const remoteConsole = 'https://dsh.r2049.cn/app';
 
-  /// 企业 IAM 站点根（登录授权页所在）。自建部署可用
+  /// 企业 IAM 站点根（如意客户端自己的登录页所在）。自建部署可用
   /// `--dart-define=DSH_IAM_ISSUER=...` 覆盖，不要把地址写死在某处。
   static const iamIssuer = String.fromEnvironment(
     'DSH_IAM_ISSUER',
@@ -49,9 +48,4 @@ abstract final class AppInfo {
   /// OIDC 客户端 ID，由 IAM 管理员注册后通过 `--dart-define` 传入。
   /// 为空表示这套构建还没有可用的 OIDC 客户端，界面上不显示登录入口。
   static const iamOidcClientId = String.fromEnvironment('DSH_IAM_OIDC_CLIENT_ID');
-
-  /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
-  /// handle and name.
-  static const remoteProject = 'liguobao/ds-harness-remote';
-  static const remoteProjectUrl = 'https://github.com/$remoteProject';
 }
