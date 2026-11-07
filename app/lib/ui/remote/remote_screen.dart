@@ -557,7 +557,13 @@ class _LoginCard extends ConsumerWidget {
                     minimumSize: const Size(0, 36),
                     textStyle: theme.textTheme.labelMedium,
                   ),
-                  onPressed: account.loggingIn ? null : () => showScanConnect(context),
+                  onPressed: account.loggingIn
+                      ? null
+                      : () async {
+                          final connected = await showScanConnect(context);
+                          // 扫码已经切到远程：退回会话，而不是把用户留在本机。
+                          if (connected == true && context.mounted) Navigator.of(context).maybePop();
+                        },
                   icon: const Icon(Icons.qr_code_scanner, size: 18),
                   label: Text(l10n.remoteScanConnect),
                 ),

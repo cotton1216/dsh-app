@@ -7,13 +7,16 @@ import '../../state/hosts_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../theme/theme.dart';
+import 'host_key_dialog.dart';
 
 /// 扫码配对：扫描桌面端「扫码连接手机」生成的二维码，直接把本机接入同一账号。
 ///
 /// 二维码载荷：`dsh-remote://bind?v=1&s=<serverUrl>&c=<code>&h=<hostDeviceId>&n=<hostName>`
 /// 用自定义 scheme 而不是普通网址，避免被浏览器/相机当成链接打开。
-Future<void> showScanConnect(BuildContext context) {
-  return showAppSheet<void>(
+///
+/// 返回 true 表示已经绑定并连上那台电脑，调用方据此退回远程会话。
+Future<bool?> showScanConnect(BuildContext context) {
+  return showAppSheet<bool>(
     context,
     dismissal: SheetDismissal.button,
     builder: (_) => const ScanConnectSheet(),
@@ -53,7 +56,9 @@ class _ScanConnectSheetState extends ConsumerState<ScanConnectSheet> {
     if (server == null || code == null || !RegExp(r'^[A-Z0-9]{4}-[A-Z0-9]{4}$').hasMatch(code.toUpperCase())) return null;
     final origin = Uri.tryParse(server);
     if (origin == null || origin.scheme != 'https' || origin.host.isEmpty || origin.userInfo.isNotEmpty ||
-        origin.hasQuery || origin.hasFragment || (origin.path.isNotEmpty && origin.path != '/')) return null;
+        origin.hasQuery || origin.hasFragment || (origin.path.isNotEmpty && origin.path != '/')) {
+      return null;
+    }
     return (
       server: server,
       code: code.toUpperCase(),
@@ -98,7 +103,15 @@ class _ScanConnectSheetState extends ConsumerState<ScanConnectSheet> {
       // 与手输授权码同一条链路：先切服务器，再兑换。
       await ref.read(relayServerProvider.notifier).setServer(pairing.server);
       await ref.read(relayAccountProvider.notifier).signInWithCode(pairing.code);
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      // 绑定只是拿到账号。二维码里带了 hostDeviceId，就顺手切到那台电脑，
+      // 否则返回后仍停在本机，用户得再手动进远程选一次。
+      var connected = false;
+      final hostId = pairing.hostId;
+      if (hostId != null) {
+        connected = await activateHost(context, ref, HostRef.relay(hostId, name: pairing.hostName));
+      }
+      if (mounted) Navigator.of(context).pop(connected);
     } on HostLinkError catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
