@@ -14154,6 +14154,16 @@ class L10nEn extends L10n {
   String get remoteScanInvalid => 'That is not a pairing code. Aim at the code on the computer and retry.';
 
   @override
+  String get iamLoginTitle => 'IAM sign-in (experimental)';
+
+  @override
+  String get iamLoginSubtitle =>
+      'Sign in with your company IAM account; this device registers to the relay automatically.';
+
+  @override
+  String get iamLoginResult => 'Callback';
+
+  @override
   String get riskDontShowAgain => 'Don’t show again';
 
   @override

@@ -24590,6 +24590,24 @@ abstract class L10n {
   /// **'这不是配对二维码，请对准电脑上的码重试。'**
   String get remoteScanInvalid;
 
+  /// No description provided for @iamLoginTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'IAM 账号登录（实验）'**
+  String get iamLoginTitle;
+
+  /// No description provided for @iamLoginSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'用企业 IAM 账号登录；登录后会自动注册本机到中继。'**
+  String get iamLoginSubtitle;
+
+  /// No description provided for @iamLoginResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'回调结果'**
+  String get iamLoginResult;
+
   /// No description provided for @riskDontShowAgain.
   ///
   /// In zh, this message translates to:

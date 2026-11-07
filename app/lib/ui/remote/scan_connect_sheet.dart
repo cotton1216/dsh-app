@@ -19,6 +19,8 @@ Future<bool?> showScanConnect(BuildContext context) {
   return showAppSheet<bool>(
     context,
     dismissal: SheetDismissal.button,
+    // 取景框占面板上半部分，面板本身也开高一点，避免相机被挤成小窗口。
+    heightFactor: 0.78,
     builder: (_) => const ScanConnectSheet(),
   );
 }
@@ -136,19 +138,14 @@ class _ScanConnectSheetState extends ConsumerState<ScanConnectSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetTitleBar(l10n.remoteScanConnect),
+          // 取景框放上半部分：手机举起来对着屏幕时，视线落点就在这一块，
+          // 放底部会被手掌和键盘区挡住。
           Padding(
             padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
-            child: Text(
-              l10n.remoteScanHint,
-              style: theme.textTheme.bodyMedium?.copyWith(color: colors.textTertiary),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SheetTitleBar.inset),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: SizedBox(
-                height: 320,
+                height: 360,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -161,6 +158,13 @@ class _ScanConnectSheetState extends ConsumerState<ScanConnectSheet> {
                   ],
                 ),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+            child: Text(
+              l10n.remoteScanHint,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.textTertiary),
             ),
           ),
           if (_error case final e?)

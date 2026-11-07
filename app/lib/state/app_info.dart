@@ -32,6 +32,13 @@ abstract final class AppInfo {
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
   static const remoteConsole = 'https://dsh.r2049.cn/app';
 
+  /// 企业 IAM 站点根（登录授权页所在）。自建部署可用
+  /// `--dart-define=DSH_IAM_ISSUER=...` 覆盖，不要把地址写死在某处。
+  static const iamIssuer = String.fromEnvironment(
+    'DSH_IAM_ISSUER',
+    defaultValue: 'https://ai.thchengtay.com/aiserver',
+  );
+
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
   static const remoteProject = 'liguobao/ds-harness-remote';

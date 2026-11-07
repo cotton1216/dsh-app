@@ -18,6 +18,7 @@ import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'iam_login_page.dart';
 import 'scan_connect_sheet.dart';
 import '../web/web_view_page.dart';
 import 'host_key_dialog.dart';
@@ -544,6 +545,29 @@ class _LoginCard extends ConsumerWidget {
                   ),
                   onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
                   child: Text(l10n.remoteSelfHostedEmailSignIn),
+                ),
+              ),
+            ),
+          if (available)
+            Padding(
+              padding: const EdgeInsets.only(top: 0),
+              child: Center(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.textTertiary,
+                    minimumSize: const Size(0, 36),
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
+                  // 实验入口：验证 IAM 是否认移动端回调；拿到结果前不落任何凭据。
+                  onPressed: account.loggingIn
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const IamLoginPage(issuer: AppInfo.iamIssuer),
+                          ),
+                        ),
+                  icon: const Icon(Icons.account_circle_outlined, size: 18),
+                  label: Text(l10n.iamLoginTitle),
                 ),
               ),
             ),

@@ -13458,6 +13458,15 @@ class L10nZh extends L10n {
   String get remoteScanInvalid => '这不是配对二维码，请对准电脑上的码重试。';
 
   @override
+  String get iamLoginTitle => 'IAM 账号登录（实验）';
+
+  @override
+  String get iamLoginSubtitle => '用企业 IAM 账号登录；登录后会自动注册本机到中继。';
+
+  @override
+  String get iamLoginResult => '回调结果';
+
+  @override
   String get riskDontShowAgain => '不再提示';
 
   @override

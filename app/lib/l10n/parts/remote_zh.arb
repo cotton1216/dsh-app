@@ -1049,5 +1049,8 @@
   "remoteCodeBoundAccount": "授权码绑定",
   "remoteScanConnect": "扫码连接",
   "remoteScanHint": "扫描电脑上的配对二维码，确认服务器后完成绑定；再选择电脑并确认指纹进行连接。",
-  "remoteScanInvalid": "这不是配对二维码，请对准电脑上的码重试。"
+  "remoteScanInvalid": "这不是配对二维码，请对准电脑上的码重试。",
+  "iamLoginTitle": "IAM 账号登录（实验）",
+  "iamLoginSubtitle": "用企业 IAM 账号登录；登录后会自动注册本机到中继。",
+  "iamLoginResult": "回调结果"
 }
