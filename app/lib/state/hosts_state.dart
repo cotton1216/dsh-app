@@ -380,7 +380,10 @@ final relayServerProvider = NotifierProvider<RelayServerController, String?>(Rel
 final relayBackendProvider = Provider<RelayBackend>((ref) {
   final backend = DshRemoteRelayBackend(
     secrets: ref.watch(secretStoreProvider),
-    serverUrl: ref.watch(relayServerProvider),
+    // 「未显式选择服务器」应表示**构建期的默认中继**，而不是固定的托管域名：
+    // 打包时用 DSH_DEFAULT_RELAY 指向自建中继后，null 也必须落到那个地址，
+    // 否则登录会悄悄打到 dsh.r2049.cn。
+    serverUrl: ref.watch(relayServerProvider) ?? defaultRelayServer,
     clientVersion: AppInfo.version.split('+').first,
     peerConnector: flutterPeerConnector,
   );
