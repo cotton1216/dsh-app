@@ -10,6 +10,7 @@ import '../remote/link_status.dart';
 import '../remote/relay/dsh_remote_backend.dart';
 import 'app_info.dart';
 import '../remote/relay/relay_backend.dart';
+import '../remote/relay/relay_defaults.dart';
 import '../remote/relay/webrtc_peer.dart';
 import '../remote/secret_store.dart';
 import '../remote/ssh/ssh_host_config.dart';
@@ -18,6 +19,7 @@ import 'sessions_state.dart';
 import 'read_list_epoch.dart';
 
 export '../remote/link_status.dart' show HostLinkStatus, HostLinkPhase, HostLinkStep, HostLinkError, HostLinkErrorKind;
+export '../remote/relay/relay_defaults.dart' show defaultRelayServer, defaultRelayHost, relayHostOf;
 export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
 export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser;
 export '../remote/ssh/ssh_host_config.dart';
@@ -370,8 +372,6 @@ class RelayServerController extends Notifier<String?> {
     await _set(origin == defaultRelayServer ? null : origin);
   }
 }
-
-const defaultRelayServer = 'https://dsh.r2049.cn';
 
 final relayServerProvider = NotifierProvider<RelayServerController, String?>(RelayServerController.new);
 

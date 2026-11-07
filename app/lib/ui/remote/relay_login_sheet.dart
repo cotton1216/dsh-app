@@ -27,7 +27,10 @@ class SelfHostedLoginSheet extends ConsumerStatefulWidget {
 }
 
 class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
-  late final _server = TextEditingController(text: ref.read(relayServerProvider) ?? '');
+  late final _server = TextEditingController(
+    // 没有保存过自建服务器时，预填构建期的默认中继地址，用户只需填账号密码。
+    text: ref.read(relayServerProvider) ?? defaultRelayServer,
+  );
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;

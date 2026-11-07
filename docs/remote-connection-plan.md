@@ -1375,3 +1375,27 @@ P0–P4 合计约 4 人日，与 §16.5 的「3–5 人日」一致。
 3. 手机 App「自建服务器 · 邮箱登录」填同一地址 + 账号 A，确认能看到该 Host。
 4. 逐场景取证：同网看网络标签是否 LAN/P2P；关 Wi-Fi 用 4G 复测；账号 B 登录确认列表为空。
 
+### 21.8 默认中继地址的配置方式（2026-11-07）
+
+**App（dsh-Go）** 改成单一来源 + 构建期可覆盖，不再有多处写死域名：
+
+| 位置 | 行为 |
+|---|---|
+| `app/lib/remote/relay/relay_defaults.dart`（新增） | `defaultRelayServer = String.fromEnvironment('DSH_DEFAULT_RELAY', defaultValue: 'https://dsh.r2049.cn')`；附 `defaultRelayHost`、`relayHostOf()` |
+| `app/lib/state/hosts_state.dart` | 删除本地常量，改为 `export` 上面的定义，调用方无需改导入 |
+| `app/lib/ui/remote/relay_login_sheet.dart` | 「自建服务器」表单预填该默认地址（有已保存地址时优先用保存值），用户只填账号密码 |
+| `app/lib/remote/relay/relay_backend.dart` | `serverLabel` 由 URL 解析得出，不再写死 `dsh.r2049.cn` |
+| `app/lib/ui/remote/remote_screen.dart` | 控制台副标题、额度卡判据改为按 host 比较，自建中继不显示托管额度 |
+
+构建为自有中继：
+
+```bash
+flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
+```
+
+不传该参数时行为与之前完全一致（默认 `dsh.r2049.cn`）。
+
+**插件（fork 的 A 仓库）**：`packages/plugin/src/config.ts` 的 `DEFAULT_REMOTE_SERVER_URL` 支持 `DSH_REMOTE_DEFAULT_SERVER` 环境变量覆盖。**注意**：如意当前运行的是 npm 上发布的 `ds-harness-remote@0.6.3`，改我们 fork 的源码不会影响它；要生效需改用本地构建的插件。插件 Web 侧（`client/*`）在浏览器里读不到环境变量，仍以配置项 `serverUrl` 为准。
+
+**为什么不做成硬编码出厂默认**：8443 证书是 6 天短证书且需自动续期、IP + 非标端口在换机/关端口后会让所有客户端失效。当前做法是「默认可覆盖 + 表单预填」，既能省掉输入，又不把不稳定的地址写死进发行包。
+

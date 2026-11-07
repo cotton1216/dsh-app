@@ -44,7 +44,7 @@ class RemoteScreen extends ConsumerWidget {
         builder: (_) => WebViewPage(
           url: Uri.parse(AppInfo.remoteConsole),
           title: l10n.remoteConsole,
-          subtitle: 'dsh.r2049.cn',
+          subtitle: relayHostOf(AppInfo.remoteConsole),
           allowOpenExternal: true,
           // Android suspends the page in the background and its connection drops.
           reloadAfterBackground: const Duration(seconds: 60),
@@ -383,7 +383,10 @@ class _RelaySection extends ConsumerWidget {
         // The credit's link takes taps in the margin below it, so it carries it.
         margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
         footer: available
-            ? RelayCredit(server: server.isEmpty || server == 'dsh.r2049.cn' ? null : server)
+            ? RelayCredit(
+                // 额度只属于托管服务商；自建中继（含构建期默认）不显示额度。
+                server: server.isEmpty || relayHostOf(server) == relayHostOf(AppInfo.remoteConsole) ? null : server,
+              )
             : Text(l10n.remoteUnavailable),
         children: [_LoginCard(account: account, available: available, loading: async.isLoading && !async.hasValue)],
       );

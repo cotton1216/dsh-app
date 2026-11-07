@@ -4,6 +4,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
+import 'relay_defaults.dart';
 
 /// A sign-in provider the Server offers for browser sign-in
 /// (`github`, `zhihu`, `google`, ...). IDs are Server-owned and opaque.
@@ -179,7 +180,7 @@ class UnavailableRelayBackend implements RelayBackend {
   bool get available => false;
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => defaultRelayHost;
 
   @override
   Future<RelayUser?> currentUser() async => null;
