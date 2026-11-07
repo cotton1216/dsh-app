@@ -26,7 +26,11 @@ Future<bool?> showScanConnect(BuildContext context) {
 }
 
 class ScanConnectSheet extends ConsumerStatefulWidget {
-  const ScanConnectSheet({super.key});
+  const ScanConnectSheet({super.key, this.scannerBuilder});
+
+  /// 测试用接缝：注入一个假取景框，让版式可在没有摄像头的环境（模拟器、单测）
+  /// 里被断言。生产路径始终为 null，走真实 [MobileScanner]。
+  final WidgetBuilder? scannerBuilder;
 
   @override
   ConsumerState<ScanConnectSheet> createState() => _ScanConnectSheetState();
@@ -149,7 +153,8 @@ class _ScanConnectSheetState extends ConsumerState<ScanConnectSheet> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    MobileScanner(controller: _controller, onDetect: _onDetect),
+                    widget.scannerBuilder?.call(context) ??
+                        MobileScanner(controller: _controller, onDetect: _onDetect),
                     if (_busy)
                       ColoredBox(
                         color: Colors.black54,
