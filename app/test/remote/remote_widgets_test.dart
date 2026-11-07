@@ -115,8 +115,12 @@ void main() {
   });
 
   testWidgets('host-list failure shows retry rather than the empty account copy', (tester) async {
+    // 显式登录：这个用例依赖「已登录但列表失败」，不该继承上一条用例的状态。
+    relay.user = sampleRelayUser;
     relay.listError = StateError('raw server error');
     await pump(tester, const RemoteScreen());
+    // 首次列主机失败会先退避重试两次（0.5s + 1s），走完才会显示重试卡片。
+    await tester.pump(const Duration(seconds: 2));
     await frames(tester, 3);
     expect(find.text('没能获取主机列表 · 轻点重试'), findsOneWidget);
     expect(find.text('还没有主机'), findsNothing);
