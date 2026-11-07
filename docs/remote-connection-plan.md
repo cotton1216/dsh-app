@@ -1363,6 +1363,7 @@ P0–P4 合计约 4 人日，与 §16.5 的「3–5 人日」一致。
 | 公网访问 | 已放行并验证：`https://118.196.18.181:8443/health` → 200，`ssl_verify_result=0`（证书有效至 2026-11-13）；`https://118.196.18.181/health` 仍 200 |
 | 真实客户端跨公网 | `dart run bin/remote_probe.dart --server https://118.196.18.181:8443`：账号 A `signed in: binny` 并列出 4 台自己名下 Host；账号 B `signed in: acceptance-b` 后**一台未列出**。临时 state 文件已删除 |
 | 真机 Wi-Fi / 4G | 未开始（需真机 App 与在线 Host） |
+| 代码归属 | 已 fork：`cotton1216/ds-harness-remote`，分支 `feat/multi-account`（提交 `13304f7`，基于上游 `38eee5d`）；本地 `origin` 指向 fork、`upstream` 指向上游原仓库。rebase 后重跑测试仍 67/67 |
 
 回滚（任一步失败）：`docker rm -f dsh-relay-multi` → `docker volume rm dsh-relay-multi-data` → 删除 `zz-dsh-remote-multi.conf` 并 `nginx -t && systemctl reload nginx`。以上均不触碰 443 现有服务与其卷 `dsh-relay_relay-data`。
 
