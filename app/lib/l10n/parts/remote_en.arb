@@ -244,7 +244,7 @@
   "remoteSshDirect": "No third-party server",
   "remoteOtherMethods": "Other methods",
   "remoteWebConsole": "Web remote console",
-  "remoteWebConsoleProvider": "dsh.r2049.cn · Third-party page",
+  "remoteWebConsoleProvider": "third-party page",
   "remoteActiveHost": "Using “{name}”",
   "remoteSwitchToPhone": "Use this phone",
   "remoteSignInAgain": "Sign in again",
@@ -466,5 +466,6 @@
   "iamLoginMissingClient": "This build has no IAM client ID, so sign-in cannot start.",
   "iamLoginRestart": "Start sign-in again",
   "iamLoginRedirectHint": "Redirect URI (must be registered in IAM):",
-  "remoteIamSignIn": "Sign in with IAM"
+  "remoteIamSignIn": "Sign in with IAM",
+  "remoteWebConsoleCurrentRelay": "current relay"
 }

@@ -12805,7 +12805,7 @@ class L10nZh extends L10n {
   String get remoteWebConsole => '网页版远程控制台';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · 第三方页面';
+  String get remoteWebConsoleProvider => '第三方页面';
 
   @override
   String remoteActiveHost(String name) {
@@ -13498,6 +13498,9 @@ class L10nZh extends L10n {
 
   @override
   String get remoteIamSignIn => 'IAM 账号登录';
+
+  @override
+  String get remoteWebConsoleCurrentRelay => '当前中继';
 
   @override
   String get riskDontShowAgain => '不再提示';

@@ -13440,7 +13440,7 @@ class L10nEn extends L10n {
   String get remoteWebConsole => 'Web remote console';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · Third-party page';
+  String get remoteWebConsoleProvider => 'third-party page';
 
   @override
   String remoteActiveHost(String name) {
@@ -14195,6 +14195,9 @@ class L10nEn extends L10n {
 
   @override
   String get remoteIamSignIn => 'Sign in with IAM';
+
+  @override
+  String get remoteWebConsoleCurrentRelay => 'current relay';
 
   @override
   String get riskDontShowAgain => 'Don’t show again';

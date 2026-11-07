@@ -587,7 +587,7 @@
   "remoteSshDirect": "不经过第三方服务器",
   "remoteOtherMethods": "其他方式",
   "remoteWebConsole": "网页版远程控制台",
-  "remoteWebConsoleProvider": "dsh.r2049.cn · 第三方页面",
+  "remoteWebConsoleProvider": "第三方页面",
   "remoteActiveHost": "正在使用「{name}」",
   "@remoteActiveHost": {
     "placeholders": {
@@ -1063,5 +1063,6 @@
   "iamLoginMissingClient": "这套构建没有配置 IAM 客户端 ID，无法发起登录。",
   "iamLoginRestart": "重新发起登录",
   "iamLoginRedirectHint": "回调地址（需在 IAM 注册为允许值）：",
-  "remoteIamSignIn": "IAM 账号登录"
+  "remoteIamSignIn": "IAM 账号登录",
+  "remoteWebConsoleCurrentRelay": "当前中继"
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/relay/relay_backend.dart';
+import '../../remote/relay/relay_defaults.dart';
 import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/app_info.dart';
@@ -39,14 +40,18 @@ import 'ssh_host_form.dart';
 class RemoteScreen extends ConsumerWidget {
   const RemoteScreen({super.key});
 
-  void _openConsole(BuildContext context) {
+  void _openConsole(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // 控制台跟着当前中继走：自建中继也提供同一个 SPA，写死托管域名会把用户
+    // 送到别人的站点上。
+    final server = ref.read(relayServerProvider) ?? defaultRelayServer;
+    final consoleUrl = relayConsoleUrl(server);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WebViewPage(
-          url: Uri.parse(AppInfo.remoteConsole),
+          url: Uri.parse(consoleUrl),
           title: l10n.remoteConsole,
-          subtitle: relayHostOf(AppInfo.remoteConsole),
+          subtitle: relayHostOf(consoleUrl),
           allowOpenExternal: true,
           // Android suspends the page in the background and its connection drops.
           reloadAfterBackground: const Duration(seconds: 60),
@@ -90,6 +95,8 @@ class RemoteScreen extends ConsumerWidget {
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final active = ref.watch(activeHostProvider);
     final signedIn = ref.watch(relayAccountProvider.select((a) => a.value?.signedIn ?? false));
+    // 网页控制台入口要显示「连的到底是哪台中继」，不能写死托管域名。
+    final consoleServer = ref.watch(relayServerProvider) ?? defaultRelayServer;
     void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return AppPage.list(
       title: l10n.commonRemoteHost,
@@ -125,8 +132,10 @@ class RemoteScreen extends ConsumerWidget {
               icon: AppIcons.webConsole,
               tinted: false,
               title: l10n.remoteWebConsole,
-              subtitle: l10n.remoteWebConsoleProvider,
-              onTap: () => _openConsole(context),
+              // 托管域名是第三方页面；自建中继则是「当前中继」，别混为一谈。
+              subtitle: '${relayHostOf(consoleServer)} · '
+                  '${relayHostOf(consoleServer) == relayHostOf(AppInfo.remoteConsole) ? l10n.remoteWebConsoleProvider : l10n.remoteWebConsoleCurrentRelay}',
+              onTap: () => _openConsole(context, ref),
             ),
           ],
         ),

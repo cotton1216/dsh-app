@@ -23423,7 +23423,7 @@ abstract class L10n {
   /// No description provided for @remoteWebConsoleProvider.
   ///
   /// In zh, this message translates to:
-  /// **'dsh.r2049.cn · 第三方页面'**
+  /// **'第三方页面'**
   String get remoteWebConsoleProvider;
 
   /// No description provided for @remoteActiveHost.
@@ -24673,6 +24673,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'IAM 账号登录'**
   String get remoteIamSignIn;
+
+  /// No description provided for @remoteWebConsoleCurrentRelay.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前中继'**
+  String get remoteWebConsoleCurrentRelay;
 
   /// No description provided for @riskDontShowAgain.
   ///
