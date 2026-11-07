@@ -724,6 +724,13 @@ user         = { id, username, email, balance, frozen_balance, total_recharged }
 
 ### 15.2 一个硬约束：中继无法自己验证 IAM 的 token
 
+> **2026-11-07 17:50 更正**：本节结论**已被推翻**，原因是当时探测的路径前缀错了（探的是 `/backend-api/auth/*`，真实 API 在 `/api/v1/*`）。实测：
+>
+> - `GET {IAM}/api/v1/user/profile`（Bearer）→ 有效 token 返回 `200 {code,data:{id,username,email}}`；无 token → `401 UNAUTHORIZED`；假 token → `401 INVALID_TOKEN`
+> - `POST {IAM}/api/v1/auth/login` `{email,password}` → 存在，错误口令返回 `401 INVALID_CREDENTIALS`
+>
+> 也就是说 **IAM 具备让中继完成身份验证的能力**，P0 外部阻塞不存在。详情与实现见 §22。以下为当时的探测记录，保留作对照。
+
 这一条决定了方案形态，实测证据如下：
 
 | 探测项 | 结果 | 含义 |
@@ -1399,3 +1406,108 @@ flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
 
 **为什么不做成硬编码出厂默认**：8443 证书是 6 天短证书且需自动续期、IP + 非标端口在换机/关端口后会让所有客户端失效。当前做法是「默认可覆盖 + 表单预填」，既能省掉输入，又不把不稳定的地址写死进发行包。
 
+
+## 22. IAM（如意账号）接入中继：实现与验证（2026-11-07）
+
+### 22.1 一句话结论
+
+**中继可以用 IAM 账号登录了，手机端不需要改任何代码。** 用户在手机或桌面填「IAM 邮箱 + IAM 密码」，中继转由 IAM 认证，账号归属变成 `iam:<user.id>`；同一 IAM 用户在桌面注册的电脑与手机看到的电脑是同一批。
+
+### 22.2 推翻旧结论的关键证据
+
+§15.2 曾判定「IAM 无法被外部验证」，根因是探测路径错了：真实 API 在 `/api/v1/*`，当时探的是 `/backend-api/auth/*`（全 404）。
+
+| 探测 | 结果 | 含义 |
+|---|---|---|
+| `GET /api/v1/user/profile` 无 token | `401 {"code":"UNAUTHORIZED"}` | 端点存在且强制鉴权 |
+| 同上，假 token | `401 {"code":"INVALID_TOKEN"}` | 真的在校验 token |
+| 同上，真实 token | `200 data.{id,username,email}` = `9 / 许彬彬 / …` | **可外部验证身份** |
+| `POST /api/v1/auth/login {email,password}` 空 body | `400` 且报 `LoginRequest.Email/Password required` | 密码登录接口存在 |
+| 同上，错误口令 | `401 {"reason":"INVALID_CREDENTIALS"}` | 真实校验口令 |
+| `/.well-known/jwks.json`、`introspect`、OIDC discovery | 仍不存在 | 不需要：回源问 `/user/profile` 即可 |
+
+因此 P0 外部阻塞解除，不必要求 IAM 改 RS256 或新增接口。
+
+### 22.3 方案：中继做 IAM 适配层（客户端零改动）
+
+```
+手机/桌面  ──{email,password}──►  中继  ──POST /api/v1/auth/login──►  IAM
+                （现有登录表单）        │◄── access_token + user.id ───┘
+                                       │  owner = iam:<user.id>
+                                       └─► 签发中继 device token（与旧逻辑一致）
+
+桌面（已登 IAM）──{IAM access_token}──►  中继 POST /api/v1/auth/iam
+                                       └──GET /api/v1/user/profile──► IAM
+```
+
+两种入口，产出同一个 owner：
+
+| 入口 | 谁用 | 客户端改动 |
+|---|---|---|
+| `POST /api/v1/auth/login {email,password}` | 手机、桌面的现有登录表单 | **无** |
+| `POST /api/v1/auth/iam {token}` | 已持有 IAM token 的桌面（免二次输密码） | 需插件支持（可选，见 22.6） |
+
+### 22.4 改动清单（fork 仓库 `feat/multi-account`）
+
+| 文件 | 改动 |
+|---|---|
+| `apps/server/src/iam.ts`（新增） | IAM 客户端：`parseIamConfig` / `iamLogin` / `iamProfile`；错误分 `AUTH_INVALID` 与 `UNAVAILABLE` |
+| `apps/server/src/store.ts` | 账号记录加 `kind: local｜iam` 与 `displayName`；新增 `ensureIamAccount()` 与 `displayNameOf()`；IAM 账号无口令（随机 verifier），`verifyLogin` 显式拒绝 |
+| `apps/server/src/server.ts` | 登录分支走 IAM；新增 `/api/v1/auth/iam`；`/auth/me` 返回 displayName |
+| `apps/server/src/main.ts` | 读取 `DSH_IAM_BASE` / `DSH_IAM_TIMEOUT_MS`；纯 IAM 部署允许不配本地账号 |
+
+新增环境变量：
+
+| 变量 | 说明 |
+|---|---|
+| `DSH_IAM_BASE` | IAM 部署地址（含反代前缀），如 `https://ai.thchengtay.com/aiserver`；不设则行为与之前完全一致 |
+| `DSH_IAM_TIMEOUT_MS` | 回源超时，1000–30000，默认 10000 |
+| `DSH_ALLOW_DEVICE_REBIND` | 设为 `1` 时允许同一台设备换账号（**仅当设备公钥一致**）。默认关闭；用于把已有设备从本地账号迁到 IAM |
+
+### 22.5 安全设计（几个刻意的选择）
+
+| 决策 | 原因 |
+|---|---|
+| owner 只取 IAM 的 `user.id`，不取客户端传来的邮箱或用户名 | 邮箱大小写/改名都不影响归属，服务端无法被诱导 |
+| IAM 账号 verifier 是随机值，且 `verifyLogin` 显式拒绝 `kind === 'iam'` | 双重保证外部账号不能被口令登录取代 |
+| IAM 返回 401 → 中继 401；IAM 5xx/超时/404 → 中继 **503 `IAM_UNAVAILABLE`** | 不把「IAM 挂了」误报成「密码错」，运维能区分；503 标记 retryable |
+| 错误响应不回显 IAM 的 message/reason | 避免把 IAM 内部错误码透给客户端 |
+| 本地账号保留为回落（IAM 失败再试本地） | IAM 故障时运维仍有入口；无本地账号时则纯 IAM 失败 |
+| IAM 账号的启用状态不随本地账号配置重置 | 否则每次重启都会把已登录用户踢下线 |
+| 关闭 `DSH_IAM_BASE` 后，已存在的 IAM 账号与其设备立即不可用 | 迁移/回滚可预期 |
+
+### 22.6 桌面端要不要改插件？——**不必需**
+
+现有插件 `ds-harness-remote` 的登录表单发的就是 `POST /api/v1/auth/login {email,password}`，**把 IAM 邮箱和密码填进去即可**，中继会转由 IAM 认证。设备身份按 `serverUrl` 分目录存放，所以新增一个 8443 服务器条目会得到全新的 deviceId，不会与旧的 `binny` 账号冲突。
+
+可选的体验优化（需要改插件并让它从本地路径加载）：插件读 `ctx.aiServerSession.current()` 拿到如意已登录的 IAM token，直接调 `/api/v1/auth/iam`，省掉再输一次密码。这一步属于「更好用」而非「才能用」，因此本轮未改插件、未替换如意正在使用的 npm 插件。
+
+### 22.7 验证记录
+
+| 验证项 | 结果 |
+|---|---|
+| 服务端类型检查 | `tsc --noEmit` 0 错误 |
+| 新增 IAM 用例 | `tests/iam.test.ts` **18/18 通过**（含双 IAM 用户隔离、错误口令、IAM 宕机 503、token 交换同 owner、重启保持、关闭 IAM 后失效、配置解析） |
+| 服务端全量回归 | **85/85 通过**（原 67 + 新 18），无回退 |
+| **真实 IAM 端到端** | 用本机如意已登录的 IAM token 打本地中继：会话账号 `许彬彬`、设备 owner `iam:9`、同身份二次登录看到同一台 Host、伪造 token `401` |
+| 手机端代码 | **未改**（复用现有邮箱登录表单） |
+
+### 22.8 还没做/边界
+
+- 真机 UI 点击登录未验证（协议层已通）。
+- 未做 IAM token 的服务端缓存：每次登录回源一次 `/api/v1/auth/login`，token 交换再回源一次 `/user/profile`；IAM 抖动会直接表现为登录变慢或 503。
+- 未做 IAM 用户信息变更同步（改名后需重新登录才会更新 displayName）。
+- 未做按 IAM 角色/租户的授权细分，目前所有 IAM 用户平权。
+
+### 22.9 从本地账号迁到 IAM（一次性动作）
+
+设备身份 `deviceId` 是客户端生成的，一旦注册就绑定在某个 owner 上。把如意从 `binny` 换成 IAM 账号时，同一台设备会用同一个 `deviceId` 重新注册，默认会被 404 拒绝（跨账号防夺取）。
+
+两种处理：
+
+1. **开 `DSH_ALLOW_DEVICE_REBIND=1`（推荐，本次已开）**：设备重新注册时若 `identityKey` 与库中记录一致，允许 owner 变更；旧账号的索引同步重建，立即看不到这台设备。公钥不一致仍按 404 处理，不会变成"谁都能抢设备"。
+2. **不动服务端，改客户端身份**：删掉该服务器下的本地设备身份（相当于重装），得到全新 `deviceId` 后重新注册。
+
+迁移后的表现：如意里就该服务器重新登录一次 IAM 邮箱+密码 → 设备自动改属 `iam:<id>` → 手机用同一 IAM 账号登录即可看到它。
+
+**注意**：`DSH_ALLOW_DEVICE_REBIND` 是迁移期开关，迁移完成后建议关掉，回到"设备永不换账号"的严格状态。
