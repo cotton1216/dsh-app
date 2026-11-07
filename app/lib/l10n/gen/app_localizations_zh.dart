@@ -13449,6 +13449,15 @@ class L10nZh extends L10n {
   String get remoteCodeBoundAccount => '授权码绑定';
 
   @override
+  String get remoteScanConnect => '扫码连接';
+
+  @override
+  String get remoteScanHint => '扫描电脑上的配对二维码，确认服务器后完成绑定；再选择电脑并确认指纹进行连接。';
+
+  @override
+  String get remoteScanInvalid => '这不是配对二维码，请对准电脑上的码重试。';
+
+  @override
   String get riskDontShowAgain => '不再提示';
 
   @override

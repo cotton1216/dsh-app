@@ -14144,6 +14144,16 @@ class L10nEn extends L10n {
   String get remoteCodeBoundAccount => 'Bound by code';
 
   @override
+  String get remoteScanConnect => 'Scan to connect';
+
+  @override
+  String get remoteScanHint =>
+      'Scan the computer pairing code and confirm the server to sign in. Then select the computer and verify its fingerprint to connect.';
+
+  @override
+  String get remoteScanInvalid => 'That is not a pairing code. Aim at the code on the computer and retry.';
+
+  @override
   String get riskDontShowAgain => 'Don’t show again';
 
   @override

@@ -24572,6 +24572,24 @@ abstract class L10n {
   /// **'授权码绑定'**
   String get remoteCodeBoundAccount;
 
+  /// No description provided for @remoteScanConnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫码连接'**
+  String get remoteScanConnect;
+
+  /// No description provided for @remoteScanHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描电脑上的配对二维码，确认服务器后完成绑定；再选择电脑并确认指纹进行连接。'**
+  String get remoteScanHint;
+
+  /// No description provided for @remoteScanInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'这不是配对二维码，请对准电脑上的码重试。'**
+  String get remoteScanInvalid;
+
   /// No description provided for @riskDontShowAgain.
   ///
   /// In zh, this message translates to:

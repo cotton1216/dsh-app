@@ -18,6 +18,7 @@ import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'scan_connect_sheet.dart';
 import '../web/web_view_page.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
@@ -543,6 +544,22 @@ class _LoginCard extends ConsumerWidget {
                   ),
                   onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
                   child: Text(l10n.remoteSelfHostedEmailSignIn),
+                ),
+              ),
+            ),
+          if (available)
+            Padding(
+              padding: const EdgeInsets.only(top: 0),
+              child: Center(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.textTertiary,
+                    minimumSize: const Size(0, 36),
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
+                  onPressed: account.loggingIn ? null : () => showScanConnect(context),
+                  icon: const Icon(Icons.qr_code_scanner, size: 18),
+                  label: Text(l10n.remoteScanConnect),
                 ),
               ),
             ),
