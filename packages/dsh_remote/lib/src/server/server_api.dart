@@ -438,35 +438,56 @@ class RemoteServerApi {
   );
 
   /// Hosts this client may reach (same-account membership).
+  ///
+  /// The Server paginates (`limit` default 50, max 100) and returns an opaque
+  /// `nextCursor`. Older Servers answer with the whole list and no cursor; the
+  /// loop then stops after the first page, so both versions work.
   Future<List<ServerHostListing>> listHosts(String accessToken) async {
-    final items = asMap(await _request('GET', '/api/v1/devices', bearer: accessToken))?['items'];
-    if (items is! List) {
-      throw const RemoteApiException('INVALID_MESSAGE', 'The server returned an invalid device list.');
-    }
+    const pageSize = 100;
+    // Hard stop so a buggy or hostile Server cannot trap us in a cursor loop.
+    const maxPages = 100;
     final hosts = <ServerHostListing>[];
-    for (final raw in items) {
-      final item = asMap(raw);
-      if (item == null ||
-          item['role'] != 'host' ||
-          asString(item['deviceId']) == null ||
-          asString(item['name']) == null ||
-          asString(item['platform']) == null ||
-          (asString(item['membershipId']) ?? '').isEmpty) {
-        continue;
+    final seenCursors = <String>{};
+    String? cursor;
+    for (var page = 0; page < maxPages; page++) {
+      final query = cursor == null
+          ? '?limit=$pageSize'
+          : '?limit=$pageSize&cursor=${Uri.encodeQueryComponent(cursor)}';
+      final body = asMap(await _request('GET', '/api/v1/devices$query', bearer: accessToken));
+      final items = body?['items'];
+      if (items is! List) {
+        throw const RemoteApiException('INVALID_MESSAGE', 'The server returned an invalid device list.');
       }
-      final lastSeen = asInt(item['lastSeenAt']);
-      hosts.add(
-        ServerHostListing(
-          deviceId: item['deviceId']! as String,
-          name: item['name']! as String,
-          platform: item['platform']! as String,
-          membershipId: item['membershipId']! as String,
-          online: item['online'] == true,
-          clientVersion: asString(item['clientVersion']),
-          harnessVersion: asString(item['harnessVersion']),
-          lastSeenAt: lastSeen == null || lastSeen <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(lastSeen),
-        ),
-      );
+      for (final raw in items) {
+        final item = asMap(raw);
+        if (item == null ||
+            item['role'] != 'host' ||
+            asString(item['deviceId']) == null ||
+            asString(item['name']) == null ||
+            asString(item['platform']) == null ||
+            (asString(item['membershipId']) ?? '').isEmpty) {
+          continue;
+        }
+        final lastSeen = asInt(item['lastSeenAt']);
+        hosts.add(
+          ServerHostListing(
+            deviceId: item['deviceId']! as String,
+            name: item['name']! as String,
+            platform: item['platform']! as String,
+            membershipId: item['membershipId']! as String,
+            online: item['online'] == true,
+            clientVersion: asString(item['clientVersion']),
+            harnessVersion: asString(item['harnessVersion']),
+            lastSeenAt: lastSeen == null || lastSeen <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(lastSeen),
+          ),
+        );
+      }
+      final next = asString(body?['nextCursor']);
+      if (next == null || next.isEmpty) break;
+      if (!seenCursors.add(next)) {
+        throw const RemoteApiException('INVALID_MESSAGE', 'The server repeated a device-list cursor.');
+      }
+      cursor = next;
     }
     return hosts;
   }

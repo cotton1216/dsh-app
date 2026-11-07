@@ -1320,7 +1320,7 @@ P0–P4 合计约 4 人日，与 §16.5 的「3–5 人日」一致。
 | Node 全量回归 | `vitest run`：3 文件 / 67 项全通过（`server.test.ts` 53、`refresh-recovery.test.ts` 5、`multi-account.test.ts` 9） |
 | 新增多账号用例 | 9/9 通过：双账号列表/详情/改名隔离、签名游标分页、设备 ID 夺取阻断、刷新与禁用、跨账号连接在 Host 收到 incoming 前被拒、同账号 Noise IK 密文往返、LAN/P2P 信令转发、v1 迁移与备份幂等 |
 | Dart→新中继真实联测 | **通过**。以 `DSH_SERVER_ACCOUNTS_JSON` 起双账号 loopback 中继（独立临时数据目录、随机密码），`dart test test/multi_account_selfhost_test.dart` 输出 `All tests passed!`：真实 `RemoteAccount` 登录、各自只见自家 Host、刷新轮换、默认登出后再登录另一账号成功 |
-| >50 台 Host 分页 | 未覆盖：现有 Dart `listHosts` 只读一页（`server_api.dart:440-472`），服务端默认 50 / 上限 100，超出会截断 |
+| >50 台 Host 分页 | **已修复**：`server_api.dart` 的 `listHosts` 改为跟随 `nextCursor` 循环（每页 `limit=100`、最多 100 页、重复游标即报错），兼容无 `nextCursor` 的老服务端；新增 `test/list_hosts_pagination_test.dart` 3 项用例，客户端回归 31/31、`dart analyze` 无问题 |
 | 真机 Wi-Fi 直连、蜂窝网络跨 NAT、TURN、生产迁移 | 均未执行 |
 
 安装过程：Agent 沙箱内安装时被网络代理按请求拒绝（`ERR_PNPM_CODEBUDDY_BROKER_DENY`），改由用户在自己的 Terminal 执行同一命令即成功；未换源、未改锁文件、未降级依赖。为跑 `server.test.ts`，在 `packages/plugin`、`packages/client-core` 的 `node_modules/@dsh-remote/` 下补了指向 workspace 包的软链（仅 `node_modules`，不入 git）。
