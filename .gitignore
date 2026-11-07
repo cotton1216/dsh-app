@@ -20,6 +20,8 @@ app/android/build/
 # golden-test failure dumps (flutter test writes them next to the goldens)
 **/test/**/failures/
 
+# JVM heap dumps (a crashed Gradle/Kotlin daemon leaves multi-GB *.hprof here)
+*.hprof
 # local scratch (agent notes, review packets)
 .harness-tmp*/
 .claude/
