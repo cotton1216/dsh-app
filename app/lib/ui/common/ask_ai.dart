@@ -53,16 +53,20 @@ Future<void> askAiQuestion(BuildContext context, String question, {String guideP
 /// ✦ in a page's top bar ([AppPage.actions]): the same 44 glass circle as
 /// the back key it mirrors. Nothing in 网页模式.
 class AskAiButton extends ConsumerWidget {
-  const AskAiButton(this.topic, {super.key});
+  const AskAiButton(this.topic, {super.key, this.iconWidget});
 
   final AskAiTopic topic;
+
+  /// 用一张图代替箭头/星形图标（远程主机页用品牌 logo）。
+  final Widget? iconWidget;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(askAiAvailableProvider)) return const SizedBox.shrink();
     return GlassIconButton(
       key: ValueKey('ask-ai-${topic.name}'),
-      icon: AppIcons.askAi,
+      icon: iconWidget == null ? AppIcons.askAi : null,
+      iconWidget: iconWidget,
       tooltip: context.l10n.askAiTooltip,
       onPressed: () => unawaited(askAi(context, topic)),
     );

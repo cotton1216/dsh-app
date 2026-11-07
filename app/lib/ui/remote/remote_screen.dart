@@ -74,7 +74,13 @@ class RemoteScreen extends ConsumerWidget {
     return AppPage.list(
       title: l10n.commonRemoteHost,
       subtitle: Text(l10n.remoteHostsIntro),
-      actions: const [AskAiButton(AskAiTopic.remote)],
+      // 顶栏放品牌标记：星形图标在远程页看起来像装饰，换成应用图标更像个"这是如意"。
+      actions: const [
+        AskAiButton(
+          AskAiTopic.remote,
+          iconWidget: Image(image: AssetImage('assets/brand/logo.png'), width: 24, height: 24),
+        ),
+      ],
       children: [
         _ActiveCard(active: active),
         _RelaySection(onUse: (h) => _use(context, ref, h)),
@@ -451,7 +457,7 @@ class _LoginCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const SettingsIcon(AppIcons.lock, tint: 1),
+              const SettingsIcon(AppIcons.link, tint: 1),
               const SizedBox(width: SettingsMetrics.iconGap),
               Expanded(
                 child: Column(

@@ -280,15 +280,19 @@ class _AppPageState extends State<AppPage> {
 class GlassIconButton extends StatelessWidget {
   const GlassIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.onPressed,
     this.tooltip,
     this.grouped = true,
     this.size = 44,
     this.badge,
-  });
+  }) : assert(icon != null || iconWidget != null, 'GlassIconButton needs an icon');
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// 用一张图（例如品牌 logo）代替字形图标；给定时忽略 [icon]。
+  final Widget? iconWidget;
   final VoidCallback? onPressed;
   final String? tooltip;
   final bool grouped;
@@ -309,7 +313,8 @@ class GlassIconButton extends StatelessWidget {
         grouped: grouped,
         onTap: onPressed,
         child: Center(
-          child: Icon(icon, size: 22, color: enabled ? scheme.onSurface : DshColors.of(context).textDisabled),
+          child: iconWidget ??
+              Icon(icon, size: 22, color: enabled ? scheme.onSurface : DshColors.of(context).textDisabled),
         ),
       ),
     );

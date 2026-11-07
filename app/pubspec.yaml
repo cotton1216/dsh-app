@@ -147,6 +147,8 @@ flutter:
     - assets/pets/whale-girl/
     # The star prompt's whale girl (lib/ui/star/star_prompt_dialog.dart), 576px WebP.
     - assets/star/
+    # 应用图标（透明背景），远程主机页顶栏的品牌标记。
+    - assets/brand/logo.png
     - assets/islands/
     - assets/skills/dsh-go-ui/
     - assets/skills/dsh-go-plugin/
