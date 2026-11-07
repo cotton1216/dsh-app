@@ -39,6 +39,17 @@ abstract final class AppInfo {
     defaultValue: 'https://ai.thchengtay.com/aiserver',
   );
 
+  /// IAM 标准 OIDC 的 issuer。注意它与 [iamIssuer] 不是同一套：
+  /// `/aiserver` 只服务如意桌面端自己的登录页，`/iam` 才是文档里的 OIDC。
+  static const iamOidcIssuer = String.fromEnvironment(
+    'DSH_IAM_OIDC_ISSUER',
+    defaultValue: 'https://ai.thchengtay.com/iam',
+  );
+
+  /// OIDC 客户端 ID，由 IAM 管理员注册后通过 `--dart-define` 传入。
+  /// 为空表示这套构建还没有可用的 OIDC 客户端，界面上不显示登录入口。
+  static const iamOidcClientId = String.fromEnvironment('DSH_IAM_OIDC_CLIENT_ID');
+
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
   static const remoteProject = 'liguobao/ds-harness-remote';

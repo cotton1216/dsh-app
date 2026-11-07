@@ -24602,11 +24602,77 @@ abstract class L10n {
   /// **'用企业 IAM 账号登录；登录后会自动注册本机到中继。'**
   String get iamLoginSubtitle;
 
-  /// No description provided for @iamLoginResult.
+  /// No description provided for @iamLoginOpening.
   ///
   /// In zh, this message translates to:
-  /// **'回调结果'**
-  String get iamLoginResult;
+  /// **'正在打开 IAM 登录页…'**
+  String get iamLoginOpening;
+
+  /// No description provided for @iamLoginWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在下方用企业 IAM 账号登录'**
+  String get iamLoginWaiting;
+
+  /// No description provided for @iamLoginExchanging.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在用授权码换取中继会话…'**
+  String get iamLoginExchanging;
+
+  /// No description provided for @iamLoginRegistering.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录成功，正在注册本机…'**
+  String get iamLoginRegistering;
+
+  /// No description provided for @iamLoginDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成，可以返回'**
+  String get iamLoginDone;
+
+  /// No description provided for @iamLoginTimedOut.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待登录超时，请重新发起。'**
+  String get iamLoginTimedOut;
+
+  /// No description provided for @iamLoginStateMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'回调校验失败（state 不匹配），已中止本次登录。'**
+  String get iamLoginStateMismatch;
+
+  /// No description provided for @iamLoginNotConfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'中继尚未配置 IAM 单点登录，请联系管理员。'**
+  String get iamLoginNotConfigured;
+
+  /// No description provided for @iamLoginMissingClient.
+  ///
+  /// In zh, this message translates to:
+  /// **'这套构建没有配置 IAM 客户端 ID，无法发起登录。'**
+  String get iamLoginMissingClient;
+
+  /// No description provided for @iamLoginRestart.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新发起登录'**
+  String get iamLoginRestart;
+
+  /// No description provided for @iamLoginRedirectHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'回调地址（需在 IAM 注册为允许值）：'**
+  String get iamLoginRedirectHint;
+
+  /// No description provided for @remoteIamSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'IAM 账号登录'**
+  String get remoteIamSignIn;
 
   /// No description provided for @riskDontShowAgain.
   ///

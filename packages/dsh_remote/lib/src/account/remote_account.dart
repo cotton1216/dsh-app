@@ -503,6 +503,16 @@ class RemoteAccount {
     );
   });
 
+  /// 用中继签发的账号会话登录（IAM OIDC 换票的结果）。
+  ///
+  /// 会话令牌只用于把本机注册成 client 设备；之后的连接仍靠中继自己的设备
+  /// 令牌与刷新令牌，所以 IAM 侧短时效的 access_token 到期不会踢掉已有连接。
+  Future<RemoteUser> loginWithAccountSession(
+    String accountToken,
+    String account, {
+    String? provider,
+  }) => _guard(() => _registerWithAccountToken(accountToken, account, provider: provider));
+
   Future<RemoteUser> _registerWithAccountToken(
     String accountToken,
     String account, {

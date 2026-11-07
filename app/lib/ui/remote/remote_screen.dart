@@ -18,6 +18,7 @@ import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'iam_login_page.dart';
 import 'scan_connect_sheet.dart';
 import '../web/web_view_page.dart';
 import 'host_key_dialog.dart';
@@ -566,6 +567,28 @@ class _LoginCard extends ConsumerWidget {
                         },
                   icon: const Icon(Icons.qr_code_scanner, size: 18),
                   label: Text(l10n.remoteScanConnect),
+                ),
+              ),
+            ),
+          // IAM 统一登录：只在构建带了 OIDC client_id 时出现，
+          // 否则点进去必然停在「未配置」，不如不显示。
+          if (available && AppInfo.iamOidcClientId.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 0),
+              child: Center(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.textTertiary,
+                    minimumSize: const Size(0, 36),
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
+                  onPressed: account.loggingIn
+                      ? null
+                      : () => Navigator.of(context).push<bool>(
+                            MaterialPageRoute(builder: (_) => const IamLoginPage()),
+                          ),
+                  icon: const Icon(AppIcons.lock, size: 18),
+                  label: Text(l10n.remoteIamSignIn),
                 ),
               ),
             ),

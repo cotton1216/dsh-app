@@ -71,10 +71,28 @@ class FakeRelayBackend implements RelayBackend {
   /// Password logins seen (self-hosted server flow).
   final List<(String, String)> passwordLogins = [];
 
+  /// 授权码绑定与 IAM 会话登录，供扫码/单点登录用例断言。
+  final List<String> codeLogins = [];
+  final List<(String, String)> accountSessionLogins = [];
+
   @override
   Future<RelayUser> loginWithPassword(String email, String password) async {
     passwordLogins.add((email, password));
     return user = RelayUser(id: 'u-pw', displayName: email, provider: 'password');
+  }
+
+  /// 设备授权码绑定（手机端自助通道）。
+  @override
+  Future<RelayUser> loginWithCode(String code) async {
+    codeLogins.add(code);
+    return user = RelayUser(id: 'u-code', displayName: 'code', provider: 'code');
+  }
+
+  /// IAM OIDC 换票后的账号会话登录。
+  @override
+  Future<RelayUser> loginWithAccountSession(String accountToken, String account) async {
+    accountSessionLogins.add((accountToken, account));
+    return user = RelayUser(id: 'u-iam', displayName: account, provider: 'iam');
   }
 
   /// Clients restarted through [reconnect].

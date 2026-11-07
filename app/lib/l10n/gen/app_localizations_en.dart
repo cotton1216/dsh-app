@@ -14161,7 +14161,40 @@ class L10nEn extends L10n {
       'Sign in with your company IAM account; this device registers to the relay automatically.';
 
   @override
-  String get iamLoginResult => 'Callback';
+  String get iamLoginOpening => 'Opening the IAM sign-in page…';
+
+  @override
+  String get iamLoginWaiting => 'Sign in with your company IAM account below';
+
+  @override
+  String get iamLoginExchanging => 'Exchanging the authorization code…';
+
+  @override
+  String get iamLoginRegistering => 'Signed in — registering this device…';
+
+  @override
+  String get iamLoginDone => 'Done, you can go back';
+
+  @override
+  String get iamLoginTimedOut => 'Timed out waiting for sign-in. Start again.';
+
+  @override
+  String get iamLoginStateMismatch => 'Callback check failed (state mismatch); this sign-in was aborted.';
+
+  @override
+  String get iamLoginNotConfigured => 'This relay has no IAM single sign-on configured. Contact the administrator.';
+
+  @override
+  String get iamLoginMissingClient => 'This build has no IAM client ID, so sign-in cannot start.';
+
+  @override
+  String get iamLoginRestart => 'Start sign-in again';
+
+  @override
+  String get iamLoginRedirectHint => 'Redirect URI (must be registered in IAM):';
+
+  @override
+  String get remoteIamSignIn => 'Sign in with IAM';
 
   @override
   String get riskDontShowAgain => 'Don’t show again';

@@ -622,6 +622,15 @@ class RelayAccountController extends AsyncNotifier<RelayAccountState> {
     await future;
   }
 
+  /// 用中继账号会话登录（IAM OIDC 换票后由中继签发）。
+  Future<void> signInWithAccountSession(String accountToken, String account) async {
+    final backend = _backend;
+    ref.read(readListCredentialEpochProvider.notifier).advance();
+    await backend.loginWithAccountSession(accountToken, account);
+    ref.invalidateSelf();
+    await future;
+  }
+
   Future<void> logout() async {
     final backend = _backend;
     _cancelPendingLogin();

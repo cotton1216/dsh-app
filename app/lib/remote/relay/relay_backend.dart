@@ -141,6 +141,13 @@ abstract class RelayBackend {
   /// sees an account credential at all.
   Future<RelayUser> loginWithCode(String code);
 
+  /// Sign in with a relay account session issued by an IAM OIDC exchange.
+  ///
+  /// The phone never holds the IAM client secret: it hands the one-shot
+  /// authorization code to the relay, which trades it for an id_token and
+  /// returns a relay session that this call turns into a device registration.
+  Future<RelayUser> loginWithAccountSession(String accountToken, String account);
+
   Future<void> logout();
 
   /// Hosts on the account with live presence. [refresh] bypasses caches.
@@ -203,6 +210,9 @@ class UnavailableRelayBackend implements RelayBackend {
 
   @override
   Future<RelayUser> loginWithCode(String code) => Future.error(_error);
+
+  @override
+  Future<RelayUser> loginWithAccountSession(String accountToken, String account) => Future.error(_error);
 
   @override
   Future<void> logout() async {}

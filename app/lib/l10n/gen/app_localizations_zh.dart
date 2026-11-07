@@ -13464,7 +13464,40 @@ class L10nZh extends L10n {
   String get iamLoginSubtitle => '用企业 IAM 账号登录；登录后会自动注册本机到中继。';
 
   @override
-  String get iamLoginResult => '回调结果';
+  String get iamLoginOpening => '正在打开 IAM 登录页…';
+
+  @override
+  String get iamLoginWaiting => '请在下方用企业 IAM 账号登录';
+
+  @override
+  String get iamLoginExchanging => '正在用授权码换取中继会话…';
+
+  @override
+  String get iamLoginRegistering => '登录成功，正在注册本机…';
+
+  @override
+  String get iamLoginDone => '已完成，可以返回';
+
+  @override
+  String get iamLoginTimedOut => '等待登录超时，请重新发起。';
+
+  @override
+  String get iamLoginStateMismatch => '回调校验失败（state 不匹配），已中止本次登录。';
+
+  @override
+  String get iamLoginNotConfigured => '中继尚未配置 IAM 单点登录，请联系管理员。';
+
+  @override
+  String get iamLoginMissingClient => '这套构建没有配置 IAM 客户端 ID，无法发起登录。';
+
+  @override
+  String get iamLoginRestart => '重新发起登录';
+
+  @override
+  String get iamLoginRedirectHint => '回调地址（需在 IAM 注册为允许值）：';
+
+  @override
+  String get remoteIamSignIn => 'IAM 账号登录';
 
   @override
   String get riskDontShowAgain => '不再提示';
