@@ -85,8 +85,8 @@ class AppLinks {
     // The native plugin can attach a frame or two after Dart's first build. A
     // single failed `ready` used to be swallowed: the native side then kept
     // every link in its pending queue forever (no links, no toast, IAM
-    // sign-in callbacks timing out). Retry until the channel answers.
-    for (var attempt = 1; attempt <= 8; attempt++) {
+    // sign-in callbacks timing out). Keep retrying until the channel answers.
+    for (var attempt = 1; attempt <= 120; attempt++) {
       try {
         await _channel.invokeMethod<bool>('ready');
         debugPrint('DshLinks/dart: ready sent to native (attempt $attempt)');

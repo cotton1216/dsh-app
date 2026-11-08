@@ -21,18 +21,39 @@ final class DshLinksChannel: NSObject {
 
   /// 隐式引擎就绪后拿到 messenger（工程用 UIScene，注册在这里而不是 init）。
   func attach(registry: FlutterPluginRegistry) {
-    guard channel == nil,
-          let registrar = registry.registrar(forPlugin: "DshLinksChannel") else { return }
-    let channel = FlutterMethodChannel(name: "dsh/links", binaryMessenger: registrar.messenger())
+    let registrar = registry.registrar(forPlugin: "DshLinksChannel")
+    NSLog("DshLinks/ios: attach called registrar=\(registrar != nil)")
+    guard channel == nil, let registrar = registrar else { return }
+    bind(messenger: registrar.messenger(), source: "pluginRegistry")
+  }
+
+  private var boundSource: String?
+
+  /// 兜底：插件注册表的 messenger 可能不属于正在跑 Dart 的引擎（实测消息送不到
+  /// Dart、`ready` 永远收不到）。窗口里那个 FlutterViewController 的 messenger
+  /// 一定是 UI 引擎的，一旦拿到就用它覆盖注册表的绑定。
+  func attach(hostWindow window: UIWindow?) {
+    guard boundSource != "flutterViewController",
+          let controller = window?.rootViewController as? FlutterViewController else { return }
+    NSLog("DshLinks/ios: attach from rootViewController (was \(boundSource ?? "nil"))")
+    bind(messenger: controller.binaryMessenger, source: "flutterViewController")
+  }
+
+  private func bind(messenger: FlutterBinaryMessenger, source: String) {
+    let channel = FlutterMethodChannel(name: "dsh/links", binaryMessenger: messenger)
     self.channel = channel
+    self.boundSource = source
+    NSLog("DshLinks/ios: channel bound via \(source)")
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self = self else { return }
+      NSLog("DshLinks/ios: method=\(call.method)")
       switch call.method {
       case "ready":
         self.ready = true
         result(true)
         let held = self.pending
         self.pending.removeAll()
+        NSLog("DshLinks/ios: ready, flushing \(held.count) pending")
         for event in held { channel.invokeMethod("link", arguments: event) }
       default:
         result(FlutterMethodNotImplemented)
@@ -43,17 +64,25 @@ final class DshLinksChannel: NSObject {
   /// AppDelegate 与 SceneDelegate 都可能被系统调用；按 URL + 时间窗去重，
   /// 避免同一条回跳被投递两次（Dart 侧会把第二次当成重复回调）。
   func handle(_ url: URL) {
-    guard url.scheme?.lowercased() == "dshgo" else { return }
+    guard url.scheme?.lowercased() == "dshgo" else {
+      NSLog("DshLinks/ios: ignore scheme=\(url.scheme ?? "nil")")
+      return
+    }
     let text = url.absoluteString
     let now = Date()
-    if text == lastURL, let last = lastDelivered, now.timeIntervalSince(last) < 2 { return }
+    if text == lastURL, let last = lastDelivered, now.timeIntervalSince(last) < 2 {
+      NSLog("DshLinks/ios: duplicate within 2s, dropped")
+      return
+    }
     lastURL = text
     lastDelivered = now
 
     let event: [String: Any] = ["uri": text]
     if ready, let channel = channel {
+      NSLog("DshLinks/ios: deliver to dart")
       channel.invokeMethod("link", arguments: event)
     } else {
+      NSLog("DshLinks/ios: buffered (ready=\(ready) channel=\(channel != nil))")
       pending.append(event)
     }
   }

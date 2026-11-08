@@ -5,6 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'l10n/l10n.dart';
+import 'links/app_links.dart' show appLinksProvider, linkRouterProvider;
+import 'remote/relay/iam_oidc_flow.dart' show iamOidcCallbackRoute, iamOidcFlowProvider;
 import 'performance/performance_state.dart';
 import 'performance/refresh_rate.dart';
 import 'state/app_info.dart';
@@ -50,6 +52,20 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    // 深链通道必须在启动时就建立：iOS 直接进入某个页面时主界面壳（LinkHost）
+    // 还没挂载，链接会永远送不进 Dart（IAM 回跳收不到）。
+    ref.read(appLinksProvider);
+    // IAM 回跳的接收器同样要在启动时注册：系统浏览器登录期间 App 可能被回收，
+    // 回跳到达时主界面壳未必存在，只有常驻注册才能接住这次登录结果。
+    ref.read(linkRouterProvider).registerLinkHandler(
+      iamOidcCallbackRoute,
+      (uri) async => ref.read(iamOidcFlowProvider).deliver(uri),
+    );
+    // 链接路由只有在 attach 之后才会分发；主界面壳没挂载时（冷启动直接进某页）
+    // 回跳会一直停在 pending。这里在根节点兜底挂一次，壳挂载后会被它接管。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(linkRouterProvider).attach(context, toast: (_) {});
+    });
     // Start loading the stored tile style now, so 全部功能 opens in it rather
     // than flashing the default first.
     ref.read(tileStyleProvider);

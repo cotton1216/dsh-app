@@ -39,6 +39,7 @@ enum _Stage { opening, waiting, exchanging, registering, done, failed }
 class _IamLoginPageState extends ConsumerState<IamLoginPage> {
   static const _nativeBrowser = MethodChannel('dsh/app');
 
+  late final IamOidcFlow _flow;
   late IamOidcRequest _request;
   StreamSubscription<Uri>? _subscription;
   Timer? _timeout;
@@ -53,11 +54,13 @@ class _IamLoginPageState extends ConsumerState<IamLoginPage> {
   @override
   void initState() {
     super.initState();
-    final flow = ref.read(iamOidcFlowProvider);
+    final flow = _flow = ref.read(iamOidcFlowProvider);
+    // 先取回冷启动的孤立回跳；begin() 会清除旧回跳并创建新 PKCE 请求。
+    final interrupted = flow.takeOrphan() != null;
     _request = flow.begin();
     _subscription = flow.callbacks.listen(_onCallback);
 
-    if (flow.takeOrphan() != null) {
+    if (interrupted) {
       // 冷启动回跳：进程已经换过，verifier 不在了，只能重新发起。
       _stage = _Stage.failed;
       _message = appL10n.iamLoginInterrupted;
@@ -201,7 +204,8 @@ class _IamLoginPageState extends ConsumerState<IamLoginPage> {
   void dispose() {
     _timeout?.cancel();
     unawaited(_subscription?.cancel());
-    ref.read(iamOidcFlowProvider).end(_request);
+    // dispose 时 WidgetRef 已不可用；使用初始化时持有的流程对象清理请求。
+    _flow.end(_request);
     super.dispose();
   }
 
