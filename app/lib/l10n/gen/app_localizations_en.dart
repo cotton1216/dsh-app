@@ -14103,17 +14103,18 @@ class L10nEn extends L10n {
   String get remoteScanInvalid => 'That is not a pairing code. Aim at the code on the computer and retry.';
 
   @override
-  String get iamLoginTitle => 'IAM sign-in (experimental)';
+  String get iamLoginTitle => 'IAM sign-in';
 
   @override
   String get iamLoginSubtitle =>
-      'Sign in with your company IAM account; this device registers to the relay automatically.';
+      'Sign in with your company IAM account in the system browser; this device registers to the relay when you return.';
 
   @override
-  String get iamLoginOpening => 'Opening the IAM sign-in page…';
+  String get iamLoginOpening => 'Opening the system browser…';
 
   @override
-  String get iamLoginWaiting => 'Sign in with your company IAM account below';
+  String get iamLoginWaiting =>
+      'Sign in with your company IAM account in the system browser. You will return here automatically.';
 
   @override
   String get iamLoginExchanging => 'Exchanging the authorization code…';
@@ -14140,7 +14141,23 @@ class L10nEn extends L10n {
   String get iamLoginRestart => 'Start sign-in again';
 
   @override
-  String get iamLoginRedirectHint => 'Redirect URI (must be registered in IAM):';
+  String get iamLoginRedirectHint => 'IAM redirect URI (fixed, no extra parameters):';
+
+  @override
+  String get iamLoginOpenBrowser => 'Continue in system browser';
+
+  @override
+  String get iamLoginBrowserUnavailable => 'Cannot open the system browser. Check that a browser is installed.';
+
+  @override
+  String get iamLoginInterrupted => 'Sign-in was interrupted. Start again.';
+
+  @override
+  String get iamLoginAccessDenied =>
+      'No permission: this account is not authorized to use 如意 AI. Ask the administrator to grant app access.';
+
+  @override
+  String get iamLoginFailed => 'IAM sign-in failed: ';
 
   @override
   String get remoteIamSignIn => 'Sign in with IAM';

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dsh_app/remote/relay/iam_oidc_client.dart';
+import 'package:dsh_app/remote/relay/iam_oidc_flow.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 用本地 HTTP 服务器冒充中继，验证手机发出去的报文与对返回值的解析。
@@ -52,7 +53,7 @@ void main() {
       relayBase: base,
       code: 'one-shot-code',
       codeVerifier: 'verifier-abc',
-      redirectUri: 'http://127.0.0.1:8765/callback',
+      redirectUri: iamOidcRedirectUri,
       nonce: 'nonce-xyz',
     );
 
@@ -60,7 +61,7 @@ void main() {
     expect(sent, {
       'code': 'one-shot-code',
       'codeVerifier': 'verifier-abc',
-      'redirectUri': 'http://127.0.0.1:8765/callback',
+      'redirectUri': iamOidcRedirectUri,
       'nonce': 'nonce-xyz',
     });
     expect(session.token, 'relay-session');
@@ -79,7 +80,7 @@ void main() {
       relayBase: '$base/',
       code: 'c',
       codeVerifier: 'v',
-      redirectUri: 'http://127.0.0.1:8765/callback',
+      redirectUri: iamOidcRedirectUri,
       nonce: 'n',
     );
 
@@ -100,7 +101,7 @@ void main() {
         relayBase: base,
         code: 'c',
         codeVerifier: 'v',
-        redirectUri: 'http://127.0.0.1:8765/callback',
+        redirectUri: iamOidcRedirectUri,
         nonce: 'n',
       ),
       throwsA(isA<OidcExchangeException>()
@@ -123,7 +124,7 @@ void main() {
         relayBase: base,
         code: 'expired',
         codeVerifier: 'v',
-        redirectUri: 'http://127.0.0.1:8765/callback',
+        redirectUri: iamOidcRedirectUri,
         nonce: 'n',
       ),
       throwsA(isA<OidcExchangeException>()
@@ -144,7 +145,7 @@ void main() {
         relayBase: base,
         code: 'c',
         codeVerifier: 'v',
-        redirectUri: 'http://127.0.0.1:8765/callback',
+        redirectUri: iamOidcRedirectUri,
         nonce: 'n',
       ),
       throwsA(isA<OidcExchangeException>().having((e) => e.code, 'code', 'INVALID_RESPONSE')),

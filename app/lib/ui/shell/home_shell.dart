@@ -28,6 +28,7 @@ import '../plugins/plugins_screen.dart';
 import '../pets/pet_settings_page.dart';
 import '../phone/phone_stop_watcher.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
+import '../remote/iam_link_host.dart';
 import '../remote/remote_screen.dart';
 import '../safe_mode/safe_mode_notice_listener.dart';
 import '../session/session_detail_page.dart';
@@ -276,6 +277,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with SingleTickerProvider
                       SystemEntryHost(onReveal: _revealChat),
                       // Forum links (sign-in return, topics): registers them with the router.
                       const ForumLinkHost(),
+                      // IAM 登录回跳 dshgo://auth/callback: 常驻，覆盖浏览器登录期间的冷启动。
+                      const IamLinkHost(),
                       // DS Bot: keeps its feed and notifications alive with the shell.
                       const BotAlertsHost(),
                       ExcludeSemantics(

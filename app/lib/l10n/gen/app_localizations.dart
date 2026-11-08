@@ -24503,25 +24503,25 @@ abstract class L10n {
   /// No description provided for @iamLoginTitle.
   ///
   /// In zh, this message translates to:
-  /// **'IAM 账号登录（实验）'**
+  /// **'IAM 账号登录'**
   String get iamLoginTitle;
 
   /// No description provided for @iamLoginSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'用企业 IAM 账号登录；登录后会自动注册本机到中继。'**
+  /// **'用企业 IAM 账号登录；登录会在系统浏览器中完成，返回后自动把本机注册到中继。'**
   String get iamLoginSubtitle;
 
   /// No description provided for @iamLoginOpening.
   ///
   /// In zh, this message translates to:
-  /// **'正在打开 IAM 登录页…'**
+  /// **'正在打开系统浏览器…'**
   String get iamLoginOpening;
 
   /// No description provided for @iamLoginWaiting.
   ///
   /// In zh, this message translates to:
-  /// **'请在下方用企业 IAM 账号登录'**
+  /// **'请在系统浏览器中用企业 IAM 账号登录，完成后会自动返回。'**
   String get iamLoginWaiting;
 
   /// No description provided for @iamLoginExchanging.
@@ -24575,8 +24575,38 @@ abstract class L10n {
   /// No description provided for @iamLoginRedirectHint.
   ///
   /// In zh, this message translates to:
-  /// **'回调地址（需在 IAM 注册为允许值）：'**
+  /// **'IAM 回调地址（固定值，不可加参数）：'**
   String get iamLoginRedirectHint;
+
+  /// No description provided for @iamLoginOpenBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'在系统浏览器中继续登录'**
+  String get iamLoginOpenBrowser;
+
+  /// No description provided for @iamLoginBrowserUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开系统浏览器，请检查是否已安装浏览器。'**
+  String get iamLoginBrowserUnavailable;
+
+  /// No description provided for @iamLoginInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已中断，请重新发起。'**
+  String get iamLoginInterrupted;
+
+  /// No description provided for @iamLoginAccessDenied.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有权限：该账号未被授权使用如意 AI，请联系管理员开通应用入口权限。'**
+  String get iamLoginAccessDenied;
+
+  /// No description provided for @iamLoginFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'IAM 登录失败：'**
+  String get iamLoginFailed;
 
   /// No description provided for @remoteIamSignIn.
   ///

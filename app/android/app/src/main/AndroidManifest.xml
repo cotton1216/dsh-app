@@ -72,7 +72,8 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <!-- Links are handled exclusively by LinksPlugin. -->
+            <!-- 深链（含 IAM OIDC 的 dshgo://auth/callback）只由 LinksPlugin 通过
+                 dsh/links 通道投递；保持 Flutter 自带深链关闭，避免重复投递。 -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <!-- No launcher intent-filter here: the launcher entries are the aliases below.
                  (MainActivity.getMetaData reads the meta-data above whichever alias opened it.) -->

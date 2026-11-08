@@ -12,15 +12,12 @@
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:dsh_app/app.dart';
 import 'package:dsh_app/main.dart' as app;
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/ssh/ssh_host_config.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 
@@ -73,7 +70,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    final sub = container.listen(hostLinkStatusProvider(host), (_, __) {});
+    final sub = container.listen(hostLinkStatusProvider(host), (_, _) {});
     addTearDown(sub.close);
 
     HostLinkStatus? status;

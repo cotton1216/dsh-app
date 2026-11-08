@@ -45,7 +45,11 @@ abstract final class AppInfo {
     defaultValue: 'https://ai.thchengtay.com/iam',
   );
 
-  /// OIDC 客户端 ID，由 IAM 管理员注册后通过 `--dart-define` 传入。
-  /// 为空表示这套构建还没有可用的 OIDC 客户端，界面上不显示登录入口。
-  static const iamOidcClientId = String.fromEnvironment('DSH_IAM_OIDC_CLIENT_ID');
+  /// OIDC 客户端 ID（IAM 管理员 2026-11-08 注册）。这是公开标识，不是密钥；
+  /// `client_secret` 只存在于中继服务器环境变量中，绝不进 App。
+  /// 自建 / 另一套 IAM 可用 `--dart-define=DSH_IAM_OIDC_CLIENT_ID=...` 覆盖。
+  static const iamOidcClientId = String.fromEnvironment(
+    'DSH_IAM_OIDC_CLIENT_ID',
+    defaultValue: 'dsh-remote-mobile',
+  );
 }

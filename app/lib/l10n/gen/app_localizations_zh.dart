@@ -13407,16 +13407,16 @@ class L10nZh extends L10n {
   String get remoteScanInvalid => '这不是配对二维码，请对准电脑上的码重试。';
 
   @override
-  String get iamLoginTitle => 'IAM 账号登录（实验）';
+  String get iamLoginTitle => 'IAM 账号登录';
 
   @override
-  String get iamLoginSubtitle => '用企业 IAM 账号登录；登录后会自动注册本机到中继。';
+  String get iamLoginSubtitle => '用企业 IAM 账号登录；登录会在系统浏览器中完成，返回后自动把本机注册到中继。';
 
   @override
-  String get iamLoginOpening => '正在打开 IAM 登录页…';
+  String get iamLoginOpening => '正在打开系统浏览器…';
 
   @override
-  String get iamLoginWaiting => '请在下方用企业 IAM 账号登录';
+  String get iamLoginWaiting => '请在系统浏览器中用企业 IAM 账号登录，完成后会自动返回。';
 
   @override
   String get iamLoginExchanging => '正在用授权码换取中继会话…';
@@ -13443,7 +13443,22 @@ class L10nZh extends L10n {
   String get iamLoginRestart => '重新发起登录';
 
   @override
-  String get iamLoginRedirectHint => '回调地址（需在 IAM 注册为允许值）：';
+  String get iamLoginRedirectHint => 'IAM 回调地址（固定值，不可加参数）：';
+
+  @override
+  String get iamLoginOpenBrowser => '在系统浏览器中继续登录';
+
+  @override
+  String get iamLoginBrowserUnavailable => '无法打开系统浏览器，请检查是否已安装浏览器。';
+
+  @override
+  String get iamLoginInterrupted => '登录已中断，请重新发起。';
+
+  @override
+  String get iamLoginAccessDenied => '没有权限：该账号未被授权使用如意 AI，请联系管理员开通应用入口权限。';
+
+  @override
+  String get iamLoginFailed => 'IAM 登录失败：';
 
   @override
   String get remoteIamSignIn => 'IAM 账号登录';
