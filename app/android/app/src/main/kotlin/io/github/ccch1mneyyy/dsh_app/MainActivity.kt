@@ -1,11 +1,13 @@
 package io.github.ccch1mneyyy.dsh_app
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -171,6 +173,11 @@ class MainActivity : FlutterActivity() {
         appChannel!!.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getTimeZoneId" -> result.success(TimeZone.getDefault().id)
+                // IAM 单点登录：交给能渲染 SSO 页面的系统浏览器（见 openSignInBrowser）。
+                "openSignInBrowser" -> {
+                    val url = call.argument<String>("url")
+                    result.success(if (url.isNullOrEmpty()) false else openSignInBrowser(url))
+                }
                 // A browser sign-in finished (a Custom Tab on top of this task): clearing down
                 // to this activity closes the tab and shows the app again.
                 // 设置 → 性能 → 刷新率: auto | max | system, and whether Flutter is drawing.
@@ -195,6 +202,34 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    /**
+     * IAM 的 SSO 登录页是 Vue SPA，夸克等第三方内核会把它渲染成纯白页（真机实测：
+     * 同样的 authorize 地址在 Chrome 正常显示登录表单）。优先交给 Chromium
+     * 内核的浏览器，仍是外部系统浏览器而非 WebView，OIDC 安全属性不变；
+     * 回跳 `dshgo://auth/callback` 继续走 LinksPlugin 的深链链路。
+     */
+    private fun openSignInBrowser(url: String): Boolean {
+        val base = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        for (pkg in arrayOf("com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.microsoft.emmx")) {
+            val candidate = Intent(base).setPackage(pkg)
+            if (candidate.resolveActivity(packageManager) != null) {
+                return try {
+                    startActivity(candidate)
+                    true
+                } catch (_: ActivityNotFoundException) {
+                    false
+                }
+            }
+        }
+        return try {
+            startActivity(Intent(base))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
         }
     }
 

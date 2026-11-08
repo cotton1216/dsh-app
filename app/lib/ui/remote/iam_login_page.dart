@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io' show SocketException;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel, MissingPluginException, PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/relay/iam_oidc_client.dart';
 import '../../remote/relay/iam_oidc_flow.dart';
+import '../../state/app_foreground.dart';
 import '../../state/app_info.dart';
 import '../../state/hosts_state.dart';
 import '../shell/page_frame.dart';
@@ -35,6 +37,8 @@ class IamLoginPage extends ConsumerStatefulWidget {
 enum _Stage { opening, waiting, exchanging, registering, done, failed }
 
 class _IamLoginPageState extends ConsumerState<IamLoginPage> {
+  static const _nativeBrowser = MethodChannel('dsh/app');
+
   late IamOidcRequest _request;
   StreamSubscription<Uri>? _subscription;
   Timer? _timeout;
@@ -65,9 +69,24 @@ class _IamLoginPageState extends ConsumerState<IamLoginPage> {
     }
   }
 
+  /// 系统浏览器打开授权页。Android 先走原生通道，绕开会**把 IAM 的 Vue
+  /// 登录页渲染成纯白屏**的第三方默认浏览器（夸克真机实测）；没有该通道
+  /// 时（iOS / 桌面 / widget 测试）回退到 url_launcher 的外部浏览器。
   Future<bool> _launchBrowser() async {
+    final uri = _request.authorizeUri;
     try {
-      return await launchUrl(_request.authorizeUri, mode: LaunchMode.externalApplication);
+      final opened = await _nativeBrowser.invokeMethod<bool>(
+        'openSignInBrowser',
+        <String, Object?>{'url': uri.toString()},
+      );
+      if (opened == true) return true;
+    } on MissingPluginException {
+      // 没有原生侧：走下面的 url_launcher。
+    } on PlatformException {
+      // 原生侧打不开浏览器：同样回退。
+    }
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       // 没有浏览器 / 平台通道不可用（widget 测试）时给出可操作的提示。
       return false;
@@ -117,6 +136,8 @@ class _IamLoginPageState extends ConsumerState<IamLoginPage> {
         _stage == _Stage.failed) {
       return;
     }
+    // 浏览器可能还压在 App 上（尤其 Custom Tab）：回跳到了就把结果页带回来。
+    unawaited(ref.read(appForegroundProvider)());
     final parsed = parseIamCallback(uri, expectedState: _request.state);
     switch (parsed.kind) {
       case IamCallbackKind.accessDenied:
