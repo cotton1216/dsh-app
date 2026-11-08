@@ -486,6 +486,23 @@ class RemoteServerApi {
     await _request('POST', '/api/v1/account/registration-codes', bearer: bearer),
   );
 
+  /// `GET /api/v1/account/profile` — 本账号的显示名。
+  ///
+  /// 授权码换来的设备拿不到账号会话，只有一个局部标签；这里按设备令牌读一次
+  /// 真实显示名。旧中继没有该接口，返回 null，调用方继续用自己的标签。
+  Future<String?> accountDisplayName(String bearer) async {
+    try {
+      final body = await _request('GET', '/api/v1/account/profile', bearer: bearer);
+      if (body is! Map) return null;
+      final name = body['displayName'];
+      if (name is! String) return null;
+      final trimmed = name.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    } on RemoteApiException {
+      return null;
+    }
+  }
+
   /// `POST /api/v1/auth/refresh` (rotates the refresh token).
   Future<DeviceTokenPair> refresh(String deviceId, String refreshToken) async => DeviceTokenPair.parse(
     await _request('POST', '/api/v1/auth/refresh', body: {'deviceId': deviceId, 'refreshToken': refreshToken}),

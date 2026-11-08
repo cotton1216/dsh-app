@@ -472,8 +472,9 @@ class RemoteAccount {
   /// browser sign-in): an already signed-in device mints a short code and this
   /// device redeems it, so no account credential is ever stored here.
   ///
-  /// The returned account label is the sentinel `code`, because the code carries
-  /// the account and the Server never discloses which one it was.
+  /// The account label prefers the display name the Server returns with the
+  /// credentials; older Servers disclose nothing, so the sentinel `code` stays
+  /// the fallback and the label keeps working.
   Future<RemoteUser> loginWithCode(String code) => _guard(() async {
     final normalized = code.trim().toUpperCase();
     if (normalized.isEmpty) {
@@ -492,11 +493,14 @@ class RemoteAccount {
       identity = await _ensureIdentity(rotate: true);
       tokens = await api.redeemRegistrationCode(normalized, _descriptor(identity));
     }
+    // 设备令牌拿不到账号会话，但可以让中继告诉我们这个账号叫什么；
+    // 旧中继没有该接口时继续用 `code` 这个局部标签。
+    final label = await api.accountDisplayName(tokens.accessToken) ?? codeAccountLabel;
     await _saveCredentials(
-      _Credentials.fromTokens(identity.deviceId, codeAccountLabel, tokens, provider: codeAccountLabel),
+      _Credentials.fromTokens(identity.deviceId, label, tokens, provider: codeAccountLabel),
     );
     return RemoteUser(
-      account: codeAccountLabel,
+      account: label,
       deviceId: identity.deviceId,
       serverUrl: serverUrl,
       provider: codeAccountLabel,
