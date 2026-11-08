@@ -89,5 +89,5 @@ EventChannel `dsh/runtime/events`，事件 map：
 
 - 运行时解压方式与具体 proot 参数：`runtime/` 与 `app/android/` 的运行时代码
 - API 细节：`packages/dsh_client/`
-- 远程接入方式：`packages/dsh_remote/`
+- 远程接入方式：`packages/dsh_remote/`；多端选型与端到端流程：`docs/design/multi-device-architecture.md`
 - 设计规范：`docs/design/`
