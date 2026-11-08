@@ -82,18 +82,30 @@ class AppLinks {
   Stream<Uri> get links => _controller.stream;
 
   Future<void> _ready() async {
-    try {
-      await _channel.invokeMethod<bool>('ready');
-    } on MissingPluginException {
-      // No native side (widget tests, desktop): no links.
-    } on PlatformException {
-      // Same: nothing to listen to.
+    // The native plugin can attach a frame or two after Dart's first build. A
+    // single failed `ready` used to be swallowed: the native side then kept
+    // every link in its pending queue forever (no links, no toast, IAM
+    // sign-in callbacks timing out). Retry until the channel answers.
+    for (var attempt = 1; attempt <= 8; attempt++) {
+      try {
+        await _channel.invokeMethod<bool>('ready');
+        debugPrint('DshLinks/dart: ready sent to native (attempt $attempt)');
+        return;
+      } on MissingPluginException {
+        debugPrint('DshLinks/dart: native channel not up yet (attempt $attempt)');
+      } on PlatformException catch (e) {
+        debugPrint('DshLinks/dart: ready rejected (attempt $attempt): ${e.message}');
+      }
+      if (_disposed) return;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+    debugPrint('DshLinks/dart: giving up on ready');
   }
 
   Future<Object?> _onCall(MethodCall call) async {
     if (call.method != 'link') throw MissingPluginException(call.method);
     final uri = parseNativeLink(call.arguments);
+    debugPrint('DshLinks/dart: native link ${call.arguments} -> $uri');
     if (uri != null) add(uri);
     return null;
   }
@@ -242,12 +254,18 @@ class LinkRouter {
   }
 
   void _arrive(Uri uri) {
+    debugPrint('DshLinks/dart: arrived $uri');
     _pending.add(uri);
     _flush();
   }
 
   void _flush() {
-    if (context == null || _pending.isEmpty) return;
+    if (context == null || _pending.isEmpty) {
+      if (context == null && _pending.isNotEmpty) {
+        debugPrint('DshLinks/dart: waiting for LinkHost, pending=${_pending.length}');
+      }
+      return;
+    }
     final now = List.of(_pending);
     _pending.clear();
     for (final uri in now) {
@@ -306,6 +324,7 @@ class LinkRouter {
   }
 
   void _unhandled(Uri uri) {
+    debugPrint('DshLinks/dart: unhandled $uri');
     final file = uri.scheme == 'file' || uri.scheme == AppLinks.unreadableScheme;
     _toast?.call(file ? appL10n.stateFileOpenFailed : appL10n.stateLinkOpenFailed);
   }

@@ -110,6 +110,16 @@ class MainActivity : FlutterActivity() {
         LaunchThemeSync.sync(this)
     }
 
+    /**
+     * OEM fallback: on some builds the platform returns START_TASK_TO_FRONT for the
+     * trampoline's forward intent and never tells the engine's NewIntentListeners.
+     * Deliver the link directly to LinksPlugin as well; it de-duplicates by intent identity.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        LinksPlugin.deliverFromHost(intent)
+    }
+
     override fun onResume() {
         super.onResume()
         io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.get(applicationContext).restoreKeptChannel()

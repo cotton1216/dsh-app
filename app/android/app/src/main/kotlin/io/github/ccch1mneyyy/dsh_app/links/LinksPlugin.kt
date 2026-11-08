@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
+import android.util.Log
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -49,11 +50,15 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         methods = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
+        instance = this
+        Log.d(TAG, "attached to engine")
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methods.setMethodCallHandler(null)
         ready = false
+        if (instance === this) instance = null
+        Log.d(TAG, "detached from engine")
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -63,6 +68,7 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 val held = ArrayList(pending)
                 pending.clear()
                 result.success(true)
+                Log.d(TAG, "ready: flushing ${held.size} held link(s)")
                 for (event in held) methods.invokeMethod("link", event)
             }
             else -> result.notImplemented()
@@ -89,7 +95,11 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         activity = null
     }
 
-    override fun onNewIntent(intent: Intent): Boolean = take(intent)
+    override fun onNewIntent(intent: Intent): Boolean {
+        lastIntentId = System.identityHashCode(intent)
+        Log.d(TAG, "onNewIntent: ${intent.action} ${intent.data}")
+        return take(intent)
+    }
 
     /** Delivers what [intent] carries for us; false when it's not a link or a file. */
     private fun take(intent: Intent): Boolean {
@@ -172,15 +182,37 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     // Delivery
 
     private fun deliver(event: Map<String, Any?>) {
+        Log.d(TAG, "deliver ready=$ready event=$event")
         if (ready) methods.invokeMethod("link", event) else pending += event
     }
 
+    /** Identity of the intent handled by [onNewIntent], so the host fallback never double-delivers. */
+    private var lastIntentId = 0
+
     companion object {
+        private const val TAG = "DshLinks"
         const val CHANNEL = "dsh/links"
         const val SCHEME = "dshgo"
         private const val EXTRA_TAKEN = "io.github.ccch1mneyyy.dsh_app.links.TAKEN"
         private const val MAX_FILE_BYTES = 4L * 1024 * 1024
         private const val KEEP_FILES = 6
+
+        @Volatile private var instance: LinksPlugin? = null
+
+        /**
+         * Fallback for OEMs whose ActivityStarter only brings the task to the front
+         * (START_TASK_TO_FRONT) without dispatching NewIntentListener. MainActivity calls
+         * this from onNewIntent right after super; [lastIntentId] keeps it to one delivery.
+         */
+        fun deliverFromHost(intent: Intent): Boolean {
+            val plugin = instance ?: run {
+                Log.w(TAG, "deliverFromHost: plugin not attached")
+                return false
+            }
+            if (System.identityHashCode(intent) == plugin.lastIntentId) return false
+            Log.d(TAG, "deliverFromHost: fallback for ${intent.action} ${intent.data}")
+            return plugin.take(intent)
+        }
 
         /** A file name without path separators or control characters. */
         fun safeName(name: String): String {
