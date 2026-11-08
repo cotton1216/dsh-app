@@ -38,3 +38,6 @@ site/build/
 
 # WorkBuddy local workspace (agent memory, sessions)
 .workbuddy/
+
+# flutter test/build output for the shared package
+packages/dsh_remote/build/
