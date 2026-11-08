@@ -103,6 +103,20 @@ class RelayLoginSession {
   void cancel() => _onCancel?.call();
 }
 
+/// A one-time code that registers another device (typically a desktop Host)
+/// into the account this phone is signed in to, plus the relay it belongs to.
+class RelayPairingCode {
+  const RelayPairingCode({required this.code, required this.expiresAt, required this.serverUrl});
+
+  /// `XXXX-XXXX`, single use.
+  final String code;
+  final DateTime expiresAt;
+
+  /// Origin of the relay the code was minted on. The desktop must redeem it
+  /// against the same server: codes live in that server's memory only.
+  final String serverUrl;
+}
+
 /// Connection progress reported by the relay transport. The client
 /// reconnects by itself after drops; [failed] means it stopped and needs the
 /// person (the error says why).
@@ -182,6 +196,13 @@ abstract class RelayBackend {
 abstract interface class RelayNetworkBackend {
   RemoteNetworkStatus? networkOf(DshClient client);
   Future<RemoteNetworkStatus?> inspectNetwork(DshClient client);
+}
+
+/// Optional capability to mint pairing codes. Kept out of [RelayBackend] so
+/// the disabled backend and test doubles don't have to implement it; the UI
+/// checks `backend is PairingCodeBackend` before offering the entry point.
+abstract interface class PairingCodeBackend {
+  Future<RelayPairingCode> createPairingCode();
 }
 
 /// The relay turned off: nothing to sign in to or connect to.

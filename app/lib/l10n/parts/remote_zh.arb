@@ -1019,7 +1019,7 @@
   "iamLoginDone": "已完成，可以返回",
   "iamLoginTimedOut": "等待登录超时，请重新发起。",
   "iamLoginStateMismatch": "回调校验失败（state 不匹配），已中止本次登录。",
-  "iamLoginNotConfigured": "中继尚未配置 IAM 单点登录，请联系管理员。",
+  "iamLoginNotConfigured": "中继尚未配置 IAM 单点登录，请联系中继部署者在服务端开启。",
   "iamLoginMissingClient": "这套构建没有配置 IAM 客户端 ID，无法发起登录。",
   "iamLoginRestart": "重新发起登录",
   "iamLoginRedirectHint": "IAM 回调地址（固定值，不可加参数）：",
@@ -1032,5 +1032,23 @@
   "remoteSshHosts": "SSH 主机",
   "remoteSshRequirements": "需要那台主机开着 SSH，并装好 DSH",
   "remoteSshDirect": "不经过第三方服务器",
-  "remoteCodeSignIn": "授权码登录"
+  "remoteCodeSignIn": "授权码登录",
+  "pairingCodeTitle": "让电脑加入",
+  "pairingCodeIntro": "在电脑端 DSH 插件的「登录账号 → 设备授权码」中输入下面的码，即可把这台电脑加入当前账号，之后手机就能看到并连接它。码只能用一次。",
+  "pairingCodeLabel": "设备授权码",
+  "pairingCodeExpiresIn": "剩余 {time}",
+  "@pairingCodeExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCodeExpired": "已过期，请重新生成",
+  "pairingCodeServer": "中继地址",
+  "pairingCodeServerHint": "电脑端必须连接同一个中继地址；码只保存在这台中继上。",
+  "pairingCodeRegenerate": "重新生成",
+  "pairingCodeFailed": "生成配对码失败，请检查网络后重试。",
+  "pairingCodeAddComputer": "让电脑加入当前账号",
+  "pairingCodeAddComputerHint": "生成一次性码，把桌面端注册为远程主机"
 }

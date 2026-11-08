@@ -13434,7 +13434,7 @@ class L10nZh extends L10n {
   String get iamLoginStateMismatch => '回调校验失败（state 不匹配），已中止本次登录。';
 
   @override
-  String get iamLoginNotConfigured => '中继尚未配置 IAM 单点登录，请联系管理员。';
+  String get iamLoginNotConfigured => '中继尚未配置 IAM 单点登录，请联系中继部署者在服务端开启。';
 
   @override
   String get iamLoginMissingClient => '这套构建没有配置 IAM 客户端 ID，无法发起登录。';
@@ -13474,6 +13474,41 @@ class L10nZh extends L10n {
 
   @override
   String get remoteCodeSignIn => '授权码登录';
+
+  @override
+  String get pairingCodeTitle => '让电脑加入';
+
+  @override
+  String get pairingCodeIntro => '在电脑端 DSH 插件的「登录账号 → 设备授权码」中输入下面的码，即可把这台电脑加入当前账号，之后手机就能看到并连接它。码只能用一次。';
+
+  @override
+  String get pairingCodeLabel => '设备授权码';
+
+  @override
+  String pairingCodeExpiresIn(String time) {
+    return '剩余 $time';
+  }
+
+  @override
+  String get pairingCodeExpired => '已过期，请重新生成';
+
+  @override
+  String get pairingCodeServer => '中继地址';
+
+  @override
+  String get pairingCodeServerHint => '电脑端必须连接同一个中继地址；码只保存在这台中继上。';
+
+  @override
+  String get pairingCodeRegenerate => '重新生成';
+
+  @override
+  String get pairingCodeFailed => '生成配对码失败，请检查网络后重试。';
+
+  @override
+  String get pairingCodeAddComputer => '让电脑加入当前账号';
+
+  @override
+  String get pairingCodeAddComputerHint => '生成一次性码，把桌面端注册为远程主机';
 
   @override
   String get riskDontShowAgain => '不再提示';

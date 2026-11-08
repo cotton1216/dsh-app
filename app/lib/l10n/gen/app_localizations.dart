@@ -24557,7 +24557,7 @@ abstract class L10n {
   /// No description provided for @iamLoginNotConfigured.
   ///
   /// In zh, this message translates to:
-  /// **'中继尚未配置 IAM 单点登录，请联系管理员。'**
+  /// **'中继尚未配置 IAM 单点登录，请联系中继部署者在服务端开启。'**
   String get iamLoginNotConfigured;
 
   /// No description provided for @iamLoginMissingClient.
@@ -24637,6 +24637,72 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'授权码登录'**
   String get remoteCodeSignIn;
+
+  /// No description provided for @pairingCodeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'让电脑加入'**
+  String get pairingCodeTitle;
+
+  /// No description provided for @pairingCodeIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'在电脑端 DSH 插件的「登录账号 → 设备授权码」中输入下面的码，即可把这台电脑加入当前账号，之后手机就能看到并连接它。码只能用一次。'**
+  String get pairingCodeIntro;
+
+  /// No description provided for @pairingCodeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备授权码'**
+  String get pairingCodeLabel;
+
+  /// No description provided for @pairingCodeExpiresIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩余 {time}'**
+  String pairingCodeExpiresIn(String time);
+
+  /// No description provided for @pairingCodeExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'已过期，请重新生成'**
+  String get pairingCodeExpired;
+
+  /// No description provided for @pairingCodeServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'中继地址'**
+  String get pairingCodeServer;
+
+  /// No description provided for @pairingCodeServerHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'电脑端必须连接同一个中继地址；码只保存在这台中继上。'**
+  String get pairingCodeServerHint;
+
+  /// No description provided for @pairingCodeRegenerate.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新生成'**
+  String get pairingCodeRegenerate;
+
+  /// No description provided for @pairingCodeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成配对码失败，请检查网络后重试。'**
+  String get pairingCodeFailed;
+
+  /// No description provided for @pairingCodeAddComputer.
+  ///
+  /// In zh, this message translates to:
+  /// **'让电脑加入当前账号'**
+  String get pairingCodeAddComputer;
+
+  /// No description provided for @pairingCodeAddComputerHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'生成一次性码，把桌面端注册为远程主机'**
+  String get pairingCodeAddComputerHint;
 
   /// No description provided for @riskDontShowAgain.
   ///

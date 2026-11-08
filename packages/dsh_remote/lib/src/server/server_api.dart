@@ -223,6 +223,34 @@ class DeviceTokenPair {
   final DateTime refreshTokenExpiresAt;
 }
 
+/// A one-time `XXXX-XXXX` code that binds another device to this account.
+///
+/// Minted by `POST /api/v1/account/registration-codes`; the other device
+/// redeems it with `POST /api/v1/devices/register-with-code`. The account is
+/// carried by the code, so no account name ever crosses that second request.
+class RegistrationCode {
+  const RegistrationCode({required this.code, required this.expiresAt});
+
+  factory RegistrationCode.parse(Object? input) {
+    final map = asMap(input);
+    final code = asString(map?['code']);
+    final expiresAt = asInt(map?['expiresAt']);
+    if (map == null ||
+        map.keys.any((k) => k != 'code' && k != 'expiresAt') ||
+        code == null ||
+        !RegExp(r'^[A-Z0-9]{4}-[A-Z0-9]{4}$').hasMatch(code) ||
+        expiresAt == null ||
+        expiresAt <= 0 ||
+        expiresAt > maxSafeInteger) {
+      throw const RemoteApiException('INVALID_MESSAGE', 'The server returned an invalid registration code.');
+    }
+    return RegistrationCode(code: code, expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAt));
+  }
+
+  final String code;
+  final DateTime expiresAt;
+}
+
 /// A Host as listed by `GET /api/v1/devices` (no identity key there).
 class ServerHostListing {
   const ServerHostListing({
@@ -446,6 +474,17 @@ class RemoteServerApi {
       ),
     );
   }
+
+  /// `POST /api/v1/account/registration-codes` — mint a one-time code that
+  /// pulls another device (typically a desktop Host) into this account.
+  ///
+  /// [bearer] is this device's access token or an account session token: the
+  /// Server accepts either and binds the code to the issuer's `accountId`.
+  /// There is no request body. A phone that signed in through IAM OIDC can
+  /// therefore invite a computer without keeping the one-shot account token.
+  Future<RegistrationCode> createRegistrationCode(String bearer) async => RegistrationCode.parse(
+    await _request('POST', '/api/v1/account/registration-codes', bearer: bearer),
+  );
 
   /// `POST /api/v1/auth/refresh` (rotates the refresh token).
   Future<DeviceTokenPair> refresh(String deviceId, String refreshToken) async => DeviceTokenPair.parse(

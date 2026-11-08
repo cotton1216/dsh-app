@@ -19,7 +19,7 @@ import 'network_route.dart';
 ///
 /// [direct] (直连优先) lets connections try LAN / P2P / TURN over
 /// [peerConnector] (flutter_webrtc) before the Server's relay.
-class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend {
+class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, PairingCodeBackend {
   DshRemoteRelayBackend({
     required SecretStore secrets,
     Object? serverUrl,
@@ -163,6 +163,16 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend {
       throw describe(e.failure);
     }
   }
+
+  /// Mints a code that lets a desktop Host join this account.
+  ///
+  /// Uses the device access token (not the one-shot IAM account session), so
+  /// this keeps working long after the OIDC exchange has finished.
+  @override
+  Future<RelayPairingCode> createPairingCode() => _map(() async {
+    final code = await account.createRegistrationCode();
+    return RelayPairingCode(code: code.code, expiresAt: code.expiresAt, serverUrl: account.serverUrl.origin);
+  });
 
   @override
   Future<void> logout() => _map(() => account.logout());

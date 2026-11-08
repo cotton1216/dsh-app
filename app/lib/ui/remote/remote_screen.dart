@@ -16,6 +16,7 @@ import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'iam_login_page.dart';
+import 'pairing_code_page.dart';
 import 'scan_connect_sheet.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
@@ -385,6 +386,17 @@ class _RelaySection extends ConsumerWidget {
               ),
               _EdgeTextButton(label: l10n.remoteSignOut, onPressed: () => _confirmLogout(context, notifier)),
             ],
+          ),
+        ),
+        // 手机出码、电脑输入：把桌面 Host 拉进手机当前登录的账号。插件里
+        // 「扫码连接手机」是相反方向（电脑出码给手机扫），别走错入口。
+        SettingsTile(
+          icon: AppIcons.computer,
+          tinted: false,
+          title: l10n.pairingCodeAddComputer,
+          subtitle: l10n.pairingCodeAddComputerHint,
+          onTap: () => unawaited(
+            Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PairingCodePage())),
           ),
         ),
         if (account.hosts.isEmpty && account.hostsFailed)

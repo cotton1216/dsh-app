@@ -673,6 +673,19 @@ class RemoteAccount {
   }
 
   // ---------------------------------------------------------------------------
+  // Pairing
+
+  /// Mints a one-time `XXXX-XXXX` code bound to this device's account, so a
+  /// desktop Host can join it with `register-with-code`.
+  ///
+  /// The Server accepts an already-authorized device's access token as the
+  /// issuer. That matters for IAM sign-in: the account session token is a
+  /// one-shot credential used only to register this device and is never
+  /// stored, whereas [accessToken] is available (and auto-refreshed) for the
+  /// whole signed-in lifetime.
+  Future<RegistrationCode> createRegistrationCode() => _guard(() => _withToken(api.createRegistrationCode));
+
+  // ---------------------------------------------------------------------------
   // Hosts and pins
 
   /// Hosts on this account with presence, versions and pin status. Fetches

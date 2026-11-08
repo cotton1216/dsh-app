@@ -21,7 +21,7 @@ import 'read_list_epoch.dart';
 export '../remote/link_status.dart' show HostLinkStatus, HostLinkPhase, HostLinkStep, HostLinkError, HostLinkErrorKind;
 export '../remote/relay/relay_defaults.dart' show defaultRelayServer, defaultRelayHost, relayHostOf;
 export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
-export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser;
+export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser, RelayPairingCode, PairingCodeBackend;
 export '../remote/ssh/ssh_host_config.dart';
 
 /// The three kinds of DSH host the app can talk to.
@@ -629,6 +629,18 @@ class RelayAccountController extends AsyncNotifier<RelayAccountState> {
     await backend.loginWithAccountSession(accountToken, account);
     ref.invalidateSelf();
     await future;
+  }
+
+  /// Mints a one-time code that brings a desktop Host into this account.
+  ///
+  /// The desktop enters it under "设备授权码" / "Authorization code" in the
+  /// plugin's sign-in card. Only backends with [PairingCodeBackend] can do it.
+  Future<RelayPairingCode> createPairingCode() async {
+    final backend = _backend;
+    if (backend case final PairingCodeBackend pairing) {
+      return pairing.createPairingCode();
+    }
+    throw HostLinkError(HostLinkErrorKind.unavailable, appL10n.remoteUnavailable);
   }
 
   Future<void> logout() async {

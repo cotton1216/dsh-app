@@ -14132,7 +14132,8 @@ class L10nEn extends L10n {
   String get iamLoginStateMismatch => 'Callback check failed (state mismatch); this sign-in was aborted.';
 
   @override
-  String get iamLoginNotConfigured => 'This relay has no IAM single sign-on configured. Contact the administrator.';
+  String get iamLoginNotConfigured =>
+      'This relay has no IAM single sign-on configured. Ask whoever deployed this relay to enable it.';
 
   @override
   String get iamLoginMissingClient => 'This build has no IAM client ID, so sign-in cannot start.';
@@ -14173,6 +14174,43 @@ class L10nEn extends L10n {
 
   @override
   String get remoteCodeSignIn => 'Sign in with code';
+
+  @override
+  String get pairingCodeTitle => 'Add a computer';
+
+  @override
+  String get pairingCodeIntro =>
+      'Enter this code under \"Sign in → Authorization code\" in the DSH desktop plugin. It adds that computer to your current account so this phone can see and connect to it. Single use only.';
+
+  @override
+  String get pairingCodeLabel => 'Device authorization code';
+
+  @override
+  String pairingCodeExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get pairingCodeExpired => 'Expired — generate a new code';
+
+  @override
+  String get pairingCodeServer => 'Relay address';
+
+  @override
+  String get pairingCodeServerHint =>
+      'The computer must use this same relay address; the code only exists on that server.';
+
+  @override
+  String get pairingCodeRegenerate => 'Generate a new code';
+
+  @override
+  String get pairingCodeFailed => 'Couldn\'t generate a code. Check your connection and retry.';
+
+  @override
+  String get pairingCodeAddComputer => 'Add a computer to this account';
+
+  @override
+  String get pairingCodeAddComputerHint => 'Generate a one-time code to register a desktop Host';
 
   @override
   String get riskDontShowAgain => 'Don’t show again';

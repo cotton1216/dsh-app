@@ -25,6 +25,17 @@ class _NoLocal extends LocalConnectionController {
   Future<HostConnection?> build() async => null;
 }
 
+/// Only backends that opt into [PairingCodeBackend] can mint codes; the plain
+/// [FakeRelayBackend] deliberately does not, which the second test relies on.
+class _PairingFakeBackend extends FakeRelayBackend implements PairingCodeBackend {
+  @override
+  Future<RelayPairingCode> createPairingCode() async => RelayPairingCode(
+    code: 'ABCD-EFGH',
+    expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    serverUrl: 'https://relay.test',
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -488,6 +499,27 @@ void main() {
       HostLinkStep.connect,
       HostLinkStep.verifyHostKey,
       HostLinkStep.startDsh,
+    });
+  });
+
+  group('pairing codes', () {
+    test('controller returns the code from a capable backend', () async {
+      final c = container(relay: _PairingFakeBackend());
+
+      final code = await c.read(relayAccountProvider.notifier).createPairingCode();
+
+      expect(code.code, 'ABCD-EFGH');
+      expect(code.serverUrl, 'https://relay.test');
+      expect(code.expiresAt.isAfter(DateTime.now()), isTrue);
+    });
+
+    test('a backend without the capability fails as unavailable', () async {
+      final c = container();
+
+      await expectLater(
+        c.read(relayAccountProvider.notifier).createPairingCode(),
+        throwsA(isA<HostLinkError>().having((e) => e.kind, 'kind', HostLinkErrorKind.unavailable)),
+      );
     });
   });
 }
