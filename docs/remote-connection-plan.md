@@ -1,7 +1,7 @@
 # 远程连接方案对比与选型（iOS 客户端接入如意）
 
-- 更新时间：2026-11-07
-- 状态：**C（relay 账号登录）已端到端跑通**：如意作为 Host 上线、iOS 客户端登录即连、公网 IP + HTTPS 中继已部署（§11）。未完成：真实 iPhone 真机验收、多账号（当前单账号，见 §16）、账号适配 IAM（§13）、App 默认地址固化（§13.2）。
+- 更新时间：2026-11-10（§23 新增：Host 设备名自定义能力）
+- 状态：**C（relay 账号登录）已端到端跑通**：如意作为 Host 上线、iOS 客户端登录即连、公网 IP + HTTPS 中继已部署（§11）。未完成：真实 iPhone 真机验收、多账号（当前单账号，见 §16）、账号适配 IAM（§13）、App 默认地址固化（§13.2）、**Host 设备名自定义（§23，客户端无改名入口，暂靠 hostname 兜底）**。
 - 读者：接手本仓库的智能体、开发者
 - 相关：`docs/ios-ruyi-handoff-2026-11-07.md`（iOS 适配与同后端连接的实施记录）
 
@@ -1511,3 +1511,119 @@ flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
 迁移后的表现：如意里就该服务器重新登录一次 IAM 邮箱+密码 → 设备自动改属 `iam:<id>` → 手机用同一 IAM 账号登录即可看到它。
 
 **注意**：`DSH_ALLOW_DEVICE_REBIND` 是迁移期开关，迁移完成后建议关掉，回到"设备永不换账号"的严格状态。
+
+## 23. Host 设备名的自定义能力（2026-11-10 核实源码，待实现）
+
+### 23.1 问题
+
+手机端设备列表、`@设备名` 调用、中继后台看板，显示的都是 Host 的 `descriptor.name`。当前这个名字**只能从系统主机名兜底**，实际后果是：
+
+- 装了 `.14` 分发包的同事，Host 名字都是各自的 `hostname()`；
+- macOS 默认主机名常是 `MacBook-Pro`、`MacBook-Air` 这类重复值，几个人之间**在手机列表里分不清谁是谁**；
+- 客户端 UI **没有任何改名入口**（已核实：`packages/plugin/src/client.ts` 只有读取 `device.name`，无 rename 控件，locale 里也没有相关文案）。
+
+### 23.2 名字从哪来（已核实）
+
+优先级链在 `packages/plugin/src/config.ts:219`：
+
+```ts
+deviceName: parsed.deviceName ?? env.DSH_REMOTE_DEVICE_NAME ?? hostname()
+```
+
+| 优先级 | 来源 | 说明 |
+|---|---|---|
+| 1 | `config.deviceName` | 长度 1–80，`z.string().trim().min(1).max(80)`（`config.ts:175`） |
+| 2 | `DSH_REMOTE_DEVICE_NAME` 环境变量 | 适合批量分发时按机器注入 |
+| 3 | `hostname()` | 当前生效的兜底，因为 `identity.mjs` 里 remote 行没配 `deviceName` |
+
+改配置后**会自动生效**，`identity-store.ts:125`：
+
+```ts
+if (record.name !== deviceName) {
+  record = { ...record, name: deviceName }
+  await atomicJsonWrite(devicePath, record, 0o600)
+}
+```
+
+每次 `loadOrCreate` 比对当前配置名，不一致就重写 `device.json`。**`deviceId` 与密钥不变，不影响已有配对与授权。**
+
+### 23.3 中继侧名字怎么更新（两条路）
+
+中继把名字存在 `devices[deviceId].descriptor.name`（`store.ts:355` 整条 descriptor 覆盖写入）。
+
+| 路径 | 机制 | 现状 |
+|---|---|---|
+| A. 重新注册时带上 | `register()` 用新 descriptor 全覆盖 | 自动，下次重连即更新 |
+| B. 改名接口 | `POST /api/v1/devices/{deviceId}/name`，body `{ "name": "..." }` | **服务端已实现**（`server.ts:515`），**客户端未调用** |
+
+接口自带越权保护：`store.getOwned(deviceId, session.accountId)` —— 只能改自己账号下的设备。
+
+### 23.4 能力边界（关键，别误解）
+
+名字存在**设备记录**里，不在「账号-设备」关系里。所以：
+
+| 场景 | 支持 | 原因 |
+|---|---|---|
+| 同账号多台 Host 各自不同名 | ✅ | 每台 `deviceId` 不同，各有自己的 name |
+| 不同账号下各自 Host 不同名 | ✅ | 账号本身是隔离维度，互不干扰 |
+| **一台设备在两个账号下用两个名字** | ❌ | 一个 `deviceId` 只有一条记录、一个 `name` 字段 |
+| 一台机器改密码/换登录方式后名字保持 | ✅ | 名字跟设备走，不跟登录方式走 |
+
+**「A 账号里叫 X、B 账号里叫 Y」当前做不到**，这是数据模型的硬边界，不是没做 UI 的问题。
+
+### 23.5 分阶段方案
+
+#### 阶段一：零改动（立刻可用，本轮建议先这么办）
+
+按人/按机器改**系统主机名**，或设环境变量。适合「机器本来就按人分」的小团队。
+
+| 做法 | 操作 | 代价 |
+|---|---|---|
+| 改系统主机名 | macOS：系统设置 → 通用 → 共享 → 本地主机名 | 影响本机其它用 hostname 的程序 |
+| 环境变量 | `export DSH_REMOTE_DEVICE_NAME="许彬彬的MacBook"` | 每次启动需有，建议写 `~/.zshrc` 或 launchd |
+| 写入分发配置 | 在各自 profile 的 remote 行加 `deviceName` | 每台机器单独维护，不能共用一份包 |
+
+#### 阶段二：客户端加改名入口（推荐下一步做，工作量小）
+
+服务端接口现成，只需在客户端设备列表加一个「重命名」按钮 → 调 `POST /api/v1/devices/{deviceId}/name`。
+
+需要动的文件：
+
+| 文件 | 改动 |
+|---|---|
+| `packages/plugin/src/client.ts` | 设备列表（约 L555 附近）增加改名入口，调 rename 接口 |
+| `packages/plugin/src/client-runtime.ts` | 若经 `control()` 通道转发，需加一个控制命令 |
+| `packages/plugin/src/client-locale.ts` | 补 `renameDevice` / `renameHint` 等中英文案 |
+
+注意：`vendor/upstream` 是固定输入（`manifest.json` 锁字节），**不能改 vendor**，所有改动走包装层 `src/`。
+
+#### 阶段三：一设备多账号各自命名（不建议，除非明确需要）
+
+要把 `name` 从 `devices[deviceId].descriptor` 迁移到「账号-设备关联」层（如 `accountDeviceNames[accountId][deviceId]`）。涉及：
+
+- `packages/protocol`：descriptor 结构与校验
+- `apps/server/src/store.ts`：存储结构与 `state.json` 迁移
+- `apps/server/src/server.ts`：rename 接口语义
+- 客户端展示层：按当前账号取名字
+
+这是结构性改动，**除非业务明确要「一人多账号、每个账号对同一台机器用不同备注」，否则不做**。
+
+### 23.6 待确认
+
+- [ ] 目标用户规模：几台机器？是同一批人长期用还是流动？
+- [ ] 是否需要「一人多账号不同备注」——决定阶段三是否立项
+- [ ] 阶段二是否本轮做（约 1 个客户端改动 + 文案 + 测试）
+- [ ] 若走阶段一，是否统一约定命名规则（如「姓名-机器型号」），避免再次重名
+
+### 23.7 相关代码位置（省得再找）
+
+| 位置 | 内容 |
+|---|---|
+| `packages/plugin/src/config.ts:175,219` | `deviceName` 校验与优先级链 |
+| `packages/plugin/src/identity-store.ts:90-136` | `loadOrCreate` / `readIdentity`，改名写回 `device.json` |
+| `packages/plugin/src/client-runtime.ts:189,247` | 运行时加载身份、status 暴露 `deviceName` |
+| `packages/protocol/src/index.ts:911-919` | `hostDeviceDescriptorSchema`，`name` 字段校验 |
+| `apps/server/src/store.ts:344-370` | `register()` 整条 descriptor 覆盖 |
+| `apps/server/src/store.ts:443-446` | `rename()` |
+| `apps/server/src/server.ts:515-522` | `POST /api/v1/devices/{id}/name` 路由与越权校验 |
+| `ai-server-desktop/clients/distributions/ai-server/identity.mjs` | 分发配置里 remote 行，目前**无** `deviceName` |
