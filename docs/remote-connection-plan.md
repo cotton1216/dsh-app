@@ -1,7 +1,7 @@
 # 远程连接方案对比与选型（iOS 客户端接入如意）
 
-- 更新时间：2026-11-10（§23 新增：Host 设备名自定义能力）
-- 状态：**C（relay 账号登录）已端到端跑通**：如意作为 Host 上线、iOS 客户端登录即连、公网 IP + HTTPS 中继已部署（§11）。未完成：真实 iPhone 真机验收、多账号（当前单账号，见 §16）、账号适配 IAM（§13）、App 默认地址固化（§13.2）、**Host 设备名自定义（§23，客户端无改名入口，暂靠 hostname 兜底）**。
+- 更新时间：2026-11-10（§23 新增 Host 设备名自定义；§0.3/§0.4 核对并标注已完成项）
+- 状态：**C（relay 账号登录）已端到端跑通**：如意作为 Host 上线、iOS 客户端登录即连、公网 IP + HTTPS 中继已部署（§11）。**多账号（§19/§21）与 IAM 接入（§22）随后已完成并线上验证**，账号按 `iam:sha256(issuer+sub)` 统一派生（`900c2de`），桌面端自动换票（`0703de1`）。**未完成**：真实 iPhone 真机验收（进行中，见 `docs/ios-install-on-device.md`）、App 默认地址固化（§13.2）、Host 设备名自定义（§23，客户端无改名入口，暂靠 hostname 兜底）。
 - 读者：接手本仓库的智能体、开发者
 - 相关：`docs/ios-ruyi-handoff-2026-11-07.md`（iOS 适配与同后端连接的实施记录）
 
@@ -37,10 +37,22 @@
 
 ### 0.3 尚未开始
 
+> 本节为 2026-11-07 的原始记录。**多账号与 IAM 接入已在此后完成**，见 §19、§21、§22 及下方「已补做」表；保留原文是为了记录当时的判断。
+
 - 真实 iPhone 真机验收（模拟器之外的一次完整验收）。
-- 多账号 / 组织隔离（§16）。
-- 接公司 IAM（§13/§15），硬阻塞是 IAM 未提供 token 校验接口。
+- ~~多账号 / 组织隔离（§16）~~ → **已完成**（§21 单实例多账号、§19 实施方案）。
+- ~~接公司 IAM（§13/§15），硬阻塞是 IAM 未提供 token 校验接口~~ → **已完成**（§22，OIDC 提供 JWKS 与 id_token 验签，硬阻塞解除）。
 - 审计日志、设备吊销面板、监控告警、备份策略。
+
+### 0.4 相对 0.3 已补做（2026-11-10 核对）
+
+| 原「未开始」项 | 现状 | 依据 |
+|---|---|---|
+| 多账号 / 组织隔离 | 已实现，线上多账号实例运行中 | §21、§19；中继 `dsh-relay-multi` |
+| 接公司 IAM | 已实现并线上验证 | §22；服务端 `900c2de` 统一 `issuer+sub` 派生 |
+| 桌面端自动换票 | 已实现（原文 §22.6 判定"不必需"，后已补做） | 插件 `0703de1` `authorizeHostWithIamToken` |
+| 手机端系统浏览器 OIDC | 已实现 | `6600c39`，`app/lib/remote/relay/iam_oidc_flow.dart` |
+| 真实 iPhone 真机验收 | **仍未完成**（本轮正在做） | `docs/ios-install-on-device.md` |
 
 ## 1. 背景
 
@@ -743,6 +755,8 @@ user         = { id, username, email, balance, frozen_balance, total_recharged }
 | 对照：`/backend-api/codex/models` | 无 key → **401**，带 key → **200** | 证明 `backend-api` 前缀是真实 API 区，上面的 404 是真不存在 |
 
 **结论**：现有 IAM **不具备**让中继服务端独立完成身份验证的能力（HS256 无法本地验，又没有 introspect/userinfo/JWKS）。
+
+> **该结论已于 2026-11-08 失效**：IAM 后来提供了标准 OIDC 端点（`/.well-known/openid-configuration`、`/jwks`、`/authorize`、`/token`），中继改为走 OIDC 授权码 + PKCE，用 JWKS 验 `id_token` 签名，外部阻塞解除。实测记录见 §22，联调细节见 `dsh-remote-upstream/docs/iam-oidc-integration.md`。本节保留原文以说明当时为何判定为阻塞。
 
 因此方案有一个**外部阻塞项**：必须由 IAM 侧提供下列任一能力，否则中继无法确认"这个人是同一个人"。
 
@@ -1482,6 +1496,8 @@ flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
 
 可选的体验优化（需要改插件并让它从本地路径加载）：插件读 `ctx.aiServerSession.current()` 拿到如意已登录的 IAM token，直接调 `/api/v1/auth/iam`，省掉再输一次密码。这一步属于「更好用」而非「才能用」，因此本轮未改插件、未替换如意正在使用的 npm 插件。
 
+> **本条已于 2026-11-09 落地，结论不再成立**：`dsh-remote-upstream` 提交 `0703de1`（`feat(plugin): Host 支持用 IAM 会话自动注册与续期`）实现了 `authorizeHostWithIamToken` —— `packages/plugin/src/server-api.ts` 提供 token 交换（`redirect: manual`，已有设备凭据时返回 `AUTHORIZATION_EXISTS` 不覆盖），`packages/plugin/src/service.ts` 对外暴露该方法并在授权后 `resume` 控制连接。随包插件 `@xianxingtong/ruyi-ai-remote@0.1.2` 的包装层在会话就绪且本地无凭据时自动调用它，实测中继侧 `server-credentials.json` 自动重建、`lastSeen` 同秒更新。**现在桌面端登录后无需再手填 IAM 密码。**
+
 ### 22.7 验证记录
 
 | 验证项 | 结果 |
@@ -1490,7 +1506,7 @@ flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
 | 新增 IAM 用例 | `tests/iam.test.ts` **18/18 通过**（含双 IAM 用户隔离、错误口令、IAM 宕机 503、token 交换同 owner、重启保持、关闭 IAM 后失效、配置解析） |
 | 服务端全量回归 | **85/85 通过**（原 67 + 新 18），无回退 |
 | **真实 IAM 端到端** | 用本机如意已登录的 IAM token 打本地中继：会话账号 `许彬彬`、设备 owner `iam:9`、同身份二次登录看到同一台 Host、伪造 token `401` |
-| 手机端代码 | **未改**（复用现有邮箱登录表单） |
+| 手机端代码 | 本节实施时**未改**（复用现有邮箱登录表单）；**后续 `6600c39` 已补齐**：系统浏览器 OIDC 登录 + `dshgo://auth/callback` 回跳，实现见 `app/lib/remote/relay/iam_oidc_flow.dart`、`app/lib/remote/relay/iam_oidc_client.dart`、`app/lib/ui/remote/iam_link_host.dart`、`app/lib/ui/remote/iam_login_page.dart` |
 
 ### 22.8 还没做/边界
 

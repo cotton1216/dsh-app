@@ -123,21 +123,33 @@ Xcode 菜单栏 → **Xcode → Settings**（或按 `⌘,`）→ 切到 **Accoun
 
 **第三件：改 Bundle Identifier（必须做）**
 
-代码里默认是 `io.github.ccch1mneyyy.dshApp`。这个 ID 已经被原仓库占用，你的免费账号无法使用别人的 ID，**不改会报错**：
+仓库当前值是 `com.xxt.ai.ruyiapp`（`app/ios/Runner.xcodeproj/project.pbxproj`，Debug/Release/Profile 三个配置各一处，RunnerTests 三处跟着变成 `com.xxt.ai.ruyiapp.RunnerTests`）。
+
+**先判断这个 ID 归谁所有**，两种情况的处理完全不同：
+
+**情况 A：公司已经在开发者后台注册了 `com.xxt.ai.ruyiapp`**
+
+直接沿用，不用改。用公司团队的账号签名即可。这也是公司内部统一分发的正确做法 —— 所有人签出来的包 Bundle ID 一致，升级时可以覆盖安装。
+
+**情况 B：这个 ID 还没被注册，你在用免费个人账号**
+
+免费账号只能注册自己名下的 ID，`com.xxt.ai.ruyiapp` 这种看起来是公司域名的 ID 可能已被占用，也可能因为其他原因注册失败，报错长这样：
 
 ```
 Failed to register bundle identifier. The app identifier
-"io.github.ccch1mneyyy.dshApp" cannot be registered to your development team
+"com.xxt.ai.ruyiapp" cannot be registered to your development team
 because it is not available.
 ```
 
-改成你自己唯一的：
+这时改成你自己的：
 
 ```
 com.你的名字拼音.dshapp
 ```
 
 例如 `com.zhangsan.dshapp`。只能用字母、数字、连字符和点，不能有下划线或中文。
+
+> **历史值提醒**：早期版本这个 ID 是 `io.github.ccch1mneyyy.dshApp`（原作者的 ID）。如果你拿到的是更早的代码或分支，看到那个值同样需要改掉。
 
 改完等几秒，Xcode 会自动去 Apple 后台注册这个 ID 并生成描述文件。**这一步需要联网**。
 
@@ -405,7 +417,7 @@ xcrun simctl install booted build/ios/iphonesimulator/Runner.app
 - [ ] `pod install` 成功
 - [ ] 打开的是 **Runner.xcworkspace**
 - [ ] Apple ID 已登录 Xcode（免费版）或已配置公司团队（付费版）
-- [ ] **Bundle Identifier 已改成自己唯一的**
+- [ ] **Bundle Identifier 可用**：公司账号沿用 `com.xxt.ai.ruyiapp`，免费个人账号改成自己唯一的（见 1.6）
 - [ ] iPhone 系统 ≥ iOS 15
 - [ ] iPhone 已信任 Mac
 - [ ] iOS 16+ 已开启开发者模式
