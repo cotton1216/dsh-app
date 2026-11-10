@@ -66,6 +66,7 @@ class AppAccent {
   String get label =>
       _label ??
       switch (id) {
+        'alipay' => appL10n.phoneAccentAlipay,
         'mist' => appL10n.phoneAccentMist,
         'daiqing' => appL10n.phoneAccentDaiqing,
         'dusk' => appL10n.phoneAccentDusk,
@@ -119,7 +120,30 @@ class AppAccent {
 
   // ══ 预设 ══════════════════════════════════════════════════════════════
 
-  /// 默认:雾蓝。DeepSeek 色相,低彩度。
+  /// 支付宝蓝(默认)。品牌色 #1677FF 原样作主色(L 0.599 / C 0.219 / H 259°),
+  /// 容器、气泡、光晕这些大面积角色按体系明度收敛彩度,否则整屏发飘。
+  static const alipay = AppAccent(
+    id: 'alipay',
+    seed: Color(0xFF1677FF),
+    pressed: Color(0xFF0863DC),
+    container: Color(0xFFD8E9FF),
+    onContainer: Color(0xFF0B326C),
+    bubble: Color(0xFFD4E5FF),
+    glow: Color(0xFF9DC5FF),
+    seedDark: Color(0xFF85B4FB),
+    pressedDark: Color(0xFF71A3F0),
+    onSeedDark: Color(0xFF041127),
+    containerDark: Color(0xFF1A3258),
+    onContainerDark: Color(0xFFC6D9F6),
+    bubbleDark: Color(0xFF1B2636),
+    glowDark: Color(0xFF315CA0),
+    tintHue: 259,
+    tintChroma: 1,
+    haze: Color(0xFFBED2F2),
+    hazeDark: Color(0xFF344868),
+  );
+
+  /// 雾蓝。DeepSeek 色相,低彩度。
   static const mist = AppAccent(
     id: 'mist',
     seed: Color(0xFF4B67B4),
@@ -256,17 +280,17 @@ class AppAccent {
   );
 
   /// 设置页里的顺序。
-  static const presets = [mist, daiqing, dusk, turquoise, amber, graphite];
+  static const presets = [alipay, mist, daiqing, dusk, turquoise, amber, graphite];
 
   static const customId = 'custom';
   static const wallpaperId = 'wallpaper';
 
-  /// 按 [id] 取预设;未知 / 缺失回退雾蓝(向前兼容旧值)。
+  /// 按 [id] 取预设;未知 / 缺失回退默认配色(向前兼容旧值)。
   static AppAccent preset(String? id) {
     for (final p in presets) {
       if (p.id == id) return p;
     }
-    return mist;
+    return alipay;
   }
 
   // ══ 现推:自定义、跟随壁纸 ═══════════════════════════════════════════

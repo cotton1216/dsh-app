@@ -17528,6 +17528,12 @@ abstract class L10n {
   /// **'连续启动失败时自动启用'**
   String get phoneSafeAutoSettingsHint;
 
+  /// No description provided for @phoneAccentAlipay.
+  ///
+  /// In zh, this message translates to:
+  /// **'支付宝蓝'**
+  String get phoneAccentAlipay;
+
   /// No description provided for @phoneAccentMist.
   ///
   /// In zh, this message translates to:

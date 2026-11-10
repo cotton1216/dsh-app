@@ -5687,6 +5687,7 @@
   "phoneSafeStartSettingsHint": "不加载插件，排查启动问题",
   "phoneSafeAutoSettings": "自动进入安全模式",
   "phoneSafeAutoSettingsHint": "连续启动失败时自动启用",
+  "phoneAccentAlipay": "支付宝蓝",
   "phoneAccentMist": "雾蓝",
   "phoneAccentDaiqing": "黛青",
   "phoneAccentDusk": "暮紫",
