@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_keepalive_channel">远程访问</string>
+    <string name="remote_keepalive_channel_description">应用退到后台时，保持与电脑的中继连接不中断</string>
+    <string name="remote_keepalive_title">正在连接你的电脑</string>
+    <string name="remote_keepalive_text">远程访问在后台保持连接</string>
+</resources>

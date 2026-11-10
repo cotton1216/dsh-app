@@ -4,6 +4,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
+import '../remote_keep_alive.dart';
 import 'relay_defaults.dart';
 
 /// A sign-in provider the Server offers for browser sign-in
@@ -268,12 +269,17 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     required this.resolveHost,
     Stream<void>? kicks,
     Backoff? backoff,
-  }) : _backoff = backoff ?? Backoff() {
+    RemoteKeepAlive? keepAlive,
+  }) : _backoff = backoff ?? Backoff(),
+       keepAlive = keepAlive ?? RemoteKeepAlive.instance {
     _kickSub = kicks?.listen((_) => kick());
   }
 
   final RelayBackend backend;
   final String hostId;
+
+  /// Keeps the process alive in the background while this link is live.
+  final RemoteKeepAlive keepAlive;
 
   /// Looks the host up in the account's (refreshed) list.
   final Future<RelayHost?> Function() resolveHost;
@@ -413,6 +419,23 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
         _emit(HostLinkStatus.idle);
     }
     if (state == RelayConnectionState.connected) _reconnects = 0;
+    // Background protection follows the link: it is only worth a foreground
+    // service while this phone is actually driving a host. A terminal failure
+    // releases it too, so a dead link never keeps a notification up.
+    _syncKeepAlive(state);
+  }
+
+  /// Acquire the Android foreground service while the link is live, release it
+  /// once the link stops. No-op on platforms without the capability.
+  void _syncKeepAlive(RelayConnectionState state) {
+    final wanted = switch (state) {
+      RelayConnectionState.connected ||
+      RelayConnectionState.handshaking ||
+      RelayConnectionState.connecting ||
+      RelayConnectionState.reconnecting => true,
+      RelayConnectionState.failed || RelayConnectionState.disconnected => false,
+    };
+    unawaited((wanted ? keepAlive.acquire() : keepAlive.release()).catchError((_) {}));
   }
 
   int _reconnects = 0;
@@ -456,7 +479,19 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     if (_status.phase == HostLinkPhase.connected) {
       // The tunnel's health check would notice a dead network only later.
       final client = _client;
-      if (client != null) unawaited(backend.probe(client).then((_) {}, onError: (_) {}));
+      if (client != null) {
+        unawaited(
+          backend.probe(client).then((alive) {
+            // `probe` already reconnects a tunnel it found dead; a false answer
+            // means the relay has no route to this client at all, so the link
+            // restarts here rather than waiting for the health tick.
+            if (alive || _closed || _client != client) return;
+            _emit(HostLinkStatus(HostLinkPhase.reconnecting, attempt: 1));
+            if (backend.reconnect(client)) return;
+            unawaited(open().then((_) {}, onError: (_) {}));
+          }, onError: (_) {}),
+        );
+      }
     } else if (_status.phase == HostLinkPhase.reconnecting) {
       // Cut the wait short: our retry loop's, the relay client's own, or
       // connect afresh when that client is gone.
@@ -500,6 +535,9 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     final client = _client;
     _client = null;
     if (client != null) await client.close().catchError((_) {});
+    // A link that is gone must not keep the foreground service (and its
+    // notification) up.
+    unawaited(keepAlive.release().catchError((_) {}));
     await _statuses.close();
     await _clients.close();
   }

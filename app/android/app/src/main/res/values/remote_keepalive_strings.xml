@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_keepalive_channel">Remote access</string>
+    <string name="remote_keepalive_channel_description">Keeps the relay connection to your computer open while the app is in the background</string>
+    <string name="remote_keepalive_title">Connected to your computer</string>
+    <string name="remote_keepalive_text">Remote access stays on in the background</string>
+</resources>

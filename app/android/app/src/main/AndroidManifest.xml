@@ -242,6 +242,18 @@
                 android:value="Shows the user's floating assistant pet while their remote agent session runs" />
         </service>
 
+        <!-- Keeps the relay socket alive while a remote host is in use
+             (remote/RemoteKeepAliveService.kt). DshService only covers the local
+             engine, which a remote-only phone never runs. -->
+        <service
+            android:name=".remote.RemoteKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the relay connection to the user's computer open while the app is in the background" />
+        </service>
+
         <!-- 手机操控: reads and drives the main screen, owns the status bar / confirm overlay (phone/a11y). -->
         <service
             android:name=".phone.a11y.PhoneA11yService"

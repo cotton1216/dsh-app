@@ -28,7 +28,12 @@ Stream<void> networkKicks() {
       } catch (_) {
         // No plugin (tests, desktop without NetworkManager): resume-only.
       }
-      lifecycle = AppLifecycleListener(onResume: () => controller.add(null));
+      lifecycle = AppLifecycleListener(onResume: () {
+        // A backgrounded process may have had its sockets frozen or torn down
+        // without the Dart side ever seeing a close event, so a resume is also
+        // a "re-check now" moment — the same treatment a network switch gets.
+        controller.add(null);
+      });
     },
     onCancel: () {
       unawaited(connectivity?.cancel());
