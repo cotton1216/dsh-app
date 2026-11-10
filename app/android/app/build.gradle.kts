@@ -36,7 +36,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.ccch1mneyyy.dsh_app"
+        // 与上游 dsh-Go（io.github.ccch1mneyyy.dsh_app）并存安装，互不覆盖。
+        // 只换安装标识；namespace 与 Kotlin 包名仍是 io.github.ccch1mneyyy.dsh_app，
+        // 所以 manifest 里的 targetClass、自定义 action 都不用动。
+        applicationId = "com.xxt.ai.ruyi"
         // java.nio.file (symlinks while unpacking the rootfs) needs API 26.
         minSdk = 26
         // Target 28 like Termux, so the API 29+ exec restriction on app-private

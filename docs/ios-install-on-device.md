@@ -173,6 +173,8 @@ iPhone 设置 → 隐私与安全性 → 滑到底 → **开发者模式** → �
 
 编译成功后 App 会自动装到手机并启动。
 
+> **重要**：这里默认装的是 **Debug 编译**的 App。拔掉数据线、从主屏幕点图标时，iOS 14+ 会显示一页英文 "In iOS 14+, debug mode Flutter apps can only be launched from Flutter tooling..."，App 不会启动。这是系统对 debug 模式 Flutter App 的限制，不是崩溃也不是签名过期。需要脱离电脑独立打开时，改用 Release 配置重装，见 [5. 常见问题](#5-常见问题) 第一条。
+
 ### 1.9 首次启动遇到"未受信任的开发者"
 
 如果 App 装上了但点开闪退，或者提示 **"不受信任的开发者"**：
@@ -348,6 +350,22 @@ flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://你的中继地址:844
 ---
 
 ## 5. 常见问题
+
+### 拔线后从主屏幕点开，只显示 "In iOS 14+, debug mode Flutter apps can only be launched from Flutter tooling..."
+
+**这不是崩溃、不是白屏 bug，也不是 7 天签名过期**。Xcode 的 ▶️（⌘R）和 `flutter run` 装的是 **Debug 编译**；iOS 14 起，debug 模式的 Flutter App 必须由 Flutter 工具链、带 Flutter 插件的 IDE 或 Xcode 附着启动。直接从主屏幕点图标时，Flutter engine 主动显示这页说明并停住，App 代码根本没跑。
+
+按需要选一种：
+
+| 方式 | 操作 | 结果 |
+|---|---|---|
+| 继续调试 | 手机连着 Mac，重新 `flutter run`（或 Xcode ▶️） | 只在工具链附着时能启动；拔线后点图标仍是这页 |
+| **想从桌面正常打开**（真机验收推荐） | `flutter run --release -d <设备ID>`；或 Xcode **Product → Scheme → Edit Scheme… → Run → Build Configuration 改成 Release**，再 ⌘R | 装的是 **Release 编译 + Apple Development 签名**，可以从主屏幕启动。免费个人签名仍受 7 天有效期限制，续期见 1.10 |
+| 分发给同事 | `flutter build ipa --release --export-method ad-hoc` 出 ipa，用 Apple Configurator 安装 | 见第 2 节；需要付费账号、Distribution 证书和设备 UDID |
+
+查设备 ID：`flutter devices`。Release 是 AOT 编译，首次明显更慢，且**没有热重载**，改代码要重新编译安装。
+
+> `flutter build ios --release` 只会产出 `build/ios/Release-iphoneos/Runner.app`，不会自动装到手机；装到真机仍要走 `flutter run --release`、Xcode 或导出 ipa。另外 `--no-codesign` 的产物没有签名，不能直接安装。
 
 ### 编译报 "Runner.xcodeproj" 相关错误
 
