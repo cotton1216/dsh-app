@@ -22,8 +22,6 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
-	<!-- 企业 IAM OIDC 回跳 dshgo://auth/callback（系统浏览器 → App）。
-	     Android 的等价声明在 AndroidManifest.xml 的 LinkTrampolineActivity。 -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -41,7 +39,6 @@
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<!-- 远程主机可能用明文 http；只放开本地网络，公网仍走 ATS。 -->
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
