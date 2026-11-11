@@ -12781,7 +12781,9 @@ class L10nZh extends L10n {
   String get remotePassword => '密码';
 
   @override
-  String get remoteRestoreServer => '改回默认服务器 dsh.r2049.cn';
+  String remoteRestoreServer(String host) {
+    return '改回默认服务器 $host';
+  }
 
   @override
   String get remoteHostsIntro => '在手机上继续用电脑上的 DSH';

@@ -578,7 +578,14 @@
   "remoteServerAddress": "服务器地址",
   "remoteEmail": "邮箱",
   "remotePassword": "密码",
-  "remoteRestoreServer": "改回默认服务器 dsh.r2049.cn",
+  "remoteRestoreServer": "改回默认服务器 {host}",
+  "@remoteRestoreServer": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "remoteHostsIntro": "在手机上继续用电脑上的 DSH",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteActiveHost": "正在使用「{name}」",

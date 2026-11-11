@@ -13416,7 +13416,9 @@ class L10nEn extends L10n {
   String get remotePassword => 'Password';
 
   @override
-  String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
+  String remoteRestoreServer(String host) {
+    return 'Restore default server $host';
+  }
 
   @override
   String get remoteHostsIntro => 'Keep using DSH from your computer, on your phone';

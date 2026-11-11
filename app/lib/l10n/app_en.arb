@@ -3880,7 +3880,7 @@
   "remoteServerAddress": "Server address",
   "remoteEmail": "Email",
   "remotePassword": "Password",
-  "remoteRestoreServer": "Restore default server dsh.r2049.cn",
+  "remoteRestoreServer": "Restore default server {host}",
   "remoteHostsIntro": "Keep using DSH from your computer, on your phone",
   "remoteAddSshHost": "Add SSH host",
   "remoteActiveHost": "Using “{name}”",
