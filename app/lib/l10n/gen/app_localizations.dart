@@ -26951,8 +26951,8 @@ abstract class L10n {
   /// No description provided for @remoteRestoreServer.
   ///
   /// In zh, this message translates to:
-  /// **'改回默认服务器 dsh.r2049.cn'**
-  String get remoteRestoreServer;
+  /// **'改回默认服务器 {host}'**
+  String remoteRestoreServer(String host);
 
   /// No description provided for @remoteHostsIntro.
   ///

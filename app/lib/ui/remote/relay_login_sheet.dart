@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/relay/relay_defaults.dart';
 import '../../state/hosts_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
@@ -201,7 +202,7 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
                                 await ref.read(relayServerProvider.notifier).useDefault();
                                 navigator.pop();
                               },
-                        child: Text(l10n.remoteRestoreServer),
+                        child: Text(l10n.remoteRestoreServer(defaultRelayHost)),
                       ),
                   ],
                 ),
