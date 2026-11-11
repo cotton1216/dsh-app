@@ -3,6 +3,7 @@
 - 更新：2026-11-11
 - 作用：只记「谁在推什么、到哪一步、卡在哪」。决策依据、验收证据与回滚边界在 [ruyi-customization-ledger.md](ruyi-customization-ledger.md)，本文引用其章节，不重复抄写。
 - 维护：状态变化当场改对应行，不攒批。任务完成即填「凭什么算完成」列的实际证据。
+- **验收范围（T22，11-11 用户决策）**：只覆盖**远程功能**（IAM/扫码/授权码登录、中继连接、会话收发、重连、后台保活）。本机运行时与本机页面沿用原版，不验收、不处理相关 golden；远程模式不读 rootfs，故 T10 不再阻塞。
 
 ## 状态定义
 
@@ -27,7 +28,7 @@
 | T07 | `done` | 二开台账落盘 | — | `docs/ruyi-customization-ledger.md` 存在，3 相对链接可达，无行尾空白 | 11-11 |
 | T08 | `done` | 适配 7 项失败的上游登录测试 | — | 三个文件 **10 pass / 0 fail**（`relay_login_origin` 3、`relay_login_publish` 1、`relay_logout_owner` 6，其中 1 项按注释 dropped）；改法为直驱控制器，未删断言、未放宽判定；`flutter analyze` 仍 0 error / 0 warning | 11-11 |
 | T09 | `todo` | 验证登录/退出/服务器切换的并发边界 | 依赖 T08（已完成）；台账 §3 记录的 `_operation` / `_owns` 保护未被单点复现 | 存在能复现「A→B→A 切换后旧请求不得发布结果」的独立测试，且通过 | 11-11 |
-| T10 | `blocked` | 打完整运行时正式包 | 缺 `runtime/out`（本工作树无运行时产物，原正式包内 rootfs 约 158MB）；是否在本机跑 `runtime/build-runtime.sh` 需确认，耗时未知 | 产物含 `assets/runtime/rootfs-arm64-v8a.tar.xz`，且体积与资源清单核对一致 | 11-11 |
+| T10 | `dropped` | 打完整运行时正式包 | 用户 11-11 决策：**只用远程功能，本机运行时沿用原版**。本工作树缺 `runtime/out`（原正式包内 rootfs 约 158MB）；远程模式不读 rootfs（iOS 定制 `908f8b66` 即 remote-only、无 on-device runtime），故不补 | —（范围外；远程验收不依赖此项。将来启用本机功能时重开本项） | 11-11 |
 | T11 | `blocked` | 用如意正式证书重打并校验签名 | 缺 `app/android/key.properties`（未入库）；是否在此工作树引入密钥需用户确认，不得重建密钥 | `apksigner` 显示 DN `CN=Ruyi AI, OU=Mobile, O=XXT, L=Shanghai, ST=Shanghai, C=CN`，v2/v3 为 true | 11-11 |
 | T12 | `done` | 提交 merge commit | — | 用户 11-11 授权。`124d356e`，双亲 `83ca3227` + `07ac5715`；2374 文件 / +259,665 −17,563；提交后工作区干净，`flutter analyze` 0 error / 0 warning，被修的 11 项测试 11/11 通过 | 11-11 |
 | T21 | `blocked` | 把主线 ff 到 merge commit 并推 `xxt` | 需用户单独授权；`ios-ruyi-handoff` 仍是 `124d356e` 的祖先（`git merge-base --is-ancestor` 为真），可 `git merge --ff-only` | 主线指向 `124d356e`，`xxt/ios-ruyi-handoff` 同步，且 bundle/tag 之外的兜底仍有效 | 11-11 |
@@ -39,6 +40,7 @@
 | T18 | `todo` | 让 `remote_bootstrap_test.dart`（10 项）在 Agent 沙箱外可跑 | 已实证：测试把 `command -v mkdir` 的结果软链进受限 PATH，本沙箱里那是 `#!/usr/bin/env sh` 包装脚本，`env sh` 找不到 → `mkdir -p` 失败 → `DSHAPP nodir` / 退出码 70；普通终端指向 `/bin/mkdir` 实体二进制 | 用户本机终端跑一次该文件，10/10 通过即可关闭 | 11-11 |
 | T19 | `done` | 修 `ssh_secret_load_edits_test.dart`（10 项） | — | 期望值改为 4（`password` / `privateKey` / `passphrase` / `backendToken`），并新增「`readKeys` 去重后长度 == `reads`」断言锁住「每个键只读一次」；`10 pass / 0 fail`，未改产品代码 | 11-11 |
 | T20 | `todo` | 邮箱模式已是 UI 不可达的死通路 | 11-11 用户决定「先记录，不动代码」：`RemoteScreen` 只剩 IAM / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 无调用方，但仍可被 T16 直驱。删不删留到合回主线时单独决策 | 要么补回入口，要么删除 `_login` 的邮箱分支与相关 l10n 键并更新 T16 测试 | 11-11 |
+| T22 | `done` | 验收范围收缩为纯远程 | 用户 11-11 决策：只需要远程功能，本机运行时与本机页面沿用原版。依据（只读核查）：`runtime_bridge.dart` 合并仅 +11 行且 `setWorkspaceRecovery` 全仓零调用、默认 `false`；`platform_capabilities.dart` 合并前后零差异；`activeHostProvider` 的 local/ssh/relay 三路径独立，只连远程时本机运行时不被实例化 | 验收只覆盖 IAM/扫码/授权码登录、中继连接、会话收发、重连、后台保活；本机功能不验收、本机相关 golden 不处理 | 11-11 |
 
 ## 与台账的分工
 
@@ -58,6 +60,7 @@
 | 2026-11-11 | T16 / T19 置 `done`（`test/remote/` 从 318 pass / 47 fail 变为 **329 pass / 7 skip / 36 fail**）；新增 T20 记录邮箱模式死通路 | AI 助手 |
 | 2026-11-11 | T12 置 `done`（merge commit `124d356e`）；新增 T21 记录「主线 ff + 推 xxt」待授权；「已知失败池」按基线实测（237/7/46）更正 47 项的归因 | AI 助手 |
 | 2026-11-11 | T17 置 `done`：26 项 golden 定性修正（6 张逐像素一致 + 20 张真内容差异），CI 等价容器重画 20 张 + 非 Linux skip + `dsh/links` mock；Linux 26/26 通过 | AI 助手 |
+| 2026-11-11 | 新增 T22（验收范围收缩为纯远程）；T10 由 `blocked` 置 `dropped`（远程不读 rootfs）；334 张本机页面 golden 标注为范围外 | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 
@@ -71,3 +74,5 @@
 基线通过数只有 237 而不是 318，是因为这次合并带进来约 82 个新测试文件/用例，不是回归。
 
 剩下 10 项固定落在 `remote_bootstrap_test`（T18，Agent 沙箱的 `sh` 包装脚本问题），**需要在沙箱外用 CI 同款环境复核后才能判定真假**，不要在这里当回归重查。26 项 golden 已按 T17 关闭（见 T17 条目与台账 §4）。
+
+**范围外（T22，11-11 用户决策）**：全量 golden 扫描另有 **334 张失败**（254 张为「返回按钮/品牌如意 AI」同源，其余散在 `shell/`、`chat/`、`settings/`、`launch/` 等本机页面）。按「只验收远程、本机沿用原版」的决策，这批**不重画、不处理**，也不计入验收口径。
