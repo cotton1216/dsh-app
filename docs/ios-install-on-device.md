@@ -339,7 +339,7 @@ flutter build ipa --release \
   --dart-define=DSH_DEFAULT_RELAY=https://你的中继地址:8443
 ```
 
-Android 同理：
+Android 同理（走 `tooling/build-apk.sh` 时会自动带上自建中继，无需手写）：
 
 ```bash
 flutter build apk --dart-define=DSH_DEFAULT_RELAY=https://你的中继地址:8443

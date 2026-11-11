@@ -19,12 +19,21 @@
 #   --keep-daemon                    leave the Gradle daemon running afterwards
 #   --beta                           embed the beta channel token (internal builds only)
 #   --dry-run                        print what would run
+#   --relay URL                      default relay for this build (default: ours)
+#   --no-relay-define                leave DSH_DEFAULT_RELAY out entirely
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
 # Public release builds ask GitHub only. `--beta` embeds the beta channel token
 # (lib/update/update_config.dart) for internal builds; the token file is
 # ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
 # elsewhere. Never printed, never part of a public release.
+#
+# Relay: every build gets --dart-define=DSH_DEFAULT_RELAY=<our relay>, because
+# forgetting it fails silently — the app falls back to the upstream hosted
+# dsh.r2049.cn and the first sign-in goes to a server we do not run. `--relay
+# URL` changes it for one build, `--no-relay-define` (or an empty
+# DSH_DEFAULT_RELAY) leaves it out for upstream/parity builds, and a define the
+# caller passes after `--` wins over all of it (never duplicated).
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
 
@@ -36,6 +45,11 @@ usage() { sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
 flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 want_beta=0
+# Our relay, not the upstream hosted one: a release must land on the server we
+# operate. Forgetting the define is silent (see the header), so it lives here.
+OUR_RELAY='https://118.196.18.181:8443'
+relay=$OUR_RELAY
+relay_chosen=0
 extra=()
 while (($#)); do
   case "$1" in
@@ -51,6 +65,9 @@ while (($#)); do
     --keep-daemon) keep_daemon=1; shift ;;
     --beta) want_beta=1; shift ;;
     --dry-run) dry=1; shift ;;
+    --relay) relay=${2:?--relay needs an origin}; relay_chosen=1; shift 2 ;;
+    --relay=*) relay=${1#*=}; relay_chosen=1; shift ;;
+    --no-relay-define) relay=''; relay_chosen=1; shift ;;
     -h | --help) usage; exit 0 ;;
     --) shift; extra=("$@"); break ;;
     *) usage >&2; die "unknown option: $1" ;;
@@ -69,6 +86,21 @@ for arg in "${extra[@]:-}"; do
     --split-per-abi) die "--split-per-abi adds an ABI offset to versionCode; flavors already split by ABI" ;;
   esac
 done
+
+# Relay define: default ours, then the environment, then the caller's own
+# --dart-define (which must not be duplicated), then validate what survived.
+if ((!relay_chosen)) && [[ -n ${DSH_DEFAULT_RELAY+set} ]]; then
+  relay=$DSH_DEFAULT_RELAY
+fi
+for arg in "${extra[@]:-}"; do
+  case "$arg" in
+    --dart-define=DSH_DEFAULT_RELAY=*) relay='' ;;
+  esac
+done
+if [[ -n $relay ]]; then
+  [[ $relay =~ ^https?://[^/]+$ ]] ||
+    die "relay is a bare origin (scheme://host[:port], no path, no trailing /): $relay"
+fi
 
 # Version name: pubspec's `version:` without the `+N` placeholder.
 if [[ -z $name ]]; then
@@ -110,6 +142,7 @@ for f in "${flavors[@]}"; do
   [[ -n $target ]] && cmd+=(-t "$target")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")
   if ((${#extra[@]})); then cmd+=("${extra[@]}"); fi
+  if [[ -n $relay ]]; then cmd+=("--dart-define=DSH_DEFAULT_RELAY=$relay"); fi
   commands+=("$(printf '%q ' "${cmd[@]}")")
 done
 

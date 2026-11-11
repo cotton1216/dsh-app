@@ -89,8 +89,10 @@ git check-ignore -v app/android/key.properties   # 期望命中 .gitignore:12
 ### 2.3 重新打包并校验
 
 ```bash
-bash tooling/build-apk.sh -- --dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443
+bash tooling/build-apk.sh
 ```
+
+`tooling/build-apk.sh` 现在会**自动注入** `--dart-define=DSH_DEFAULT_RELAY=https://118.196.18.181:8443`（见脚本头注释），不用再手写，漏写也不会再静默落到上游托管中继。临时换地址用 `--relay URL`，上游/对齐构建想彻底不带这个 define 用 `--no-relay-define`（或 `DSH_DEFAULT_RELAY=`）。
 
 预期脚本尾部输出 `dsh-go 1.0.9 (<构建号>, <时间>)` 与 APK 路径。
 
