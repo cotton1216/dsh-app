@@ -29,7 +29,8 @@
 | T09 | `todo` | 验证登录/退出/服务器切换的并发边界 | 依赖 T08（已完成）；台账 §3 记录的 `_operation` / `_owns` 保护未被单点复现 | 存在能复现「A→B→A 切换后旧请求不得发布结果」的独立测试，且通过 | 11-11 |
 | T10 | `blocked` | 打完整运行时正式包 | 缺 `runtime/out`（本工作树无运行时产物，原正式包内 rootfs 约 158MB）；是否在本机跑 `runtime/build-runtime.sh` 需确认，耗时未知 | 产物含 `assets/runtime/rootfs-arm64-v8a.tar.xz`，且体积与资源清单核对一致 | 11-11 |
 | T11 | `blocked` | 用如意正式证书重打并校验签名 | 缺 `app/android/key.properties`（未入库）；是否在此工作树引入密钥需用户确认，不得重建密钥 | `apksigner` 显示 DN `CN=Ruyi AI, OU=Mobile, O=XXT, L=Shanghai, ST=Shanghai, C=CN`，v2/v3 为 true | 11-11 |
-| T12 | `blocked` | 提交 merge commit 并合回 `ios-ruyi-handoff` | 需用户授权；当前 `merge/upstream-main` 尚无 commit，主分支未变 | 用户明确授权后，merge commit 存在且主线 `git log` 可见 | 11-11 |
+| T12 | `done` | 提交 merge commit | — | 用户 11-11 授权。`124d356e`，双亲 `83ca3227` + `07ac5715`；2374 文件 / +259,665 −17,563；提交后工作区干净，`flutter analyze` 0 error / 0 warning，被修的 11 项测试 11/11 通过 | 11-11 |
+| T21 | `blocked` | 把主线 ff 到 merge commit 并推 `xxt` | 需用户单独授权；`ios-ruyi-handoff` 仍是 `124d356e` 的祖先（`git merge-base --is-ancestor` 为真），可 `git merge --ff-only` | 主线指向 `124d356e`，`xxt/ios-ruyi-handoff` 同步，且 bundle/tag 之外的兜底仍有效 | 11-11 |
 | T13 | `blocked` | 真机安装与功能验收 | 需接测试机 `M2102K1AC` 并确认序列号；`miro` 日常机每次安装都需单独豁免 | 登录、中继连接、会话收发、后台重连在目标机型逐项记录结果 | 11-11 |
 | T14 | `todo` | 清理整批暂存的空白告警 | 1678 条（1642 缩进空白、35 行尾空白、1 EOF 空行），来源未逐项归因；不可整批自动清理，需先分类 | 告警数降到 0，或逐条归类为「上游原样保留」并记录 | 11-11 |
 | T15 | `todo` | 修订 `docs/signing-setup.md` 的过期陈述 | 该文档仍写「密钥未生成 / release 都是 debug」，与原工作树实测不符；改动他人文档需确认范围 | 状态表与实物一致，且不丢失原有操作步骤 | 11-11 |
@@ -55,6 +56,7 @@
 | 2026-11-11 | 建立看板，迁入合并任务 T01–T07 与待办 T08–T15 | AI 助手 |
 | 2026-11-11 | T08 置 `done`（10 pass / 0 fail）；新增 T16–T19 记录 `test/remote/` 47 项既有失败的分类 | AI 助手 |
 | 2026-11-11 | T16 / T19 置 `done`（`test/remote/` 从 318 pass / 47 fail 变为 **329 pass / 7 skip / 36 fail**）；新增 T20 记录邮箱模式死通路 | AI 助手 |
+| 2026-11-11 | T12 置 `done`（merge commit `124d356e`）；新增 T21 记录「主线 ff + 推 xxt」待授权；「已知失败池」按基线实测（237/7/46）更正 47 项的归因 | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 
