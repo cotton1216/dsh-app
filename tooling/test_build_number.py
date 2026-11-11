@@ -4,6 +4,7 @@
 """
 
 import datetime
+import os
 import pathlib
 import re
 import subprocess
@@ -120,6 +121,48 @@ class BuildApkDryRunTest(unittest.TestCase):
             result = self.run_script(*args)
             self.assertNotEqual(result.returncode, 0, args)
             self.assertNotIn("flutter build apk", result.stdout, args)
+
+
+class BuildApkRelayTest(unittest.TestCase):
+    """Every build carries our relay unless the caller says otherwise."""
+
+    DEFAULT = "https://118.196.18.181:8443"
+
+    def run_script(self, *args: str, env=None) -> subprocess.CompletedProcess:
+        e = {k: v for k, v in os.environ.items() if k != "DSH_DEFAULT_RELAY"}
+        if env:
+            e.update(env)
+        return subprocess.run(["bash", str(SCRIPT), "--dry-run", *args], capture_output=True, text=True, env=e)
+
+    def defines(self, out: str):
+        return re.findall(r"--dart-define=DSH_DEFAULT_RELAY=([^\s)]+)", out)
+
+    def test_default_is_our_relay(self):
+        self.assertEqual(self.defines(self.run_script("-f", "all").stdout), [self.DEFAULT, self.DEFAULT])
+
+    def test_flag_and_env_override(self):
+        self.assertEqual(self.defines(self.run_script("--relay", "https://relay.example.com").stdout),
+                         ["https://relay.example.com"])
+        self.assertEqual(self.defines(self.run_script(env={"DSH_DEFAULT_RELAY": "https://env.example.com"}).stdout),
+                         ["https://env.example.com"])
+        # A flag beats the environment.
+        self.assertEqual(self.defines(self.run_script("--relay", "https://flag.example.com",
+                                                      env={"DSH_DEFAULT_RELAY": "https://env.example.com"}).stdout),
+                         ["https://flag.example.com"])
+
+    def test_can_be_left_out(self):
+        self.assertEqual(self.defines(self.run_script("--no-relay-define").stdout), [])
+        self.assertEqual(self.defines(self.run_script(env={"DSH_DEFAULT_RELAY": ""}).stdout), [])
+
+    def test_explicit_define_is_not_duplicated(self):
+        out = self.run_script("--", "--dart-define=DSH_DEFAULT_RELAY=https://mine.example.com").stdout
+        self.assertEqual(self.defines(out), ["https://mine.example.com"])
+
+    def test_rejects_anything_that_is_not_a_bare_origin(self):
+        for bad in ["relay.example.com", "https://relay.example.com/", "https://relay.example.com/path"]:
+            result = self.run_script("--relay", bad)
+            self.assertNotEqual(result.returncode, 0, bad)
+            self.assertNotIn("flutter build apk", result.stdout, bad)
 
 
 if __name__ == "__main__":
