@@ -110,7 +110,7 @@ DSH_TEST_FONT_DIR=/Users/binny/dev/fonts/noto-cjk flutter test test/remote/
 
 | 事项 | 状态 | 说明 |
 |---|---|---|
-| T21 合主线 + 推 `xxt` | 待授权 | `git merge --ff-only 124d356e`。工作树之外的动作，需用户点头 |
+| T21 合主线 + 推 `xxt` | 待授权 | 在主线工作树 `git merge --ff-only merge/upstream-main`（当前 tip `95cf0f09`，不是 `124d356e`）。工作树之外的动作，需用户点头 |
 | 手机端确认中继 | **未验** | 已保存的地址优先于新默认值。需要在 App 内点一次「改回默认服务器 118.196.18.181」才会落到自建 |
 | T18 bootstrap 10 项 | 待用户终端 | 沙箱外跑一次即可判定 |
 | T13 真机功能验收 | 待做 | IAM / 扫码 / 授权码登录、中继连接、会话收发、重连、后台保活，逐项记录 |
