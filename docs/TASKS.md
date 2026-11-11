@@ -35,7 +35,7 @@
 | T14 | `todo` | 清理整批暂存的空白告警 | 1678 条（1642 缩进空白、35 行尾空白、1 EOF 空行），来源未逐项归因；不可整批自动清理，需先分类 | 告警数降到 0，或逐条归类为「上游原样保留」并记录 | 11-11 |
 | T15 | `todo` | 修订 `docs/signing-setup.md` 的过期陈述 | 该文档仍写「密钥未生成 / release 都是 debug」，与原工作树实测不符；改动他人文档需确认范围 | 状态表与实物一致，且不丢失原有操作步骤 | 11-11 |
 | T16 | `done` | 改写 `relay_login_submit_test.dart`（1 项） | — | 用户 11-11 决定「直驱弹窗、保留原语义」。测试改为宿主页按钮调 `showSelfHostedLogin` 打开弹窗，绕开已下线的入口文案；三条断言（忙碌期第二次提交被忽略、服务器选择不变、新弹窗能提交）原样保留，未删未放宽。`1 pass / 0 fail` | 11-11 |
-| T17 | `todo` | 让 26 项 golden 可复现 | 上游 golden 在 Ubuntu CI 用 `FLUTTER_VERSION 3.47.7` + `fonts-noto-cjk 1:20230817+repack1-3` + emoji `v2.051` 生成（`.github/workflows/ci.yml:21,103-104,117`）；本机字体版本不同 → 26/26 仅字形边缘差异。**不得用 `--update-goldens` 覆盖基线** | 按 CI 字体集跑出 26/26 通过，或确认改为 CI-only 检查并在本地跳过 | 11-11 |
+| T17 | `done` | 让 26 项 golden 可复现 | 定性修正：不是「26/26 仅字形边缘」，而是 6 张（`host_key_dialog_*`/`host_sheet_*`/`remote_network_details_*`）Linux 逐像素一致、20 张是真内容差异（品牌 DSH→如意 AI、`PageFrame.canPop` 返回按钮、登录卡片 GitHub/知乎/Google→IAM/扫码/授权码、顶栏 logo、副标题文案、分组标题）。修法 = CI 等价容器（ubuntu-24.04 + 3.47.7 + pinned Noto）内 `--update-goldens` 重画 20 张（用户授权）+ `_skipOffLinux` 非 Linux 跳过 + `dsh/links` 通道 mock 根除残留 Timer | Linux `+26 All tests passed`；非 Linux `+0 ~26 skipped`；`flutter analyze` 零新增；20 张逐张三联图审查均为真内容变化，无光栅化噪声 | 11-11 |
 | T18 | `todo` | 让 `remote_bootstrap_test.dart`（10 项）在 Agent 沙箱外可跑 | 已实证：测试把 `command -v mkdir` 的结果软链进受限 PATH，本沙箱里那是 `#!/usr/bin/env sh` 包装脚本，`env sh` 找不到 → `mkdir -p` 失败 → `DSHAPP nodir` / 退出码 70；普通终端指向 `/bin/mkdir` 实体二进制 | 用户本机终端跑一次该文件，10/10 通过即可关闭 | 11-11 |
 | T19 | `done` | 修 `ssh_secret_load_edits_test.dart`（10 项） | — | 期望值改为 4（`password` / `privateKey` / `passphrase` / `backendToken`），并新增「`readKeys` 去重后长度 == `reads`」断言锁住「每个键只读一次」；`10 pass / 0 fail`，未改产品代码 | 11-11 |
 | T20 | `todo` | 邮箱模式已是 UI 不可达的死通路 | 11-11 用户决定「先记录，不动代码」：`RemoteScreen` 只剩 IAM / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 无调用方，但仍可被 T16 直驱。删不删留到合回主线时单独决策 | 要么补回入口，要么删除 `_login` 的邮箱分支与相关 l10n 键并更新 T16 测试 | 11-11 |
@@ -57,10 +57,11 @@
 | 2026-11-11 | T08 置 `done`（10 pass / 0 fail）；新增 T16–T19 记录 `test/remote/` 47 项既有失败的分类 | AI 助手 |
 | 2026-11-11 | T16 / T19 置 `done`（`test/remote/` 从 318 pass / 47 fail 变为 **329 pass / 7 skip / 36 fail**）；新增 T20 记录邮箱模式死通路 | AI 助手 |
 | 2026-11-11 | T12 置 `done`（merge commit `124d356e`）；新增 T21 记录「主线 ff + 推 xxt」待授权；「已知失败池」按基线实测（237/7/46）更正 47 项的归因 | AI 助手 |
+| 2026-11-11 | T17 置 `done`：26 项 golden 定性修正（6 张逐像素一致 + 20 张真内容差异），CI 等价容器重画 20 张 + 非 Linux skip + `dsh/links` mock；Linux 26/26 通过 | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 
-`test/remote/` 全目录：**329 pass / 7 skip / 36 fail**。合并后、修 T16/T19 之前是 318 / 7 / 47。
+`test/remote/` 全目录：合并后、修 T16/T19 之前是 318 / 7 / 47；修完 T16/T19 是 **329 pass / 7 skip / 36 fail**。T17 把 26 项 golden 改为「Linux 重画 + 非 Linux skip」后，这 26 项在非 Linux 主机从 fail 变为 skip，`test/remote/` 的失败收敛到 10 项（`remote_bootstrap_test`）。
 
 **归因已用对照实验复核过两次，第一次记的数不准，以这里为准**：同一条命令在合并前基线 `dsh-Go`（`83ca3227`）上跑，实际是 **237 pass / 7 skip / 46 fail**（11-11 15:0x 复核）。所以 47 项里：
 
@@ -69,4 +70,4 @@
 
 基线通过数只有 237 而不是 318，是因为这次合并带进来约 82 个新测试文件/用例，不是回归。
 
-剩下 36 项固定落在两个文件：26 项 `remote_golden_test`（T17，golden 生成环境的字体差异）与 10 项 `remote_bootstrap_test`（T18，Agent 沙箱的 `sh` 包装脚本问题），**都需要在沙箱外用 CI 同款环境复核后才能判定真假**，不要在这里当回归重查。
+剩下 10 项固定落在 `remote_bootstrap_test`（T18，Agent 沙箱的 `sh` 包装脚本问题），**需要在沙箱外用 CI 同款环境复核后才能判定真假**，不要在这里当回归重查。26 项 golden 已按 T17 关闭（见 T17 条目与台账 §4）。

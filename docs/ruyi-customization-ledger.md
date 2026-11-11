@@ -13,8 +13,8 @@
 | 预演分支 | `merge/upstream-main` |
 | 预演工作树 | `/Users/binny/workspace-sdd/mcp-demo/dsh/wt-merge-upstream-main` |
 | 用户决策 | 独立工作树预演、定制优先；保留如意品牌与登录路径 |
-| 合并状态 | 23 个文件、30 个冲突块已解决；尚无 merge commit，未合回主线、未推送 |
-| 验收状态 | 静态分析无 error/warning，APK 可编译，上游登录测试已适配（10/10）；`test/remote/` 另有 36 项既有失败见 §4；完整运行时、正式签名、真机验收未完成 |
+| 合并状态 | 23 个文件、30 个冲突块已解决；merge commit `124d356e`（双亲 `83ca3227` + `07ac5715`）已提交；未合回主线、未推送 |
+| 验收状态 | 静态分析无 error/warning，APK 可编译，上游登录测试已适配（10/10）；`test/remote/` 另余 10 项环境性失败见 §4（26 golden 与 10 secret 等已按 T16/T17/T19 修）；完整运行时、正式签名、真机验收未完成 |
 | 本文操作人 | AI 助手整理；历史提交作者由 Git 核实为 `oymy`，不据此推断需求/测试责任人 |
 | 本文提交日期 / Commit ID | 尚未提交 / 待提交；记录日期为 2026-11-11 |
 
@@ -82,7 +82,7 @@
 | IAM 两个测试文件 | `iam_oidc_client_test.dart`、`iam_oidc_flow_test.dart` 合计 13/13 通过 | 授权参数、换票、回跳与链接路由的自动化覆盖；不替代真机浏览器登录 |
 | 上游登录三个测试文件 | `relay_login_origin_test.dart` 3/3、`relay_login_publish_test.dart` 1/1、`relay_logout_owner_test.dart` 6/6，合计 **10/10 通过**（原 4 pass / 7 fail）；其中 1 项按源码注释标 `dropped` | 服务器切换、请求归属、迟到请求不发布结果等原断言均保留，只是改为直驱控制器而非查找已下线的弹窗；不替代真机登录 |
 | 登录弹窗与凭据测试 | `relay_login_submit_test.dart` 1/1、`ssh_secret_load_edits_test.dart` 10/10，合计 **11/11 通过**（原 0 pass / 11 fail） | 前者直驱弹窗、三条断言原样保留；后者对齐二开多出 `backendToken` 的键数，并加锁「每键只读一次」。改法见 §4「T16 / T19 收尾」 |
-| `test/remote/` 全目录 | **329 pass / 7 skip / 36 fail**（固定 2 个文件）。合并后未修时 318 / 7 / 47；合并前基线 `83ca3227` 实测 **237 / 7 / 46**（15:0x 复核，早期记的 318/7/47 是误记，已纠正） | 47 项 = 46 项既有 + 1 项上游新用例；差额 11 项即上两行修掉的那批；基线通过数低是因为合并带进约 82 个新用例 |
+| `test/remote/` 全目录 | **329 pass / 7 skip / 36 fail**（固定 2 个文件）。合并后未修时 318 / 7 / 47；合并前基线 `83ca3227` 实测 **237 / 7 / 46**（15:0x 复核，早期记的 318/7/47 是误记，已纠正） | 47 项 = 46 项既有 + 1 项上游新用例；差额 11 项即 T16/T19 修掉的那批；T17 再修 26 项 golden，本机跑剩余 10 项 bootstrap（非 Linux 上 26 golden 变 skip）；基线通过数低是因为合并带进约 82 个新用例 |
 | Android 编译 | arm64 release 构建成功，约 5 分 17 秒 | 仅证明可编译 |
 | APK 标识 | `com.xxt.ai.ruyi`、`1.0.15`、versionCode `11111144`、minSdk 26、targetSdk 28 | 身份与 SDK 配置可从产物读出 |
 | APK 签名 | `Android Debug` | 新工作树没有 `app/android/key.properties`，回落调试签名；不是正式如意签名包 |
@@ -92,13 +92,13 @@
 
 ### 既有失败的定性（2026-11-11）
 
-结论：合并后首批 47 项里，**46 项在合并前就失败**，**1 项是本次合入的上游新用例**。判定方法是对照实验——同一条命令、同一环境，在基线工作树 `dsh-Go`（`83ca3227`）上跑 `test/remote/` 全目录，实测 **237 pass / 7 skip / 46 fail**；那 46 项与合并树里的失败名逐一对应。其中 11 项已在同日下午修掉（见下一小节），当前余 36 项。
+结论：合并后首批 47 项里，**46 项在合并前就失败**，**1 项是本次合入的上游新用例**。判定方法是对照实验——同一条命令、同一环境，在基线工作树 `dsh-Go`（`83ca3227`）上跑 `test/remote/` 全目录，实测 **237 pass / 7 skip / 46 fail**；那 46 项与合并树里的失败名逐一对应。其中 11 项已在同日下午修掉（见下一小节），26 项 golden 由 T17 修掉（§4「T17 收尾」），当前余 10 项 `remote_bootstrap_test`（T18）。
 
 > 更正：13:0x 第一次对照实验记成「基线同为 318/7/47」，是用合并树的数字回填的误记。15:0x 在基线上实际跑了一遍，基线与合并树的**通过数本来就不同**（合并带进约 82 个新用例），失败数也差 1。
 
 | 文件 | 数量 | 直接原因（已实证） | 归属 | 现状 |
 |---|---|---|---|---|
-| `remote_golden_test.dart` | 26 | 26 张 golden 全部失败，差异只在字形边缘（`isolatedDiff` 逐字描边），版面与文案一致。CI 固定 `FLUTTER_VERSION 3.47.7`、`fonts-noto-cjk 1:20230817+repack1-3`、emoji `v2.051`（`.github/workflows/ci.yml:21,103-104,117`），本机 `~/dev/fonts/noto-cjk` 版本不同；换 3.47.7 与 3.47.9 结果一致，说明差异来自字体而非引擎 | 生成环境；**不得 `--update-goldens` 覆盖** | 未修（T17） |
+| `remote_golden_test.dart` | 26 | 定性修正：不是「仅字形边缘」，而是 6 张 Linux 逐像素一致、20 张真内容差异（品牌 DSH→如意 AI、`PageFrame.canPop` 返回按钮、登录卡片→IAM/扫码/授权码、顶栏 logo、副标题文案、分组标题）。见下方「T17 收尾」 | 定制 UI 与上游基线不同步，非回归 | **已修**（T17） |
 | `remote_bootstrap_test.dart` | 10 | 测试把 `command -v <tool>` 的结果软链进受限 `PATH`（只有 `bin` + `tools`）。本沙箱里 `mkdir`/`cat`/`grep` 指向 WorkBuddy 的 `#!/usr/bin/env sh` 包装脚本，包装脚本自身要 `sh`，而受限 `PATH` 无 `sh` → `env: sh: No such file or directory` → `mkdir -p` 失败 → `DSHAPP nodir`、退出码 70 | Agent 沙箱环境；普通终端指向实体二进制 | 未修（T18，需用户终端复核） |
 | `ssh_secret_load_edits_test.dart` | 10 | 全部卡在 `_Rig.loaded` 的 `expect(secrets.reads, 3)`。二开 `908f8b66` 给 `SshSecrets` 增加 `backendToken`，`loadSecrets` 由读 3 个键变 4 个，断言未同步 | 定制与上游常量不同步，非逻辑回归 | **已修**（T19） |
 | `relay_login_submit_test.dart` | 1 | `Found 0 widgets with text "自建服务器 · 邮箱登录"`。该文件由上游 `cd6c1097`（2026-11-07）新增，基线 `83ca3227` 里**没有这个文件**（主线只有 `relay_login_lifecycle_test.dart`） | **上游新用例撞上定制改版**：如意三入口下线了邮箱入口，弹窗本体与 `_busy` 守卫仍在 | **已修**（T16，直驱弹窗） |
@@ -110,6 +110,20 @@
 - **T19（10 项）**：把 `expect(secrets.reads, 3)` 改为 4，并在 `_SlowSecrets` 里记录 `readKeys`，追加 `expect(secrets.readKeys.toSet(), hasLength(secrets.reads))`。这样既对齐二开多出的 `backendToken`，又把原断言真正想守的「每个键只读一次」写成了显式条件——将来再加键时，只有重复读取才会再次变红。
 - **T16（1 项）**：用户 11-11 决定「直驱弹窗、保留原语义」。测试不再找 `RemoteScreen` 上的入口文案，改为宿主页放一个按钮调 `showSelfHostedLogin(context)` 打开弹窗；随后三条断言原样保留——忙碌期间第二次键盘提交被忽略、`relayServerProvider` 仍是 A、关掉重开的新弹窗能正常提交。`_login` 里 `if (_busy) return;` 的守卫本来就在，因此这不是「为测试造入口」，只是把「从哪打开」换成仍可达的那条路。
 - **顺带记录**：`RemoteScreen` 现在只有 IAM 单点 / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 已无生产调用方，邮箱模式是 UI 不可达的死通路。按用户意见只登记（任务板 T20），本次不删代码，避免合并预演里混入功能删减。
+
+#### T17 收尾（2026-11-11）
+
+改动只在测试侧（`app/test/remote/remote_golden_test.dart`、`app/test/shell/golden_harness.dart`）+ 20 张 golden PNG，未动产品代码。
+
+- **定性修正**：把 26 项 `remote_golden_test` 从「26/26 仅字形边缘」修正为「6 张 Linux 逐像素一致 + 20 张真内容差异」。6 张未动的是 `host_key_dialog_*`、`host_sheet_*`、`remote_network_details_*`（各 light/dark）。20 张分三类：
+  - 4 张 `drawer_ssh*`：品牌 `DSH` → `如意 AI`（diff bbox 全部 `(102,113)-(218,149)`）。
+  - 6 张 `ssh_form_*`：返回按钮消失。`PageFrame` 的 `canPop ? GlassIconButton : SizedBox(width:44)`（`page_frame.dart:150,244`）由定制 `908f8b66` 引入；golden 以页面为根路由，`ModalRoute.canPop == false`，返回按钮不渲染。
+  - 10 张 `remote_*`：四件套同时发生——① 返回按钮消失（同 `canPop`）；② 副标题 `接着用电脑或服务器上的`→`继续用电脑上的`（`remote_zh.arb:582`，合并前 `83ca3227` 已是新文案，上游 `07ac5715` 是旧文案）；③ 顶栏星形→品牌 logo（`remote_screen.dart` 有注释「换成应用图标更像个'这是如意'」）；④ 少「DSH Remote」分组标题（`_RelaySection` 无 `title`，合并前同样如此）。其中 `signed_out_*` / `relay_pending_*` 额外是登录卡片 GitHub/知乎/Google→IAM/扫码/授权码。
+- **修法（用户授权「重画 20 张 + 非 Linux skip」）**：
+  1. 在 CI 等价容器（`ubuntu-24.04` + Flutter 3.47.7 + pinned `fonts-noto-cjk 1:20230817+repack1-3` / emoji `v2.051`）内 `--update-goldens` 重画，只把像素真变的 20 张拷回（6 张逐像素一致不替换）。
+  2. `remote_golden_test.dart` 加 `_skipOffLinux = !Platform.isLinux`，`_golden()` 包装 `goldenBoth(..., skip:)`，基线只在 Linux（绘制处）比对。
+  3. `golden_harness.dart` 的 `goldenBoth` 加 `bool? skip` 形参，并给 `dsh/links` 通道注册 mock handler 应答 `ready`，根除 `AppLinks._ready()` 每 250ms 重试留下的 pending Timer（否则 drawer 用例因残留 Timer 判失败）。
+- **验证**：容器内 `flutter test --no-pub --concurrency=1 test/remote/remote_golden_test.dart` → `+26: All tests passed!`；临时取反 skip → `+0 ~26: All tests skipped`（已还原）；`flutter analyze` 27 项全为既有 deprecated info + 临时探针 unused import，本轮零新增；20 张逐张三联图（old|new|diff）+ 关键区域放大审查完毕，确认为真内容变化、无光栅化噪声、无功能回归。
 
 复现命令（两条都必须带干净环境，见下方「本地跑测试的前提」）：
 
@@ -182,7 +196,7 @@ cd app && env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
 | 独立工作树、定制优先 | 已确认并执行 | 本轮用户选择；主分支未变 | 用户决策，AI 执行；11-11 |
 | 本地二开台账 | 可实现项，已编写 | Git 历史、当前代码、本轮验证记录；不改业务逻辑 | AI 整理；11-11；Commit 待提交 |
 | UI 测试适配 | 已完成（11/11），并发单点验证待做 | 7 项改为直驱控制器、1 项改为直驱弹窗（T16）、10 项对齐二开键数（T19）；服务器切换与迟到请求断言保留；A→B→A 的独立复现未新增（T09） | AI 执行，用户确认改法；11-11 |
-| `test/remote/` 合并后 47 项失败 | 11 项已修，余 36 项已定性未修 | 对照基线实测 46 项可复现；第 47 项是上游 `cd6c1097` 新用例（基线与树里没有该文件），属定制撞改版；余下 26 golden（T17）、10 bootstrap（T18）需沙箱外复核 | AI 定性并修 11 项；用户 11-11 确认 T16/T19 改法 |
+| `test/remote/` 合并后 47 项失败 | 37 项已修，余 10 项已定性未修 | 对照基线实测 46 项可复现；第 47 项是上游 `cd6c1097` 新用例（基线与树里没有该文件），属定制撞改版；已修 11 项（T16/T19）+ 26 项 golden（T17）；余下 10 项 bootstrap（T18）需沙箱外复核 | AI 定性并修 37 项；用户 11-11 确认 T16/T19/T17 改法 |
 | 完整 runtime 与正式签名重打 | 待确认 | 缺运行时产物/签名配置；核对材料兼容性并确认凭证使用后实施 | 用户确认，AI 校验；日期待定 |
 | 合回主线、推送、真机安装 | 合回与推送待授权 | merge commit `124d356e` 已就绪，主线可 ff；推送 `xxt`、真机验收未做，兜底继续原已验证版本 | 用户 11-11 授权「add + commit」，未授权合回与推送 |
 | “本次调试签名包直接覆盖正式包并保数据” | 当前产物约束下不可行 | 签名不一致；解除条件是用原正式证书重打完整包，不靠卸载规避 | 用户确认签名流程后处理 |
