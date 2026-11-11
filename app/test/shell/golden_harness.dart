@@ -12,6 +12,7 @@ import 'package:dsh_app/ui/common/side_insets.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:dsh_app/state/balance_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -225,11 +226,15 @@ Widget goldenApp({
 }
 
 /// Renders [home] in light and dark and compares against `goldens/<name>_<mode>.png`.
+///
+/// [skip] is handed to each `testWidgets` call, so a suite whose baselines are
+/// rendered on one host (e.g. the Linux CI) can skip the comparison elsewhere.
 void goldenBoth(
   String name,
   Widget Function() home, {
   List<Override> Function()? overrides,
   Future<void> Function(WidgetTester tester)? before,
+  bool? skip,
 }) {
   for (final brightness in Brightness.values) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
@@ -237,6 +242,15 @@ void goldenBoth(
       // Font loading is real async work; FakeAsync would never complete it.
       await tester.runAsync(loadGoldenFonts);
       usePhoneSurface(tester);
+      // No native links plugin in tests: `AppLinks._ready()` would otherwise
+      // retry every 250 ms, leaving a pending timer once the tree is disposed.
+      // Answer `ready` once, as LinksPlugin.kt does, and nothing is left running.
+      const linksChannel = MethodChannel('dsh/links');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        linksChannel,
+        (call) async => call.method == 'ready' ? true : null,
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(linksChannel, null));
       await tester.pumpWidget(
         goldenApp(home: home(), brightness: brightness, overrides: overrides?.call() ?? const []),
       );
@@ -244,6 +258,6 @@ void goldenBoth(
       await tester.pump(const Duration(milliseconds: 600));
       if (before != null) await before(tester);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
-    });
+    }, skip: skip);
   }
 }

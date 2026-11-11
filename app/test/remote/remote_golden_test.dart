@@ -4,6 +4,8 @@
 //
 //   flutter test --update-goldens test/remote/remote_golden_test.dart
 
+import 'dart:io' show Platform;
+
 import 'package:dsh_app/remote/relay/relay_backend.dart';
 import 'package:dsh_app/remote/link_status.dart';
 import 'package:dsh_app/remote/secret_store.dart';
@@ -85,23 +87,37 @@ List<Override> _remote({
   localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
 ];
 
-void main() {
-  goldenBoth('remote_signed_in', () => const RemoteScreen(), overrides: _remote);
+/// The baselines are drawn on the Linux CI (Flutter 3.47.7, the pinned Noto
+/// CJK/emoji); another host rasterises the same tree a hair differently, so
+/// comparing anywhere else would only re-report that difference. `testWidgets`
+/// takes only a bool, so the "why" lives here: docs/TASKS.md T17.
+final _skipOffLinux = !Platform.isLinux;
 
-  goldenBoth(
+/// [goldenBoth], compared only where the baselines were drawn.
+void _golden(
+  String name,
+  Widget Function() home, {
+  List<Override> Function()? overrides,
+  Future<void> Function(WidgetTester tester)? before,
+}) => goldenBoth(name, home, overrides: overrides, before: before, skip: _skipOffLinux);
+
+void main() {
+  _golden('remote_signed_in', () => const RemoteScreen(), overrides: _remote);
+
+  _golden(
     'remote_signed_out',
     () => const RemoteScreen(),
     overrides: () => _remote(hosts: const [], active: HostRef.local, relay: FakeRelayBackend()),
   );
 
   // Relay turned off: "即将接入".
-  goldenBoth(
+  _golden(
     'remote_relay_pending',
     () => const RemoteScreen(),
     overrides: () => _remote(hosts: const [sampleSsh], active: HostRef.local, relay: const UnavailableRelayBackend()),
   );
 
-  goldenBoth(
+  _golden(
     'remote_connected_lan',
     () => const RemoteScreen(),
     overrides: () => _remote(
@@ -114,7 +130,7 @@ void main() {
     ),
   );
 
-  goldenBoth(
+  _golden(
     'remote_network_details',
     () => const _NetworkSheetLauncher(),
     overrides: () => _remote(
@@ -139,9 +155,9 @@ void main() {
     },
   );
 
-  goldenBoth('remote_key_mismatch', () => const RemoteScreen(), overrides: () => _remote(status: _mismatch));
+  _golden('remote_key_mismatch', () => const RemoteScreen(), overrides: () => _remote(status: _mismatch));
 
-  goldenBoth(
+  _golden(
     'host_sheet',
     () => const _SheetLauncher(),
     overrides: _remote,
@@ -152,9 +168,9 @@ void main() {
     },
   );
 
-  goldenBoth('ssh_form_new', () => const SshHostFormPage(), overrides: () => _remote(active: HostRef.local));
+  _golden('ssh_form_new', () => const SshHostFormPage(), overrides: () => _remote(active: HostRef.local));
 
-  goldenBoth(
+  _golden(
     'ssh_form_testing',
     () => const SshHostFormPage(
       existing: sampleSsh,
@@ -169,7 +185,7 @@ void main() {
     before: _scrollToEnd,
   );
 
-  goldenBoth(
+  _golden(
     'ssh_form_failed',
     () => const SshHostFormPage(
       existing: sampleSsh,
@@ -188,7 +204,7 @@ void main() {
     before: _scrollToEnd,
   );
 
-  goldenBoth(
+  _golden(
     'host_key_dialog',
     () => const _DialogLauncher(),
     overrides: _remote,
@@ -199,7 +215,7 @@ void main() {
     },
   );
 
-  goldenBoth(
+  _golden(
     'drawer_ssh',
     () => HomeShell(chatBuilder: (_) => const SizedBox.expand(), initiallyOpen: true),
     overrides: () => [
@@ -209,7 +225,7 @@ void main() {
     ],
   );
 
-  goldenBoth(
+  _golden(
     'drawer_ssh_reconnecting',
     () => HomeShell(chatBuilder: (_) => const SizedBox.expand(), initiallyOpen: true),
     overrides: () => [
