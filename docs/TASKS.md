@@ -66,7 +66,7 @@
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 
-`test/remote/` 全目录：合并后、修 T16/T19 之前是 318 / 7 / 47；修完 T16/T19 是 **329 pass / 7 skip / 36 fail**。T17 把 26 项 golden 改为「Linux 重画 + 非 Linux skip」后，这 26 项在非 Linux 主机从 fail 变为 skip，`test/remote/` 的失败收敛到 10 项（`remote_bootstrap_test`）。
+`test/remote/` 全目录：合并后、修 T16/T19 之前是 318 / 7 / 47；修完 T16/T19 是 329 / 7 / 36；T17 把 26 项 golden 改为「Linux 重画 + 非 Linux skip」后，这 26 项在非 Linux 主机从 fail 变 skip，**11-11 18:45 实跑为 329 pass / 33 skip / 10 fail**（33 = 7 + 26），失败只剩 `remote_bootstrap_test` 的 10 项。
 
 **归因已用对照实验复核过两次，第一次记的数不准，以这里为准**：同一条命令在合并前基线 `dsh-Go`（`83ca3227`）上跑，实际是 **237 pass / 7 skip / 46 fail**（11-11 15:0x 复核）。所以 47 项里：
 

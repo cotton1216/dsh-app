@@ -82,7 +82,7 @@
 | IAM 两个测试文件 | `iam_oidc_client_test.dart`、`iam_oidc_flow_test.dart` 合计 13/13 通过 | 授权参数、换票、回跳与链接路由的自动化覆盖；不替代真机浏览器登录 |
 | 上游登录三个测试文件 | `relay_login_origin_test.dart` 3/3、`relay_login_publish_test.dart` 1/1、`relay_logout_owner_test.dart` 6/6，合计 **10/10 通过**（原 4 pass / 7 fail）；其中 1 项按源码注释标 `dropped` | 服务器切换、请求归属、迟到请求不发布结果等原断言均保留，只是改为直驱控制器而非查找已下线的弹窗；不替代真机登录 |
 | 登录弹窗与凭据测试 | `relay_login_submit_test.dart` 1/1、`ssh_secret_load_edits_test.dart` 10/10，合计 **11/11 通过**（原 0 pass / 11 fail） | 前者直驱弹窗、三条断言原样保留；后者对齐二开多出 `backendToken` 的键数，并加锁「每键只读一次」。改法见 §4「T16 / T19 收尾」 |
-| `test/remote/` 全目录 | **329 pass / 7 skip / 36 fail**（固定 2 个文件）。合并后未修时 318 / 7 / 47；合并前基线 `83ca3227` 实测 **237 / 7 / 46**（15:0x 复核，早期记的 318/7/47 是误记，已纠正） | 47 项 = 46 项既有 + 1 项上游新用例；差额 11 项即 T16/T19 修掉的那批；T17 再修 26 项 golden，本机跑剩余 10 项 bootstrap（非 Linux 上 26 golden 变 skip）；基线通过数低是因为合并带进约 82 个新用例 |
+| `test/remote/` 全目录 | **329 pass / 33 skip / 10 fail**（11-11 18:45 实跑，非 Linux；33 = 原有 7 + T17 转 skip 的 26 张 golden）。历史节点：合并后未修 318 / 7 / 47，修完 T16/T19 为 329 / 7 / 36；合并前基线 `83ca3227` 实测 **237 / 7 / 46**（15:0x 复核，早期记的 318/7/47 是误记，已纠正） | 47 项 = 46 项既有 + 1 项上游新用例；差额 11 项即 T16/T19 修掉的那批；T17 再修 26 项 golden，本机跑剩余 10 项 bootstrap；基线通过数低是因为合并带进约 82 个新用例 |
 | Android 编译 | arm64 release 构建成功，约 5 分 17 秒 | 仅证明可编译 |
 | APK 标识 | `com.xxt.ai.ruyi`、`1.0.15`、versionCode `11111144`、minSdk 26、targetSdk 28 | 身份与 SDK 配置可从产物读出 |
 | APK 签名 | `Android Debug` | 新工作树没有 `app/android/key.properties`，回落调试签名；不是正式如意签名包 |
