@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../remote/relay/relay_defaults.dart';
 import '../../state/hosts_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
@@ -42,6 +41,7 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
+
   /// `false` = e-mail + password, `true` = one-time authorization code.
   late bool _useCode = widget.codeMode;
   bool _busy = false;
@@ -146,9 +146,9 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
                       onSelectionChanged: _busy
                           ? null
                           : (selection) => setState(() {
-                                _useCode = selection.first;
-                                _error = null;
-                              }),
+                              _useCode = selection.first;
+                              _error = null;
+                            }),
                     ),
                     if (_useCode)
                       TextField(

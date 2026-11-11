@@ -47,6 +47,7 @@ export 'src/crypto/noise_ik.dart'
         formatFingerprint,
         identityFingerprint,
         noiseIkProtocol;
+export 'src/diagnostics/relay_trace.dart';
 export 'src/pairing/device_pairing.dart';
 export 'src/protocol/control.dart' show ControlFrame, ControlFrameLimits, ProtocolError, protocolVersion;
 export 'src/protocol/messages.dart' show RemoteMessage, SecureMessageCodec, maxSecureMessageBytes;

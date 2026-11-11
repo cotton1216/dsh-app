@@ -42,6 +42,7 @@
 | T19 | `done` | 修 `ssh_secret_load_edits_test.dart`（10 项） | — | 期望值改为 4（`password` / `privateKey` / `passphrase` / `backendToken`），并新增「`readKeys` 去重后长度 == `reads`」断言锁住「每个键只读一次」；`10 pass / 0 fail`，未改产品代码 | 11-11 |
 | T20 | `todo` | 邮箱模式已是 UI 不可达的死通路 | 11-11 用户决定「先记录，不动代码」：`RemoteScreen` 只剩 IAM / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 无调用方，但仍可被 T16 直驱。删不删留到合回主线时单独决策 | 要么补回入口，要么删除 `_login` 的邮箱分支与相关 l10n 键并更新 T16 测试 | 11-11 |
 | T22 | `done` | 验收范围收缩为纯远程 | 用户 11-11 决策：只需要远程功能，本机运行时与本机页面沿用原版。依据（只读核查）：`runtime_bridge.dart` 合并仅 +11 行且 `setWorkspaceRecovery` 全仓零调用、默认 `false`；`platform_capabilities.dart` 合并前后零差异；`activeHostProvider` 的 local/ssh/relay 三路径独立，只连远程时本机运行时不被实例化 | 验收只覆盖 IAM/扫码/授权码登录、中继连接、会话收发、重连、后台保活；本机功能不验收、本机相关 golden 不处理 | 11-11 |
+| T23 | `todo` | 重连慢：先量再改 | 探针已就位（`RelayTrace`，编译期开关），差真机读数：需接测试机 `M2102K1AC` 并装一次带 `--dart-define=DSH_RELAY_TRACE=true` 的诊断包 | 拿到四组场景（飞行模式 / 后台回来 / Wi-Fi↔蜂窝 / Host 断网）的 `[RELAYTRACE]` 读数，能量化「检测→描述符→漏斗→落中继」各段耗时，再决定改哪段；SOP 见交接文档 §10 | 11-11 |
 
 ## 与台账的分工
 
@@ -63,7 +64,7 @@
 | 2026-11-11 | T17 置 `done`：26 项 golden 定性修正（6 张逐像素一致 + 20 张真内容差异），CI 等价容器重画 20 张 + 非 Linux skip + `dsh/links` mock；Linux 26/26 通过 | AI 助手 |
 | 2026-11-11 | 新增 T22（验收范围收缩为纯远程）；T10 由 `blocked` 置 `dropped`（远程不读 rootfs）；334 张本机页面 golden 标注为范围外 | AI 助手 |
 | 2026-11-11 | 新增交接文档 `ruyi-handoff-2026-11-11.md`（`5ec9419b` 文案动态域名、`f8f7c34c` 构建脚本默认注入自建中继）；`test/remote/` 实测复核为 329 / 33 / 10 | AI 助手 |
-| 2026-11-11 | T11 由 `blocked` 置 `done`：密钥配置已就位，正式证书重打两次并校验通过（此前「缺 key.properties」的阻塞理由已不成立） | AI 助手 |
+| 2026-11-11 | 新增 T23：重连计时探针 `RelayTrace`（`DSH_RELAY_TRACE` 编译期开关，默认零输出）已落四处打点；T11 由 `blocked` 置 `done`：密钥配置已就位，正式证书重打两次并校验通过（此前「缺 key.properties」的阻塞理由已不成立） | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 

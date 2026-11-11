@@ -133,3 +133,42 @@ DSH_TEST_FONT_DIR=/Users/binny/dev/fonts/noto-cjk flutter test test/remote/
 - 只想撤本轮修复：`git revert f8f7c34c 5ec9419b`，合并结果不受影响。
 - 想撤整个预演：主线 `ios-ruyi-handoff` 从未指向 `124d356e`，丢弃本工作树即可，主线不受影响。
 - 手机侧回滚：装回上一版正式包（`11111803` 及更早），`install -r` 会因 versionCode 更低而拒绝，需要先卸载——**会丢数据**，只在用户明确同意时做。
+
+## 10. 重连计时怎么测（11-11 新增）
+
+「重连慢」一直只有体感没有数字，所以先量再改。`RelayTrace` 是**编译期开关**的探针，默认构建一行都不打印。
+
+```bash
+# 一次性诊断包（不要发出去）
+bash tooling/build-apk.sh -- --dart-define=DSH_RELAY_TRACE=true
+adb -s M2102K1AC install -r app/build/app/outputs/flutter-apk/app-arm64-release.apk
+adb -s M2102K1AC logcat -c
+adb -s M2102K1AC logcat -s flutter | grep RELAYTRACE
+```
+
+复现四组，每组只做一件变量：① 飞行模式 10 秒再关；② 后台压 2 分钟再回来；③ Wi-Fi ↔ 蜂窝互切；④ 拔 Host 侧网线。
+
+读法——每行的两个数回答不同问题：
+
+| 记号 | 含义 | 用来判断 |
+|---|---|---|
+| `#N` | 周期号，`BEGIN` 起算 | 两条链路同时重连时靠它区分（单进程只有一个时钟） |
+| `+Xms` | 距本周期起点 | **用户实际等了多久** |
+| `ΔXms` | 距上一行 | **这一段吃了多少** |
+| `note`（无偏移） | 周期外的事件 | 网络切换／前台恢复，可当锚点前一行 |
+
+阶段名与代码一一对应，别猜：
+
+| 日志 | 位置 |
+|---|---|
+| `BEGIN kick` / `retry` / `link.open` / `carrier.reopen` | 四个用户可感起点：`relay_backend.dart` `kick`/`retry`/`_run`、`tunnel_carrier.dart` `_openSession` |
+| `health.dead` | `tunnel_carrier.dart` `_check`（`sinceInbound` 只是下界，任何入站帧都会重置它） |
+| `account.token.*` / `account.descriptor.*` | `remote_account.dart` `_openHostSessionOnce`：两笔 HTTPS |
+| `funnel.route` / `control#1·#2` / `p2p.*` / `turn.*` / `relay.connect.begin` | `remote_account.dart` `_connectTransport`：传输漏斗，三次开控制通道夹两次 ICE |
+| `noise.*` / `describe.*` / `account.ready` | 同上，Noise 握手、能力探测；`account.ready` 附 `setup=`（**不含**首次信任弹窗的人工时间，与 `+` 口径不同） |
+| `backoff.wait` / `backoff.skip` / `attempt.fail` | `relay_backend.dart` 应用层双层退避 |
+| `relay.state` / `link.connected` | 中继客户端状态机与落定 |
+
+预期待验证（**不要当结论**）：蜂窝下 `p2p.fail` 应≈`directTimeout`（8s）、`turn.fail` 同理，两段加三次 `control#` 就是漏斗的主要开销；`health.dead` 的 `sinceInbound` 应在 25–50s 量级。
+
+注意：只在 Android release 可见（iOS release 的 stdout 不进 Console）；日志含主机 id 前 8 位与传输模式，不含令牌、密钥、IP；`attempt.fail` 刻意只打 `kind` + `diagnosticCode` + `detail`，不打带主机名的 UI 文案。测完记得重打不带 define 的正式包。

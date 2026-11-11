@@ -34,6 +34,11 @@
 # URL` changes it for one build, `--no-relay-define` (or an empty
 # DSH_DEFAULT_RELAY) leaves it out for upstream/parity builds, and a define the
 # caller passes after `--` wins over all of it (never duplicated).
+#
+# Reconnect timing: `-- --dart-define=DSH_RELAY_TRACE=true` turns on
+# RelayTrace (packages/dsh_remote/lib/src/diagnostics/relay_trace.dart) and
+# prints one `[RELAYTRACE]` line per connect stage — `adb logcat -s flutter |
+# grep RELAYTRACE`. Diagnostic builds only; default builds print nothing.
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
 
