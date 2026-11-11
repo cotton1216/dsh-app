@@ -8,6 +8,7 @@ import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../common/app_dialog.dart';
 import '../common/ask_ai.dart';
 import '../common/overview_card.dart';
 import '../common/status_chip.dart';
@@ -21,6 +22,7 @@ import 'host_key_dialog.dart';
 import 'host_status.dart';
 import 'link_progress.dart';
 import 'network_details_sheet.dart';
+import 'pairing_page.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
 
@@ -85,6 +87,18 @@ class RemoteScreen extends ConsumerWidget {
         _ActiveCard(active: active),
         _RelaySection(onUse: (h) => _use(context, ref, h)),
         // SSH 是备选路径：目标机器要自己开 SSH 并装好 DSH，所以排在主入口之后。
+        SettingsSection(
+          title: l10n.remoteTransferSettings,
+          children: [
+            SettingsSwitchTile(
+              key: const ValueKey('remote-compact-history'),
+              spot: Spots.remoteCompactHistory,
+              subtitle: l10n.remoteCompactHistoryHint,
+              value: ref.watch(remoteCompactHistoryProvider),
+              onChanged: (value) => unawaited(ref.read(remoteCompactHistoryProvider.notifier).set(value)),
+            ),
+          ],
+        ),
         SettingsSection(
           title: l10n.remoteSshHosts,
           footer: Text(l10n.remoteSshRequirements),
@@ -411,6 +425,13 @@ class _RelaySection extends ConsumerWidget {
               active: active == HostRef.relay(h.id),
               onTap: h.online || active == HostRef.relay(h.id) ? () => onUse(HostRef.relay(h.id, name: h.name)) : null,
             ),
+        if (ref.watch(relayPairingSupportProvider).value ?? false)
+          SettingsTile(
+            icon: AppIcons.qrCode,
+            tinted: false,
+            title: l10n.remotePairAddComputer,
+            onTap: () => Navigator.of(context).push(RemotePairingPage.route()),
+          ),
       ],
     );
   }
@@ -425,7 +446,7 @@ class _RelaySection extends ConsumerWidget {
 
   Future<void> _confirmLogout(BuildContext context, RelayAccountController notifier) async {
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text(l10n.remoteRelaySignOutTitle),

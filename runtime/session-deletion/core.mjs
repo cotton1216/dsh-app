@@ -62,6 +62,12 @@ export function createDeletionSeam(storage, { acquire, parseGeneration, notFound
     const handle = await open(path, 'r');
     try { await handle.sync(); } finally { await handle.close(); }
   };
+  const syncMarkerDirectories = async (id) => {
+    await syncDir(slot(id));
+    await syncDir(control);
+    await syncDir(root);
+    await syncDir(dirname(root));
+  };
   const writeMarker = async (id, dir) => {
     await mkdir(slot(id), { recursive: true, mode: 0o700 });
     const temporary = join(slot(id), `.${randomUUID()}.tmp`);
@@ -73,10 +79,7 @@ export function createDeletionSeam(storage, { acquire, parseGeneration, notFound
       } finally { await handle.close(); }
       await link(temporary, marker(id));
     } finally { await rm(temporary, { force: true }); }
-    await syncDir(slot(id));
-    await syncDir(control);
-    await syncDir(root);
-    await syncDir(dirname(root));
+    await syncMarkerDirectories(id);
   };
   const savedDirectory = (id) => {
     const record = JSON.parse(readFileSync(marker(id), 'utf8'));
@@ -94,7 +97,8 @@ export function createDeletionSeam(storage, { acquire, parseGeneration, notFound
     const files = [];
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const generation = parseGeneration(entry.name, 'none') !== undefined || parseGeneration(entry.name, 'zstd') !== undefined;
-      const temporary = /^session(?:\.v[1-9][0-9]*)?\.jsonl(?:\.zstd)?\.[a-f0-9]+\.tmp$/.test(entry.name);
+      const temporary = /^session(?:\.v[1-9][0-9]*)?\.jsonl(?:\.zstd)?\.[a-f0-9]+\.tmp$/.test(entry.name)
+        || /^session\.migration\.[a-f0-9]{16}\.jsonl(?:\.zstd)?\.tmp$/.test(entry.name);
       if (!generation && !temporary) continue;
       const path = join(dir, entry.name);
       if (!(await lstat(path)).isFile()) throw failure('failed', 'Unexpected log artifact type.');
@@ -176,6 +180,7 @@ export function createDeletionSeam(storage, { acquire, parseGeneration, notFound
           }
           const files = await logFiles(dir);
           if (!retry) await writeMarker(id, dir); // Durable point of no return; retry completes cleanup.
+          else await syncMarkerDirectories(id); // A previous attempt may have failed after linking the marker.
           storage.coldLogMemo.delete(id);
           storage.migrationPreparations.get(id)?.controller.abort();
           storage.migrationPreparations.delete(id);

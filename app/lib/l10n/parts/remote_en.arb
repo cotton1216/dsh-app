@@ -454,6 +454,15 @@
   "remoteSshRequirements": "Host needs SSH enabled and DSH installed",
   "remoteSshDirect": "No third-party server",
   "remoteCodeSignIn": "Sign in with code",
+  "remoteSelfHostedEmailSignIn": "Self-hosted server · Email sign-in",
+  "remoteSignInWithProvider": "Continue with {provider}",
+  "@remoteSignInWithProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "pairingCodeTitle": "Add a computer",
   "pairingCodeIntro": "Enter this code under \"Sign in → Authorization code\" in the DSH desktop plugin. It adds that computer to your current account so this phone can see and connect to it. Single use only.",
   "pairingCodeLabel": "Device authorization code",
@@ -471,5 +480,13 @@
   "pairingCodeRegenerate": "Generate a new code",
   "pairingCodeFailed": "Couldn't generate a code. Check your connection and retry.",
   "pairingCodeAddComputer": "Add a computer to this account",
-  "pairingCodeAddComputerHint": "Generate a one-time code to register a desktop Host"
+  "pairingCodeAddComputerHint": "Generate a one-time code to register a desktop Host",
+  "remoteNetworkLocalIpVersion": "Phone ICE IP version",
+  "remoteNetworkRemoteIpVersion": "Host ICE IP version",
+  "remoteNetworkIceProtocol": "ICE protocol",
+  "remoteTransferSettings": "Remote transfer",
+  "remoteCompactHistory": "Compact history",
+  "remoteErrHistoryModeChanged": "The Host no longer supports compact history. Switch to another host and back, or restart the app, to reload history.",
+  "remoteCompactHistoryHint": "Reduces historical tool details on supporting DSH Remote Hosts; live replies and approvals stay unchanged. Switch hosts or restart the app to apply. Older Hosts keep full history.",
+  "searchKwRemoteCompactHistory": "compact slim lite history tools transfer bandwidth remote"
 }

@@ -23,10 +23,12 @@ class _SlowSecrets extends MemorySecretStore {
 
   final gate = Completer<void>();
   int reads = 0;
+  final readKeys = <String>[];
 
   @override
   Future<String?> read(String key) async {
     reads++;
+    readKeys.add(key);
     await gate.future;
     return super.read(key);
   }
@@ -76,7 +78,18 @@ class _Rig {
   Future<void> loaded(WidgetTester tester) async {
     secrets.gate.complete();
     await tester.pumpAndSettle();
-    expect(secrets.reads, 3);
+    // 二开 908f8b66 给 SshSecrets 增加了 backendToken，loadSecrets 因此读 4 个键
+    // （上游原值 3）。断言仍锁「每个键只读一次」：reads 必须等于去重后的键数。
+    expect(
+      secrets.reads,
+      4,
+      reason: 'loadSecrets reads password / privateKey / passphrase / backendToken',
+    );
+    expect(
+      secrets.readKeys.toSet(),
+      hasLength(secrets.reads),
+      reason: 'no secret key may be read twice during a single load',
+    );
   }
 }
 

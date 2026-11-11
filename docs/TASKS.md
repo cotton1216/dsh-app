@@ -1,0 +1,70 @@
+# 任务推进看板（如意 AI 移动端）
+
+- 更新：2026-11-11
+- 作用：只记「谁在推什么、到哪一步、卡在哪」。决策依据、验收证据与回滚边界在 [ruyi-customization-ledger.md](ruyi-customization-ledger.md)，本文引用其章节，不重复抄写。
+- 维护：状态变化当场改对应行，不攒批。任务完成即填「凭什么算完成」列的实际证据。
+
+## 状态定义
+
+| 状态 | 含义 | 判定 |
+|---|---|---|
+| `todo` | 可执行，未开始 | 前置条件已满足，无外部输入也可开工 |
+| `doing` | 正在进行 | 已实际动手，且有可中断的中间产物 |
+| `blocked` | 卡住，需外部输入 | 卡在哪一列必须写明缺失的具体东西与找谁要 |
+| `done` | 已完成 | 凭什么算完成一列必须有可复核的证据，不能写「已处理」 |
+| `dropped` | 明确不做 | 写明放弃原因与决策人 |
+
+## 任务表
+
+| ID | 状态 | 任务 | 卡在哪 / 依赖 | 凭什么算完成 | 更新 |
+|---|---|---|---|---|---|
+| T01 | `done` | 解决上游合并的 23 文件 / 30 冲突块 | — | `git diff --name-only --diff-filter=U` 输出为空 | 11-11 |
+| T02 | `done` | 合并 `pubspec.yaml` 版本与依赖，重建 lock | — | 版本取上游 `1.0.15+1`；`flutter pub get` 解析成功，Changed 166 dependencies | 11-11 |
+| T03 | `done` | l10n 合并与重新生成 | — | `l10n_merge.py` 输出 63 parts / 6267 keys；`phoneAccentAlipay`、`remoteSelfHostedEmailSignIn`、`remoteSignInWithProvider` 在主 ARB 与 `gen/` 中各 1 处 | 11-11 |
+| T04 | `done` | 按定制优先解决 4 处架构分歧 | — | 详见台账 §3；保留三入口登录、`setServer`、平台能力门禁、两套配对协议 | 11-11 |
+| T05 | `done` | 补回 `loginWithPassword` 与三个 l10n 键，清空分析报错 | — | `flutter analyze` 0 error / 0 warning / 23 info | 11-11 |
+| T06 | `done` | 预演工作树 arm64 编译验证 | — | APK 构建成功，`com.xxt.ai.ruyi` / `1.0.15` / versionCode `11111144` / 46,591,368 字节；IAM OIDC 两文件 13/13 通过 | 11-11 |
+| T07 | `done` | 二开台账落盘 | — | `docs/ruyi-customization-ledger.md` 存在，3 相对链接可达，无行尾空白 | 11-11 |
+| T08 | `done` | 适配 7 项失败的上游登录测试 | — | 三个文件 **10 pass / 0 fail**（`relay_login_origin` 3、`relay_login_publish` 1、`relay_logout_owner` 6，其中 1 项按注释 dropped）；改法为直驱控制器，未删断言、未放宽判定；`flutter analyze` 仍 0 error / 0 warning | 11-11 |
+| T09 | `todo` | 验证登录/退出/服务器切换的并发边界 | 依赖 T08（已完成）；台账 §3 记录的 `_operation` / `_owns` 保护未被单点复现 | 存在能复现「A→B→A 切换后旧请求不得发布结果」的独立测试，且通过 | 11-11 |
+| T10 | `blocked` | 打完整运行时正式包 | 缺 `runtime/out`（本工作树无运行时产物，原正式包内 rootfs 约 158MB）；是否在本机跑 `runtime/build-runtime.sh` 需确认，耗时未知 | 产物含 `assets/runtime/rootfs-arm64-v8a.tar.xz`，且体积与资源清单核对一致 | 11-11 |
+| T11 | `blocked` | 用如意正式证书重打并校验签名 | 缺 `app/android/key.properties`（未入库）；是否在此工作树引入密钥需用户确认，不得重建密钥 | `apksigner` 显示 DN `CN=Ruyi AI, OU=Mobile, O=XXT, L=Shanghai, ST=Shanghai, C=CN`，v2/v3 为 true | 11-11 |
+| T12 | `blocked` | 提交 merge commit 并合回 `ios-ruyi-handoff` | 需用户授权；当前 `merge/upstream-main` 尚无 commit，主分支未变 | 用户明确授权后，merge commit 存在且主线 `git log` 可见 | 11-11 |
+| T13 | `blocked` | 真机安装与功能验收 | 需接测试机 `M2102K1AC` 并确认序列号；`miro` 日常机每次安装都需单独豁免 | 登录、中继连接、会话收发、后台重连在目标机型逐项记录结果 | 11-11 |
+| T14 | `todo` | 清理整批暂存的空白告警 | 1678 条（1642 缩进空白、35 行尾空白、1 EOF 空行），来源未逐项归因；不可整批自动清理，需先分类 | 告警数降到 0，或逐条归类为「上游原样保留」并记录 | 11-11 |
+| T15 | `todo` | 修订 `docs/signing-setup.md` 的过期陈述 | 该文档仍写「密钥未生成 / release 都是 debug」，与原工作树实测不符；改动他人文档需确认范围 | 状态表与实物一致，且不丢失原有操作步骤 | 11-11 |
+| T16 | `done` | 改写 `relay_login_submit_test.dart`（1 项） | — | 用户 11-11 决定「直驱弹窗、保留原语义」。测试改为宿主页按钮调 `showSelfHostedLogin` 打开弹窗，绕开已下线的入口文案；三条断言（忙碌期第二次提交被忽略、服务器选择不变、新弹窗能提交）原样保留，未删未放宽。`1 pass / 0 fail` | 11-11 |
+| T17 | `todo` | 让 26 项 golden 可复现 | 上游 golden 在 Ubuntu CI 用 `FLUTTER_VERSION 3.47.7` + `fonts-noto-cjk 1:20230817+repack1-3` + emoji `v2.051` 生成（`.github/workflows/ci.yml:21,103-104,117`）；本机字体版本不同 → 26/26 仅字形边缘差异。**不得用 `--update-goldens` 覆盖基线** | 按 CI 字体集跑出 26/26 通过，或确认改为 CI-only 检查并在本地跳过 | 11-11 |
+| T18 | `todo` | 让 `remote_bootstrap_test.dart`（10 项）在 Agent 沙箱外可跑 | 已实证：测试把 `command -v mkdir` 的结果软链进受限 PATH，本沙箱里那是 `#!/usr/bin/env sh` 包装脚本，`env sh` 找不到 → `mkdir -p` 失败 → `DSHAPP nodir` / 退出码 70；普通终端指向 `/bin/mkdir` 实体二进制 | 用户本机终端跑一次该文件，10/10 通过即可关闭 | 11-11 |
+| T19 | `done` | 修 `ssh_secret_load_edits_test.dart`（10 项） | — | 期望值改为 4（`password` / `privateKey` / `passphrase` / `backendToken`），并新增「`readKeys` 去重后长度 == `reads`」断言锁住「每个键只读一次」；`10 pass / 0 fail`，未改产品代码 | 11-11 |
+| T20 | `todo` | 邮箱模式已是 UI 不可达的死通路 | 11-11 用户决定「先记录，不动代码」：`RemoteScreen` 只剩 IAM / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 无调用方，但仍可被 T16 直驱。删不删留到合回主线时单独决策 | 要么补回入口，要么删除 `_login` 的邮箱分支与相关 l10n 键并更新 T16 测试 | 11-11 |
+
+## 与台账的分工
+
+| 文档 | 回答的问题 | 什么时候改 |
+|---|---|---|
+| 本文件 | 现在有什么要做、卡在哪、算不算完成 | 任务状态变化时 |
+| [ruyi-customization-ledger.md](ruyi-customization-ledger.md) | 为什么这么改、改了什么、验证到什么程度、怎么回滚 | 决策、验收证据、风险边界变化时 |
+
+同一事实只在一处维护：本文件的「凭什么算完成」指向证据位置，不复制证据正文。
+
+## 变更记录
+
+| 日期 | 变更 | 操作人 |
+|---|---|---|
+| 2026-11-11 | 建立看板，迁入合并任务 T01–T07 与待办 T08–T15 | AI 助手 |
+| 2026-11-11 | T08 置 `done`（10 pass / 0 fail）；新增 T16–T19 记录 `test/remote/` 47 项既有失败的分类 | AI 助手 |
+| 2026-11-11 | T16 / T19 置 `done`（`test/remote/` 从 318 pass / 47 fail 变为 **329 pass / 7 skip / 36 fail**）；新增 T20 记录邮箱模式死通路 | AI 助手 |
+
+## 已知失败池（不阻塞 T01–T08，但未验收）
+
+`test/remote/` 全目录：**329 pass / 7 skip / 36 fail**。合并后、修 T16/T19 之前是 318 / 7 / 47。
+
+**归因已用对照实验复核过两次，第一次记的数不准，以这里为准**：同一条命令在合并前基线 `dsh-Go`（`83ca3227`）上跑，实际是 **237 pass / 7 skip / 46 fail**（11-11 15:0x 复核）。所以 47 项里：
+
+- **46 项是既有失败**，基线可逐一复现（26 golden + 10 bootstrap + 10 secret）；
+- **1 项是本次合入的上游新用例**：`relay_login_submit_test.dart` 由上游 `cd6c1097`（2026-11-07「忙碌时按完成键不再重复提交」）新增，基线里没有这个文件；它红是因为我们下线了邮箱入口，属「定制与上游新用例冲突」，不是既有债。已按 T16 改写通过。
+
+基线通过数只有 237 而不是 318，是因为这次合并带进来约 82 个新测试文件/用例，不是回归。
+
+剩下 36 项固定落在两个文件：26 项 `remote_golden_test`（T17，golden 生成环境的字体差异）与 10 项 `remote_bootstrap_test`（T18，Agent 沙箱的 `sh` 包装脚本问题），**都需要在沙箱外用 CI 同款环境复核后才能判定真假**，不要在这里当回归重查。
