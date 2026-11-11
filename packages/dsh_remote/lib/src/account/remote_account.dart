@@ -488,12 +488,21 @@ class RemoteAccount {
   }
 
   Future<void> _readStoredAccount() async {
-    final identity = asMap(tryDecodeJson(await _secrets.read(_identityKey) ?? ''));
+    // "no record under this scope" and "a record that this build cannot parse"
+    // look identical from the outside (both end as `notLoggedIn`) but mean very
+    // different things, so the trace line carries the raw size only.
+    final rawIdentity = await _secrets.read(_identityKey);
+    final identity = asMap(tryDecodeJson(rawIdentity ?? ''));
     try {
       if (identity != null) _identity = _Identity.fromJson(identity);
     } on Object {
       _identity = null; // corrupt record: a new identity is created at sign-in
     }
+    RelayTrace.note(
+      'identity.read',
+      '${rawIdentity == null ? 'missing' : '${rawIdentity.length} chars'} '
+          'parsed=${identity != null} restored=${_identity != null} scope=$_scope',
+    );
     final credentials = asMap(tryDecodeJson(await _secrets.read(_credentialsKey) ?? ''));
     try {
       if (credentials != null) {
