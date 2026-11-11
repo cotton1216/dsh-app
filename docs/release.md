@@ -50,6 +50,8 @@ App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、�
 
 ## 构建号
 
+> 正式发布前必须先配好 Android 发布签名。仓库默认没有 `app/android/key.properties`，此时 `build.gradle.kts` 会回落到 debug 签名（能装、不能正式发）。完整步骤见 [signing-setup.md](signing-setup.md)。
+
 所有 APK，不论开发包还是正式包，一律用 `tooling/build-apk.sh` 出：
 
 ```sh
