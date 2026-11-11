@@ -30,7 +30,7 @@
 | T08 | `done` | 适配 7 项失败的上游登录测试 | — | 三个文件 **10 pass / 0 fail**（`relay_login_origin` 3、`relay_login_publish` 1、`relay_logout_owner` 6，其中 1 项按注释 dropped）；改法为直驱控制器，未删断言、未放宽判定；`flutter analyze` 仍 0 error / 0 warning | 11-11 |
 | T09 | `todo` | 验证登录/退出/服务器切换的并发边界 | 依赖 T08（已完成）；台账 §3 记录的 `_operation` / `_owns` 保护未被单点复现 | 存在能复现「A→B→A 切换后旧请求不得发布结果」的独立测试，且通过 | 11-11 |
 | T10 | `dropped` | 打完整运行时正式包 | 用户 11-11 决策：**只用远程功能，本机运行时沿用原版**。本工作树缺 `runtime/out`（原正式包内 rootfs 约 158MB）；远程模式不读 rootfs（iOS 定制 `908f8b66` 即 remote-only、无 on-device runtime），故不补 | —（范围外；远程验收不依赖此项。将来启用本机功能时重开本项） | 11-11 |
-| T11 | `blocked` | 用如意正式证书重打并校验签名 | 缺 `app/android/key.properties`（未入库）；是否在此工作树引入密钥需用户确认，不得重建密钥 | `apksigner` 显示 DN `CN=Ruyi AI, OU=Mobile, O=XXT, L=Shanghai, ST=Shanghai, C=CN`，v2/v3 为 true | 11-11 |
+| T11 | `done` | 用如意正式证书重打并校验签名 | 密钥配置 `app/android/key.properties` 已就位于本工作树（被 `app/android/.gitignore:14` 忽略，不入库）；**不得重建密钥** | 已用正式证书成功重打两次。最近一次 `1.0.15 (11111824)`，46,649,593 字节，SHA-256 `516608d8…f10f8`；`apksigner verify` 显示 DN `CN=Ruyi AI, OU=Mobile, O=XXT, L=Shanghai, ST=Shanghai, C=CN`、证书 SHA-256 `053343ed…a53adde`、v2/v3 均为 true；`adb install -r` Success 且 `firstInstallTime` 未变（数据保留） | 11-11 |
 | T12 | `done` | 提交 merge commit | — | 用户 11-11 授权。`124d356e`，双亲 `83ca3227` + `07ac5715`；2374 文件 / +259,665 −17,563；提交后工作区干净，`flutter analyze` 0 error / 0 warning，被修的 11 项测试 11/11 通过 | 11-11 |
 | T21 | `blocked` | 把主线 ff 到 merge commit 并推 `xxt` | 需用户单独授权；`ios-ruyi-handoff` 仍是 `124d356e` 的祖先（`git merge-base --is-ancestor` 为真），可 `git merge --ff-only` | 主线指向 `124d356e`，`xxt/ios-ruyi-handoff` 同步，且 bundle/tag 之外的兜底仍有效 | 11-11 |
 | T13 | `blocked` | 真机安装与功能验收 | 需接测试机 `M2102K1AC` 并确认序列号；`miro` 日常机每次安装都需单独豁免 | 登录、中继连接、会话收发、后台重连在目标机型逐项记录结果 | 11-11 |
@@ -63,6 +63,7 @@
 | 2026-11-11 | T17 置 `done`：26 项 golden 定性修正（6 张逐像素一致 + 20 张真内容差异），CI 等价容器重画 20 张 + 非 Linux skip + `dsh/links` mock；Linux 26/26 通过 | AI 助手 |
 | 2026-11-11 | 新增 T22（验收范围收缩为纯远程）；T10 由 `blocked` 置 `dropped`（远程不读 rootfs）；334 张本机页面 golden 标注为范围外 | AI 助手 |
 | 2026-11-11 | 新增交接文档 `ruyi-handoff-2026-11-11.md`（`5ec9419b` 文案动态域名、`f8f7c34c` 构建脚本默认注入自建中继）；`test/remote/` 实测复核为 329 / 33 / 10 | AI 助手 |
+| 2026-11-11 | T11 由 `blocked` 置 `done`：密钥配置已就位，正式证书重打两次并校验通过（此前「缺 key.properties」的阻塞理由已不成立） | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 

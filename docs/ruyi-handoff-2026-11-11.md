@@ -110,7 +110,7 @@ DSH_TEST_FONT_DIR=/Users/binny/dev/fonts/noto-cjk flutter test test/remote/
 
 | 事项 | 状态 | 说明 |
 |---|---|---|
-| T21 合主线 + 推 `xxt` | 待授权 | 在主线工作树 `git merge --ff-only merge/upstream-main`（当前 tip `95cf0f09`，不是 `124d356e`）。工作树之外的动作，需用户点头 |
+| T21 合主线 + 推 `xxt` | 待授权 | 在主线工作树 `git merge --ff-only merge/upstream-main`——**目标以该分支当前 HEAD 为准**（写本文时为 `95cf0f09`，文档类提交后已前移到 `712a67a6`，照抄旧哈希会漏提交）。工作树之外的动作，需用户点头 |
 | 手机端确认中继 | **未验** | 已保存的地址优先于新默认值。需要在 App 内点一次「改回默认服务器 118.196.18.181」才会落到自建 |
 | T18 bootstrap 10 项 | 待用户终端 | 沙箱外跑一次即可判定 |
 | T13 真机功能验收 | 待做 | IAM / 扫码 / 授权码登录、中继连接、会话收发、重连、后台保活，逐项记录 |
@@ -118,7 +118,7 @@ DSH_TEST_FONT_DIR=/Users/binny/dev/fonts/noto-cjk flutter test test/remote/
 | T14 空白告警 1678 条 | 待分类 | 不可整批自动清理 |
 | T15 `signing-setup.md` 过期陈述 | 部分已修 | §2.3 的打包命令已随 `f8f7c34c` 更新；其余「密钥未生成」类陈述待核 |
 | T20 邮箱死通路 | 待决策 | `showSelfHostedLogin(codeMode: false)` 已无生产调用方，删不删留到合主线时定 |
-| T11 看板状态 | 待同步 | 看板仍写 `blocked`，实际已用正式证书重打成功两次（见本文 §3–§5） |
+| T11 看板状态 | **已同步** | 看板已置 `done`，附重打尺寸/哈希/签名 DN 与装机结果 |
 
 ## 8. 会重复踩的坑
 
