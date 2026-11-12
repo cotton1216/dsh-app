@@ -234,6 +234,31 @@ void main() {
       expect(relay.connects, 2);
     });
 
+    test('a signed-out account fails once: it fails while resolving the host', () async {
+      // The real path: `resolveHost` lists devices over HTTPS, and a device
+      // with no stored sign-in throws ACCOUNT_AUTH_REQUIRED before any socket
+      // exists. That error is not retryable, so the backoff loop must not run:
+      // retrying only flickers the status through `reconnecting` on a failure
+      // that needs a sign-in, not time.
+      var resolves = 0;
+      final signedOut = RelayHostLink(
+        backend: relay,
+        hostId: 'mac',
+        resolveHost: () async {
+          resolves++;
+          throw const HostLinkError(HostLinkErrorKind.notLoggedIn, '登录已过期，请重新登录');
+        },
+        backoff: Backoff(initial: const Duration(milliseconds: 5), maxAttempts: 3),
+      );
+      addTearDown(signedOut.close);
+      await expectLater(signedOut.open(), throwsA(isA<HostLinkError>()));
+      expect(signedOut.status.phase, HostLinkPhase.failed);
+      expect(signedOut.status.error?.kind, HostLinkErrorKind.notLoggedIn);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(resolves, 1, reason: 'no backoff loop over a failure only a sign-in can fix');
+      expect(relay.connects, 0, reason: 'it never reached a socket');
+    });
+
     test('offline host: retries, then fails with the reason', () async {
       final offline = RelayHostLink(
         backend: relay,
