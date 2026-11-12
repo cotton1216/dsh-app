@@ -226,6 +226,20 @@ void main() {
       expect(host.handshakes.single, isNot(host.rtcOffers.single));
     });
 
+    test('a Server negotiation budget longer than the local deadline does not delay the fallback', () async {
+      // Upstream takes max(Server webrtcFallbackTimeoutMs, local), and the
+      // Server always sends 12 s: that made every doomed direct attempt cost
+      // 12 s before the Relay was tried. The local deadline must cap it.
+      server.webrtcFallbackTimeoutMs = 12_000;
+      network.outcome = FakeRtcOutcome.silent;
+      final elapsed = Stopwatch()..start();
+      final client = await connect();
+      elapsed.stop();
+      expect(client.remoteCarrier!.state!.transport, 'relay');
+      expect(fallbacks.single, 'directTimeout');
+      expect(elapsed.elapsed, lessThan(const Duration(seconds: 3)), reason: 'the local deadline caps the attempt');
+    });
+
     test('a late native creation falls back and disposes its peer without sending an offer', () async {
       final gate = Completer<void>();
       network.creationGate = gate.future;

@@ -271,7 +271,8 @@ class RemoteAccount {
     this.peerConnector,
     this.preferredTransports,
     this.onDirectFallback,
-    this.directTimeout = const Duration(seconds: 8),
+    this.directTimeout = const Duration(seconds: 3),
+    this.turnTimeout = const Duration(seconds: 6),
   }) : serverUrl = normalizeServerUrl(serverUrl ?? defaultRemoteServer),
        _secrets = secrets,
        _socketConnector = socketConnector {
@@ -303,9 +304,15 @@ class RemoteAccount {
   /// raw native exception text, SDP or candidate addresses.
   void Function(String reason)? onDirectFallback;
 
-  /// How long a direct attempt may take to open its DataChannel before the
-  /// next path is tried (the Server's larger deadline is capped at 15 s).
+  /// How long a LAN/P2P attempt may take to open its DataChannel before the
+  /// next path is tried. A path with no server-reflexive candidate cannot
+  /// succeed however long it is waited for, so this stays short; the cost of
+  /// a needless early fallback is only that traffic uses the Relay.
   final Duration directTimeout;
+
+  /// Same, for the TURN-only attempt. Longer than [directTimeout]: the
+  /// allocation and relayed connectivity checks need a few round trips.
+  final Duration turnTimeout;
   late final RemoteServerApi api;
   final SecretStore _secrets;
   final ControlSocketConnector? _socketConnector;
@@ -1098,7 +1105,7 @@ class RemoteAccount {
           control: control,
           connector: connector,
           iceServers: fetchIce,
-          timeout: directTimeout,
+          timeout: turnTimeout,
           relayOnly: true,
         );
         return _TransportSelection(rtc, reason);

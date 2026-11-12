@@ -46,8 +46,12 @@ class WebRtcTransport implements SecureHandshakeTransport {
   /// [iceServers] fetches the connection's STUN / TURN servers; when it fails
   /// or takes longer than 5 s, direct candidates are still tried. TURN is
   /// dropped unless `transport.turn` was negotiated. [timeout] is the local
-  /// negotiation deadline; the Server's `webrtcFallbackTimeoutMs` wins when
-  /// longer, within a 15 s safety ceiling.
+  /// negotiation deadline and **caps** the attempt: upstream takes
+  /// `max(Server webrtcFallbackTimeoutMs, local)`, so the Server's 12 s made
+  /// every doomed direct attempt cost 12 s before the Relay was tried
+  /// (measured 12.6 s to first paint on a NAT with no server-reflexive
+  /// candidate). A smaller Server value is still honored; the 15 s safety
+  /// ceiling stays as the last resort for calls that ask for longer.
   ///
   /// Throws [WebRtcUnavailable] when no DataChannel opened, and the
   /// [RemoteTransportException] of the Control socket when that one failed;
@@ -157,8 +161,10 @@ class WebRtcTransport implements SecureHandshakeTransport {
       throw const WebRtcUnavailable('No negotiated TURN server is available.', turnUnavailable: true);
     }
     final server = _control.webrtcFallbackTimeout;
-    // Honor the Server budget only within a finite local safety ceiling.
-    final requested = server != null && server > localTimeout ? server : localTimeout;
+    // The local deadline caps the attempt (see [negotiate]). Taking the
+    // Server's larger budget instead is what made a direct attempt that had
+    // no server-reflexive candidate burn its full 12 s before the Relay.
+    final requested = server != null && server < localTimeout ? server : localTimeout;
     final timeout = requested > const Duration(seconds: 15) ? const Duration(seconds: 15) : requested;
     final RemotePeerConnection peer;
     try {
