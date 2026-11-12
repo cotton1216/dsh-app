@@ -360,11 +360,12 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     throw last;
   }
 
-  /// Kind + closed diagnostic vocabulary + raw detail, never the UI sentence.
+  /// Kind + raw detail, never the UI sentence.
   static String _describeFailure(HostLinkError error) {
-    final code = error.diagnosticCode?.name;
+    // 二开基线的 HostLinkError 没有上游的 diagnosticCode（封闭词表），
+    // 临时测量分支只记 kind + detail。
     final detail = error.detail;
-    return [error.kind.name, ?code, ?detail].join(' ');
+    return [error.kind.name, ?detail].join(' ');
   }
 
   /// A host id is a stable device identifier; the log only needs enough of it
