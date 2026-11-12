@@ -42,7 +42,7 @@
 | T19 | `done` | 修 `ssh_secret_load_edits_test.dart`（10 项） | — | 期望值改为 4（`password` / `privateKey` / `passphrase` / `backendToken`），并新增「`readKeys` 去重后长度 == `reads`」断言锁住「每个键只读一次」；`10 pass / 0 fail`，未改产品代码 | 11-11 |
 | T20 | `todo` | 邮箱模式已是 UI 不可达的死通路 | 11-11 用户决定「先记录，不动代码」：`RemoteScreen` 只剩 IAM / 扫码 / 授权码三入口，`showSelfHostedLogin(codeMode: false)` 无调用方，但仍可被 T16 直驱。删不删留到合回主线时单独决策 | 要么补回入口，要么删除 `_login` 的邮箱分支与相关 l10n 键并更新 T16 测试 | 11-11 |
 | T22 | `done` | 验收范围收缩为纯远程 | 用户 11-11 决策：只需要远程功能，本机运行时与本机页面沿用原版。依据（只读核查）：`runtime_bridge.dart` 合并仅 +11 行且 `setWorkspaceRecovery` 全仓零调用、默认 `false`；`platform_capabilities.dart` 合并前后零差异；`activeHostProvider` 的 local/ssh/relay 三路径独立，只连远程时本机运行时不被实例化 | 验收只覆盖 IAM/扫码/授权码登录、中继连接、会话收发、重连、后台保活；本机功能不验收、本机相关 golden 不处理 | 11-11 |
-| T23 | `todo` | 重连慢：先量再改 | 探针已就位（`RelayTrace`，编译期开关），差真机读数：需接测试机 `M2102K1AC` 并装一次带 `--dart-define=DSH_RELAY_TRACE=true` 的诊断包 | 拿到四组场景（飞行模式 / 后台回来 / Wi-Fi↔蜂窝 / Host 断网）的 `[RELAYTRACE]` 读数，能量化「检测→描述符→漏斗→落中继」各段耗时，再决定改哪段；SOP 见交接文档 §10 | 11-11 |
+| T23 | `todo` | 重连慢：先量再改 | 已有 debug + iOS 模拟器 + 本机 LAN 三次冷启动读数（`link.open`→`link.connected` = **2.76/2.74/2.75s**）：`host.list` **1018/1021/999ms**、漏斗 606/619/654ms（control 158–174 + p2p lan 416 + noise 109）、`describe` **1008/1011/1011ms**。网络基线已排除：ping **8.4ms**、`curl` 到中继 total **33–51ms**、未授权 `/api/v1/devices` **37–93ms** ⇒ `host.list` 的 1s 里约 970ms 不在网络/服务端入口。`describe` 是在 **LAN p2p** 上测的，热态同一会话仅 **22ms**（后台恢复整段 764ms）⇒ 两个 1s 都是**每进程冷启的首次调用成本**，不是路径延迟。退避不是原因（单测 `e100d658` 已锁：`resolves==1`、`connects==0`）。`host.list` 与隧道建立**严格串行**（+1018ms 后才 `connect.begin`） | 三件事：① **剥离 JIT 混淆**——iOS 模拟器只能 debug，需真机 release 或 Android release APK 复测这两个 1s 是否仍在（决定值不值得改）；② 四组慢场景仍缺三组（飞行模式 / Wi-Fi↔蜂窝 / Host 断网），模拟器做不到蜂窝与 ICMP 断网；③ 若 1s 属实，唯一有收益的方向是**并行化/预热 `host.list` 与隧道建立**，漏斗与退避不在这条关键路径；SOP 见交接文档 §10 | 11-11 |
 
 ## 与台账的分工
 
@@ -65,6 +65,7 @@
 | 2026-11-11 | 新增 T22（验收范围收缩为纯远程）；T10 由 `blocked` 置 `dropped`（远程不读 rootfs）；334 张本机页面 golden 标注为范围外 | AI 助手 |
 | 2026-11-11 | 新增交接文档 `ruyi-handoff-2026-11-11.md`（`5ec9419b` 文案动态域名、`f8f7c34c` 构建脚本默认注入自建中继）；`test/remote/` 实测复核为 329 / 33 / 10 | AI 助手 |
 | 2026-11-11 | 新增 T23：重连计时探针 `RelayTrace`（`DSH_RELAY_TRACE` 编译期开关，默认零输出）已落四处打点；T11 由 `blocked` 置 `done`：密钥配置已就位，正式证书重打两次并校验通过（此前「缺 key.properties」的阻塞理由已不成立） | AI 助手 |
+| 2026-11-12 | T23 补记冷启实测与网络基线：2.75s 里两段各约 1s（`host.list` / `describe`）且均非网络（ping 8.4ms、中继 total 33–51ms），热态 `describe` 仅 22ms ⇒ 定性为每进程首次调用成本；同时证明 `host.list` 与隧道建立严格串行。删掉「重试嫌疑」：`e100d658` 单测锁住未登录失败只试一次（`resolves==1` / `connects==0`） | AI 助手 |
 
 ## 已知失败池（不阻塞 T01–T08，但未验收）
 
