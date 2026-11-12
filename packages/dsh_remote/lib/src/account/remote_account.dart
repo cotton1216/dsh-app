@@ -13,6 +13,7 @@ import '../carrier/tunnel_carrier.dart';
 import '../channel/rpc_client.dart';
 import '../channel/secure_channel.dart';
 import '../crypto/noise_ik.dart';
+import '../diagnostics/relay_trace.dart';
 import '../protocol/control.dart' show maxRemoteCapabilityEntries;
 import '../server/server_api.dart';
 import '../state.dart';
@@ -496,26 +497,16 @@ class RemoteAccount {
     // 设备令牌拿不到账号会话，但可以让中继告诉我们这个账号叫什么；
     // 旧中继没有该接口时继续用 `code` 这个局部标签。
     final label = await api.accountDisplayName(tokens.accessToken) ?? codeAccountLabel;
-    await _saveCredentials(
-      _Credentials.fromTokens(identity.deviceId, label, tokens, provider: codeAccountLabel),
-    );
-    return RemoteUser(
-      account: label,
-      deviceId: identity.deviceId,
-      serverUrl: serverUrl,
-      provider: codeAccountLabel,
-    );
+    await _saveCredentials(_Credentials.fromTokens(identity.deviceId, label, tokens, provider: codeAccountLabel));
+    return RemoteUser(account: label, deviceId: identity.deviceId, serverUrl: serverUrl, provider: codeAccountLabel);
   });
 
   /// 用中继签发的账号会话登录（IAM OIDC 换票的结果）。
   ///
   /// 会话令牌只用于把本机注册成 client 设备；之后的连接仍靠中继自己的设备
   /// 令牌与刷新令牌，所以 IAM 侧短时效的 access_token 到期不会踢掉已有连接。
-  Future<RemoteUser> loginWithAccountSession(
-    String accountToken,
-    String account, {
-    String? provider,
-  }) => _guard(() => _registerWithAccountToken(accountToken, account, provider: provider));
+  Future<RemoteUser> loginWithAccountSession(String accountToken, String account, {String? provider}) =>
+      _guard(() => _registerWithAccountToken(accountToken, account, provider: provider));
 
   Future<RemoteUser> _registerWithAccountToken(
     String accountToken,
@@ -863,10 +854,13 @@ class RemoteAccount {
   Future<RemoteHostSession> _openHostSession(RemoteHost host, RemoteFailure? previous, HostTrustPrompt? confirm) async {
     try {
       return await _openHostSessionOnce(host, previous, confirm);
-    } on RemoteConnectException {
+    } on RemoteConnectException catch (error) {
+      RelayTrace.mark('account.fail', error.code);
       rethrow;
     } on Object catch (error) {
-      throw _asConnectException(error);
+      final converted = _asConnectException(error);
+      RelayTrace.mark('account.fail', converted.code);
+      throw converted;
     }
   }
 
@@ -882,16 +876,24 @@ class RemoteAccount {
       );
     }
     final staleToken = previous?.code == 'TOKEN_EXPIRED' || previous?.code == 'AUTH_INVALID';
+    RelayTrace.mark('account.token.begin', 'forceRefresh=$staleToken');
     var token = await accessToken(forceRefresh: staleToken);
+    RelayTrace.mark('account.token.done');
 
     // 1. Authorized descriptor + pin check (fails closed before any socket).
     AuthorizedPeer peer;
     try {
+      RelayTrace.mark('account.descriptor.begin');
       peer = await api.device(token, host.id);
+      RelayTrace.mark('account.descriptor.done', 'role=${peer.role} online=${peer.online}');
     } on RemoteApiException catch (error) {
+      RelayTrace.mark('account.descriptor.fail', '${error.code} isAuthFailure=${error.isAuthFailure}');
       if (!error.isAuthFailure) rethrow;
+      RelayTrace.mark('account.token.refresh.begin');
       token = await accessToken(forceRefresh: true);
+      RelayTrace.mark('account.token.refresh.done');
       peer = await api.device(token, host.id);
+      RelayTrace.mark('account.descriptor.done', 'role=${peer.role} online=${peer.online} (after refresh)');
     }
     if (peer.role != 'host' || peer.deviceId != host.id || !identityKeyPattern.hasMatch(peer.identityKey)) {
       throw const RemoteConnectException(
@@ -907,17 +909,25 @@ class RemoteAccount {
 
     // 2. Data plane: direct when enabled and negotiated, else the Relay
     // (refresh once when the token is refused).
+    RelayTrace.mark('funnel.begin');
     _TransportSelection selection;
     try {
       selection = await _connectTransport(token, host.id);
     } on RemoteTransportException catch (error) {
+      RelayTrace.mark('funnel.fail', '${error.code} retryable=${error.retryable}');
       if (error.code != 'AUTH_INVALID' && error.code != 'TOKEN_EXPIRED') rethrow;
       token = await accessToken(forceRefresh: true);
       selection = await _connectTransport(token, host.id);
     }
     final transport = selection.transport;
+    RelayTrace.mark(
+      'funnel.done',
+      'mode=${transport is WebRtcTransport ? transport.actualMode?.name ?? transport.mode.name : transport.mode.name}'
+          ' fallback=${selection.fallbackReason?.name}',
+    );
 
     // 3. Noise IK (client = initiator) against the pinned key.
+    RelayTrace.mark('noise.begin');
     final channel = await SecureChannel.establish(
       transport: transport,
       clientDeviceId: identity.deviceId,
@@ -926,6 +936,7 @@ class RemoteAccount {
       hostDeviceId: host.id,
       hostIdentityKey: hostKey,
     );
+    RelayTrace.mark('noise.done');
     final rpc = RemoteRpcClient(channel);
     // A failed live carrier needs a fresh Noise session on a different path.
     // Cooldowns are short, account-local hints; no candidate or token is kept.
@@ -947,9 +958,11 @@ class RemoteAccount {
 
     // 4. Capability probe: the first RPC must be harness.transport.describe.
     try {
+      RelayTrace.mark('describe.begin');
       final description = asMap(
         await rpc.call('harness.transport.describe', const <String, Object?>{}, timeout: const Duration(seconds: 10)),
       );
+      RelayTrace.mark('describe.done');
       final raw = description?['capabilities'];
       if (raw is! List ||
           raw.length > maxRemoteCapabilityEntries ||
@@ -983,6 +996,7 @@ class RemoteAccount {
         );
       }
       setup.stop();
+      RelayTrace.mark('account.ready', 'setup=${setup.elapsedMilliseconds}ms');
       RemoteNetworkDiagnostics snapshot() => RemoteNetworkDiagnostics(
         transportMode: transport is WebRtcTransport ? transport.actualMode : transport.mode,
         connectionDuration: setup.elapsed,
@@ -1036,6 +1050,7 @@ class RemoteAccount {
   Future<_TransportSelection> _connectTransport(String token, String hostId) async {
     final connector = peerConnector;
     if (connector == null) {
+      RelayTrace.mark('funnel.no-webrtc');
       return _TransportSelection(await _connectRelay(token, hostId), RemoteNetworkFallbackReason.webrtcUnavailable);
     }
     var preferred = RemoteTransportMode.values;
@@ -1059,6 +1074,7 @@ class RemoteAccount {
     RemoteNetworkFallbackReason? reason = skipDirect ? RemoteNetworkFallbackReason.directRecentlyFailed : null;
     var wantDirect = !skipDirect && preferred.any((p) => p == RemoteTransportMode.lan || p == RemoteTransportMode.p2p);
     var wantTurn = !skipTurn && preferred.contains(RemoteTransportMode.turn);
+    RelayTrace.mark('funnel.route', 'hint=$hintKey skipDirect=$skipDirect skipTurn=$skipTurn');
     var turnAvailable = false;
     Future<List<RemoteIceServer>> fetchIce(String id) async {
       final servers = await api.turnCredentials(token, id);
@@ -1068,8 +1084,13 @@ class RemoteAccount {
       return servers;
     }
 
-    if (!wantDirect && !wantTurn) return _TransportSelection(await _connectRelay(token, hostId), reason);
+    if (!wantDirect && !wantTurn) {
+      RelayTrace.mark('funnel.relay-only');
+      return _TransportSelection(await _connectRelay(token, hostId), reason);
+    }
+    RelayTrace.mark('control#1.begin');
     var control = await _connectRelay(token, hostId, direct: true, preferred: preferred);
+    RelayTrace.mark('control#1.done', 'direct=${control.directTransports}');
     if (control.directTransports.isEmpty) {
       return _TransportSelection(control, RemoteNetworkFallbackReason.webrtcUnavailable);
     }
@@ -1077,23 +1098,31 @@ class RemoteAccount {
     wantTurn = wantTurn && control.directTransports.contains('turn');
     if (wantDirect) {
       try {
+        RelayTrace.mark('p2p.begin', 'timeout=${directTimeout.inMilliseconds}ms');
         final rtc = await WebRtcTransport.negotiate(
           control: control,
           connector: connector,
           iceServers: fetchIce,
           timeout: directTimeout,
         );
+        RelayTrace.mark('p2p.done', 'mode=${rtc.actualMode?.name ?? rtc.mode.name}');
         return _TransportSelection(rtc, reason);
       } on WebRtcUnavailable catch (error) {
+        RelayTrace.mark('p2p.fail', error.timedOut ? 'timeout' : 'failed');
         reason = error.timedOut ? RemoteNetworkFallbackReason.directTimeout : RemoteNetworkFallbackReason.directFailed;
         _directCooldown[hostId] = DateTime.now().add(const Duration(seconds: 45));
         _notifyFallback(reason);
       }
       wantTurn = wantTurn && turnAvailable;
-      if (wantTurn) control = await _connectRelay(token, hostId, direct: true, preferred: preferred);
+      if (wantTurn) {
+        RelayTrace.mark('control#2.begin', 're-open after direct failure');
+        control = await _connectRelay(token, hostId, direct: true, preferred: preferred);
+        RelayTrace.mark('control#2.done');
+      }
     }
     if (wantTurn) {
       try {
+        RelayTrace.mark('turn.begin', 'timeout=${directTimeout.inMilliseconds}ms relayOnly');
         final rtc = await WebRtcTransport.negotiate(
           control: control,
           connector: connector,
@@ -1101,8 +1130,10 @@ class RemoteAccount {
           timeout: directTimeout,
           relayOnly: true,
         );
+        RelayTrace.mark('turn.done', 'mode=${rtc.actualMode?.name ?? rtc.mode.name}');
         return _TransportSelection(rtc, reason);
       } on WebRtcUnavailable catch (error) {
+        RelayTrace.mark('turn.fail', error.turnUnavailable ? 'unavailable' : (error.timedOut ? 'timeout' : 'failed'));
         if (error.turnUnavailable) {
           reason ??= RemoteNetworkFallbackReason.turnUnavailable;
         } else {
@@ -1114,6 +1145,7 @@ class RemoteAccount {
     } else if (!wantDirect) {
       await control.close();
     }
+    RelayTrace.mark('relay.connect.begin', 'final fallback, reason=${reason?.name}');
     return _TransportSelection(await _connectRelay(token, hostId), reason);
   }
 

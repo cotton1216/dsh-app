@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:dsh_client/dsh_client.dart';
 
 import '../channel/rpc_client.dart';
+import '../diagnostics/relay_trace.dart';
 import '../state.dart';
 import '../transport/transport.dart';
 import '../util/bytes.dart';
@@ -340,10 +341,14 @@ class RemoteTunnelCarrier extends DshCarrier {
     // connection or retry into a refused identity.
     final sticky = _lastFailure;
     if (sticky != null && !sticky.retryable) throw _toDshException(sticky);
+    // Anchor here: this is where the app starts working on a reopened session,
+    // whatever woke it up (health check, kick, user tap).
+    RelayTrace.begin('carrier.reopen sticky=${sticky?.code}');
     final RemoteHostSession session;
     try {
       session = await _open(_lastFailure);
     } on RemoteConnectException catch (error) {
+      RelayTrace.mark('carrier.fail', error.code);
       _recordFailure(error.failure);
       throw _toDshException(error.failure);
     }
@@ -394,6 +399,10 @@ class RemoteTunnelCarrier extends DshCarrier {
       await session.rpc.call('harness.transport.describe', const <String, Object?>{}, timeout: timeout);
     } on RemoteRpcException catch (error) {
       if (!error.isLocal || _session != session) return true; // a Host answer is a healthy channel
+      // Lower bound on how long the channel looked alive: `sinceInbound` is
+      // reset by *any* inbound frame, so it reads "nothing came back for this
+      // long", not "the socket has been dead this long".
+      RelayTrace.mark('health.dead', 'sinceInbound=${session.rpc.sinceInbound.inMilliseconds}ms ${error.message}');
       _recordFailure(RemoteFailure('CONNECTION_FAILED', 'Health check failed: ${error.message}', retryable: true));
       await session.close();
       return false;

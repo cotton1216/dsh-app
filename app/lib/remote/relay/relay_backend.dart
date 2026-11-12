@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dsh_client/dsh_client.dart';
+import 'package:dsh_remote/dsh_remote.dart' show RelayTrace;
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
@@ -328,6 +329,7 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
 
   Future<DshClient> _run() async {
     _backoff.reset();
+    RelayTrace.begin('link.open host=$hostId');
     var last = HostLinkError(HostLinkErrorKind.other, appL10n.commonConnectionFailed, retryable: true);
     while (!_closed) {
       try {
@@ -337,8 +339,12 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
       } catch (e) {
         last = HostLinkError(HostLinkErrorKind.other, appL10n.commonConnectionFailed, detail: '$e', retryable: true);
       }
+      // `message` is UI copy and carries host names; the closed vocabulary and
+      // the raw detail are what a log should have.
+      if (!_closed) RelayTrace.mark('attempt.fail', _describeFailure(last));
       if (_closed || !last.retryable || _backoff.exhausted) break;
       final delay = _backoff.next();
+      RelayTrace.mark('backoff.wait', '${delay.inMilliseconds}ms (${_backoff.attempt}/${_backoff.maxAttempts ?? '∞'})');
       _emit(
         HostLinkStatus(
           HostLinkPhase.reconnecting,
@@ -350,16 +356,31 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
       await _delay.wait(delay);
     }
     _emit(HostLinkStatus(HostLinkPhase.failed, error: last));
+    if (!_closed) RelayTrace.mark('link.failed', _describeFailure(last));
     throw last;
   }
 
+  /// Kind + closed diagnostic vocabulary + raw detail, never the UI sentence.
+  static String _describeFailure(HostLinkError error) {
+    final code = error.diagnosticCode?.name;
+    final detail = error.detail;
+    return [error.kind.name, ?code, ?detail].join(' ');
+  }
+
+  /// A host id is a stable device identifier; the log only needs enough of it
+  /// to tell two hosts apart, not enough to identify the device.
+  static String? _short(String? id) => id?.substring(0, id.length < 8 ? id.length : 8);
+
   Future<DshClient> _connectOnce() async {
     final attempt = ++_attempt;
+    RelayTrace.mark('attempt#$attempt.begin');
     if (!backend.available) {
       throw HostLinkError(HostLinkErrorKind.unavailable, appL10n.remoteUnavailable);
     }
     _emit(_status.withStep(HostLinkStep.connect));
+    // Fresh presence over HTTPS: its own round trip happens before any socket.
     final host = await resolveHost();
+    RelayTrace.mark('host.list', 'found=${_short(host?.id)} online=${host?.online}');
     if (_closed) throw StateError('link closed');
     if (host == null) {
       throw HostLinkError(HostLinkErrorKind.notLoggedIn, appL10n.remoteErrHostNotFound);
@@ -371,12 +392,14 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     _client = null;
     if (previous != null) unawaited(previous.close().catchError((_) {}));
     // States from an earlier attempt's client (closing now) are stale.
+    RelayTrace.mark('connect.begin');
     final client = await backend.connectHost(
       host,
       onState: (state, error) {
         if (attempt == _attempt) _onRelayState(state, error);
       },
     );
+    RelayTrace.mark('connect.done');
     if (_closed) {
       await client.close();
       throw StateError('link closed');
@@ -393,6 +416,9 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
   void _onRelayState(RelayConnectionState state, HostLinkError? error) {
     _networkEpoch++;
     final opened = _client != null;
+    if (RelayTrace.enabled) {
+      RelayTrace.mark('relay.state', '${state.name}${error == null ? '' : ' ${_describeFailure(error)}'}');
+    }
     switch (state) {
       case RelayConnectionState.connecting:
         if (!opened) _emit(_status.withStep(HostLinkStep.connect));
@@ -442,10 +468,12 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
 
   HostLinkStatus _connected(DshClient client) {
     final network = backend is RelayNetworkBackend ? (backend as RelayNetworkBackend).networkOf(client) : null;
+    final path = backend.pathOf(client);
+    RelayTrace.mark('link.connected', 'path=$path');
     return HostLinkStatus(
       HostLinkPhase.connected,
       completed: HostLinkStep.values.toSet(),
-      path: backend.pathOf(client),
+      path: path,
       network: network,
     );
   }
@@ -476,6 +504,9 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
   @override
   void kick() {
     if (_closed) return;
+    // The clock starts at the user-visible moment (network back, app resumed,
+    // "重新连接" tapped), not at a connect that was already in flight.
+    RelayTrace.begin('kick ${_status.phase.name} attempt=${_status.attempt}');
     if (_status.phase == HostLinkPhase.connected) {
       // The tunnel's health check would notice a dead network only later.
       final client = _client;
@@ -497,6 +528,7 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
       // connect afresh when that client is gone.
       if (_opening != null) {
         _backoff.reset();
+        RelayTrace.mark('backoff.skip', 'kick cut the wait');
         _delay.skip();
         return;
       }
@@ -518,6 +550,9 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
       return;
     }
     if (_status.isBusy) return;
+    // The clearest user-visible action there is: anchor the clock here too, so
+    // a "重新连接" tap is measured like a resume or a network switch.
+    RelayTrace.begin('retry ${_status.phase.name}');
     final client = _client;
     if (_status.phase == HostLinkPhase.failed && client != null && backend.reconnect(client)) {
       _emit(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 1));

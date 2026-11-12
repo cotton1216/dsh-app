@@ -41,6 +41,7 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
+
   /// `false` = e-mail + password, `true` = one-time authorization code.
   late bool _useCode = widget.codeMode;
   bool _busy = false;
@@ -144,9 +145,9 @@ class _SelfHostedLoginSheetState extends ConsumerState<SelfHostedLoginSheet> {
                       onSelectionChanged: _busy
                           ? null
                           : (selection) => setState(() {
-                                _useCode = selection.first;
-                                _error = null;
-                              }),
+                              _useCode = selection.first;
+                              _error = null;
+                            }),
                     ),
                     if (_useCode)
                       TextField(
