@@ -32082,6 +32082,30 @@ abstract class L10n {
   /// **'关闭后从本机开始'**
   String get remoteAutoConnectOnStartupHint;
 
+  /// No description provided for @remoteUnbindHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑这台主机'**
+  String get remoteUnbindHost;
+
+  /// No description provided for @remoteUnbindHostConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'断开连接并删除这台手机与此主机的配对记录。下次登录不会自动连接，需要手动选择主机。'**
+  String get remoteUnbindHostConfirm;
+
+  /// No description provided for @remoteUnbound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已解绑；下次登录需手动连接。'**
+  String get remoteUnbound;
+
+  /// No description provided for @remoteUnbind.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑'**
+  String get remoteUnbind;
+
   /// No description provided for @remoteStepConnect.
   ///
   /// In zh, this message translates to:
@@ -36636,28 +36660,28 @@ abstract class L10n {
   /// **'统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key'**
   String get iamSignInHint;
 
-  /// No description provided for @iamHomeHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'登录后自动连接远程，并导入账号模型'**
-  String get iamHomeHint;
-
   /// No description provided for @iamSignInButton.
   ///
   /// In zh, this message translates to:
   /// **'如意账号登录'**
   String get iamSignInButton;
 
+  /// No description provided for @iamHomeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后自动导入账号里的模型，不用手工粘贴 Key'**
+  String get iamHomeHint;
+
   /// No description provided for @iamHomeSignIn.
   ///
   /// In zh, this message translates to:
-  /// **'登录'**
+  /// **'立即登录'**
   String get iamHomeSignIn;
 
   /// No description provided for @iamHomeRetry.
   ///
   /// In zh, this message translates to:
-  /// **'重试'**
+  /// **'重新导入'**
   String get iamHomeRetry;
 
   /// No description provided for @iamSignedIn.
@@ -36678,41 +36702,41 @@ abstract class L10n {
   /// **'请在浏览器完成统一身份登录'**
   String get iamWaiting;
 
+  /// No description provided for @iamRelaySignedInOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'中继已登录，模型还没导入'**
+  String get iamRelaySignedInOnly;
+
   /// No description provided for @iamRelayWaiting.
   ///
   /// In zh, this message translates to:
-  /// **'请在浏览器登录如意账号，授权这台设备连接远程'**
+  /// **'正在等待如意统一身份授权'**
   String get iamRelayWaiting;
 
   /// No description provided for @iamRelayExchanging.
   ///
   /// In zh, this message translates to:
-  /// **'正在由中继校验如意账号'**
+  /// **'正在登录中继'**
   String get iamRelayExchanging;
 
   /// No description provided for @iamRelayRegistering.
   ///
   /// In zh, this message translates to:
-  /// **'正在注册远程设备并读取设备列表'**
+  /// **'正在注册这台手机'**
   String get iamRelayRegistering;
 
   /// No description provided for @iamModelWaiting.
   ///
   /// In zh, this message translates to:
-  /// **'正在确认模型授权'**
+  /// **'正在等待模型授权'**
   String get iamModelWaiting;
 
   /// No description provided for @iamModelExchanging.
   ///
   /// In zh, this message translates to:
-  /// **'正在换取模型访问凭据'**
+  /// **'正在换取模型票'**
   String get iamModelExchanging;
-
-  /// No description provided for @iamRelaySignedInOnly.
-  ///
-  /// In zh, this message translates to:
-  /// **'远程已登录，模型未导入'**
-  String get iamRelaySignedInOnly;
 
   /// No description provided for @iamExchanging.
   ///

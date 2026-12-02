@@ -135,8 +135,10 @@ class IamLoginController extends Notifier<IamLoginState> {
         debugPrint('[iam] relay ok user=$relayAccount hosts=$hostCount');
 
         // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
+        // 用户解绑过主机或关闭「连接上次使用的主机」后，登录只恢复账号与主机
+        // 列表，必须由用户手动点选，避免解绑后又被自动连回去。
         final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
-        if (pinned != null) {
+        if (pinned != null && ref.read(remoteAutoConnectProvider)) {
           ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
         }
       }
@@ -256,7 +258,9 @@ class IamLoginController extends Notifier<IamLoginState> {
         relaySignedIn: relayAccount != null,
         error: error.message,
       );
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[iam] failed ${error.runtimeType} $error');
+      debugPrint('[iam] stack ${stack.toString().split('\n').take(4).join(' | ')}');
       state = IamLoginState(
         stage: IamLoginStage.idle,
         relayAccountName: relayAccount,

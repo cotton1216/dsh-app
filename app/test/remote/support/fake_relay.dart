@@ -68,6 +68,9 @@ class FakeRelayBackend implements RelayBackend {
     approved.add(host.id);
   }
 
+  @override
+  Future<void> unpairHost(String hostId) async {}
+
   /// Password logins seen (self-hosted server flow).
   final List<(String, String)> passwordLogins = [];
 

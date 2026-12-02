@@ -332,6 +332,73 @@ class _ActiveCard extends ConsumerWidget {
     final failed = status.phase == HostLinkPhase.failed && error != null;
     // No runtime on this phone: 本机 is nowhere to go back to.
     final canGoLocal = ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
+    Widget? footer;
+    if (failed) {
+      footer = Padding(
+        padding: const EdgeInsets.only(left: OverviewCard.inset, right: OverviewCard.inset - 12),
+        child: LinkErrorBox(
+          error: error,
+          action: needsLogin
+              ? (
+                  l10n.remoteSignInAgain,
+                  () async {
+                    if (ref.read(relayAccountProvider).value?.user?.provider == 'password') {
+                      final backend = ref.read(relayBackendProvider);
+                      final signedIn = await showSelfHostedLogin(
+                        context,
+                        initialServer: ref.read(relayServerProvider) ?? defaultRelayServer,
+                      );
+                      if (signedIn == true &&
+                          context.mounted &&
+                          ref.read(activeHostProvider) == active &&
+                          identical(backend, ref.read(relayBackendProvider))) {
+                        reconnect();
+                      }
+                      return;
+                    }
+                    await ref.read(relayAccountProvider.notifier).login();
+                    if (context.mounted && (ref.read(relayAccountProvider).value?.signedIn ?? false)) reconnect();
+                  },
+                )
+              : needsSettings
+              ? (
+                  l10n.remoteHostSettings,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => SshHostFormPage(existing: ssh)),
+                  ),
+                )
+              : needsTrust
+              ? (
+                  l10n.remoteHostKeyTrustAgain,
+                  () async {
+                    if (await activateHost(context, ref, active)) {
+                      reconnect();
+                    }
+                  },
+                )
+              : (active.kind == HostKind.relay ? l10n.remoteReconnect : l10n.commonRetry, reconnect),
+        ),
+      );
+    }
+    if (active.kind == HostKind.relay) {
+      footer = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (footer != null) footer,
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton(
+                key: const ValueKey('remote-unbind-host'),
+                onPressed: () => _confirmUnbind(context, ref, active.id),
+                child: Text(l10n.remoteUnbindHost),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
       title: Text(l10n.remoteActiveHost(name)),
@@ -359,54 +426,41 @@ class _ActiveCard extends ConsumerWidget {
               onPressed: () => ref.read(activeHostProvider.notifier).select(HostRef.local),
             )
           : null,
-      footer: failed
-          ? Padding(
-              padding: const EdgeInsets.only(left: OverviewCard.inset, right: OverviewCard.inset - 12),
-              child: LinkErrorBox(
-                error: error,
-                action: needsLogin
-                    ? (
-                        l10n.remoteSignInAgain,
-                        () async {
-                          if (ref.read(relayAccountProvider).value?.user?.provider == 'password') {
-                            final backend = ref.read(relayBackendProvider);
-                            final signedIn = await showSelfHostedLogin(
-                              context,
-                              initialServer: ref.read(relayServerProvider) ?? defaultRelayServer,
-                            );
-                            if (signedIn == true &&
-                                context.mounted &&
-                                ref.read(activeHostProvider) == active &&
-                                identical(backend, ref.read(relayBackendProvider))) {
-                              reconnect();
-                            }
-                            return;
-                          }
-                          await ref.read(relayAccountProvider.notifier).login();
-                          if (context.mounted && (ref.read(relayAccountProvider).value?.signedIn ?? false)) reconnect();
-                        },
-                      )
-                    : needsSettings
-                    ? (
-                        l10n.remoteHostSettings,
-                        () =>
-                            Navigator.of(context)
-                                .push(MaterialPageRoute<void>(builder: (_) => SshHostFormPage(existing: ssh))),
-                      )
-                    : needsTrust
-                    ? (
-                        l10n.remoteHostKeyTrustAgain,
-                        () async {
-                          if (await activateHost(context, ref, active)) {
-                            reconnect();
-                          }
-                        },
-                      )
-                    : (active.kind == HostKind.relay ? l10n.remoteReconnect : l10n.commonRetry, reconnect),
-              ),
-            )
-          : null,
+      footer: footer,
     );
+  }
+
+  /// 解绑当前主机：先删服务端配对（失败也继续本地清理），再关掉
+  /// 「连接上次使用的主机」并离开该主机。下次启动或登录只恢复列表，
+  /// 不会自动连回来，用户必须手动点选。
+  Future<void> _confirmUnbind(BuildContext context, WidgetRef ref, String hostId) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.remoteUnbindHost),
+        content: Text(l10n.remoteUnbindHostConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
+          TextButton(
+            key: const ValueKey('remote-unbind-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.remoteUnbind),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(relayBackendProvider).unpairHost(hostId);
+    } catch (_) {
+      // 服务端暂时不可达也继续本地解绑，避免用户被锁在自动连接里。
+    }
+    await ref.read(remoteAutoConnectProvider.notifier).set(false);
+    ref.read(activeHostProvider.notifier).forget((h) => h.kind == HostKind.relay && h.id == hostId);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.remoteUnbound)));
+    }
   }
 
   static String _statusLine(HostLinkStatus status, HostStatusView view, String? address) {

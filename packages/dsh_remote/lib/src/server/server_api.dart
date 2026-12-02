@@ -572,6 +572,12 @@ class RemoteServerApi {
   Future<void> heartbeatPresence(String accessToken) =>
       _request('POST', '/api/v1/devices/self/presence', bearer: accessToken);
 
+  /// `DELETE /api/v1/account/pairings/{hostId}`: removes this phone's
+  /// recorded pairing with one Host. It does not revoke account membership;
+  /// a later manual connect recreates the relationship.
+  Future<void> unpairHost(String accessToken, String hostId) =>
+      _request('DELETE', '/api/v1/account/pairings/${Uri.encodeComponent(hostId)}', bearer: accessToken);
+
   /// `DELETE /api/v1/devices/self`: revokes this device on the Server.
   Future<void> revokeSelf(String accessToken) => _request('DELETE', '/api/v1/devices/self', bearer: accessToken);
 

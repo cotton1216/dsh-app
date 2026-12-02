@@ -17432,6 +17432,18 @@ class L10nZh extends L10n {
   String get remoteAutoConnectOnStartupHint => '关闭后从本机开始';
 
   @override
+  String get remoteUnbindHost => '解绑这台主机';
+
+  @override
+  String get remoteUnbindHostConfirm => '断开连接并删除这台手机与此主机的配对记录。下次登录不会自动连接，需要手动选择主机。';
+
+  @override
+  String get remoteUnbound => '已解绑；下次登录需手动连接。';
+
+  @override
+  String get remoteUnbind => '解绑';
+
+  @override
   String get remoteStepConnect => '连接服务器';
 
   @override
@@ -19923,16 +19935,16 @@ class L10nZh extends L10n {
   String get iamSignInHint => '统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key';
 
   @override
-  String get iamHomeHint => '登录后自动连接远程，并导入账号模型';
-
-  @override
   String get iamSignInButton => '如意账号登录';
 
   @override
-  String get iamHomeSignIn => '登录';
+  String get iamHomeHint => '登录后自动导入账号里的模型，不用手工粘贴 Key';
 
   @override
-  String get iamHomeRetry => '重试';
+  String get iamHomeSignIn => '立即登录';
+
+  @override
+  String get iamHomeRetry => '重新导入';
 
   @override
   String get iamSignedIn => '已登录';
@@ -19944,22 +19956,22 @@ class L10nZh extends L10n {
   String get iamWaiting => '请在浏览器完成统一身份登录';
 
   @override
-  String get iamRelayWaiting => '请在浏览器登录如意账号，授权这台设备连接远程';
+  String get iamRelaySignedInOnly => '中继已登录，模型还没导入';
 
   @override
-  String get iamRelayExchanging => '正在由中继校验如意账号';
+  String get iamRelayWaiting => '正在等待如意统一身份授权';
 
   @override
-  String get iamRelayRegistering => '正在注册远程设备并读取设备列表';
+  String get iamRelayExchanging => '正在登录中继';
 
   @override
-  String get iamModelWaiting => '正在确认模型授权';
+  String get iamRelayRegistering => '正在注册这台手机';
 
   @override
-  String get iamModelExchanging => '正在换取模型访问凭据';
+  String get iamModelWaiting => '正在等待模型授权';
 
   @override
-  String get iamRelaySignedInOnly => '远程已登录，模型未导入';
+  String get iamModelExchanging => '正在换取模型票';
 
   @override
   String get iamExchanging => '正在换取账号信息';

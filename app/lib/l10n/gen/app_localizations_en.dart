@@ -18370,6 +18370,19 @@ class L10nEn extends L10n {
   String get remoteAutoConnectOnStartupHint => 'When off, start on this phone';
 
   @override
+  String get remoteUnbindHost => 'Unbind this host';
+
+  @override
+  String get remoteUnbindHostConfirm =>
+      'Disconnect and remove this phone’s pairing with this host. Next sign-in will not auto-connect; choose the host manually.';
+
+  @override
+  String get remoteUnbound => 'Unbound. The next sign-in needs a manual connection.';
+
+  @override
+  String get remoteUnbind => 'Unbind';
+
+  @override
   String get remoteStepConnect => 'Connect to server';
 
   @override
@@ -21030,16 +21043,16 @@ class L10nEn extends L10n {
       'After the identity provider signs you in, the account’s models are imported—no key to paste';
 
   @override
-  String get iamHomeHint => 'Sign in to connect remotely and import your account models';
-
-  @override
   String get iamSignInButton => 'Sign in with Ruyi';
 
   @override
-  String get iamHomeSignIn => 'Sign in';
+  String get iamHomeHint => 'Sign in to import the account’s models automatically—no key to paste';
 
   @override
-  String get iamHomeRetry => 'Retry';
+  String get iamHomeSignIn => 'Sign in now';
+
+  @override
+  String get iamHomeRetry => 'Import again';
 
   @override
   String get iamSignedIn => 'Signed in';
@@ -21051,22 +21064,22 @@ class L10nEn extends L10n {
   String get iamWaiting => 'Finish signing in in your browser';
 
   @override
-  String get iamRelayWaiting => 'Sign in with Ruyi in your browser to authorize this device';
+  String get iamRelaySignedInOnly => 'Signed in to the relay; models not imported yet';
 
   @override
-  String get iamRelayExchanging => 'The relay is verifying your Ruyi account';
+  String get iamRelayWaiting => 'Waiting for Ruyi identity approval';
 
   @override
-  String get iamRelayRegistering => 'Registering this device and reading your devices';
+  String get iamRelayExchanging => 'Signing in to the relay';
 
   @override
-  String get iamModelWaiting => 'Confirming model authorization';
+  String get iamRelayRegistering => 'Registering this phone';
 
   @override
-  String get iamModelExchanging => 'Exchanging for model credentials';
+  String get iamModelWaiting => 'Waiting for model authorization';
 
   @override
-  String get iamRelaySignedInOnly => 'Remote is signed in; models were not imported';
+  String get iamModelExchanging => 'Exchanging a model token';
 
   @override
   String get iamExchanging => 'Exchanging your account details';

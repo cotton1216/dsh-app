@@ -161,6 +161,10 @@ abstract class RelayBackend {
   /// confirmed the Host was reinstalled).
   Future<void> forgetHost(RelayHost host);
 
+  /// Removes this phone's recorded pairing with [host]. Authorization is
+  /// unchanged: a later manual connect is allowed and recreates the pairing.
+  Future<void> unpairHost(String hostId);
+
   /// Restarts [client]'s connection after a terminal failure the person has
   /// dealt with (a stopped relay client never retries by itself). False when
   /// [client] isn't a relay client.
@@ -227,6 +231,9 @@ class UnavailableRelayBackend implements RelayBackend {
 
   @override
   Future<void> forgetHost(RelayHost host) async {}
+
+  @override
+  Future<void> unpairHost(String hostId) async {}
 
   @override
   bool reconnect(DshClient client) => false;

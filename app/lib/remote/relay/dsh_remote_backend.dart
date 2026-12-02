@@ -236,6 +236,12 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
     approveHost(host);
   }
 
+  @override
+  Future<void> unpairHost(String hostId) => _map(() async {
+    final token = await account.accessToken();
+    await account.api.unpairHost(token, hostId);
+  });
+
   /// Whether a first connect may pin [fingerprint] for [hostId]: only the
   /// exact key the person confirmed.
   bool approves(String hostId, String? fingerprint) => fingerprint != null && _approved[hostId] == fingerprint;

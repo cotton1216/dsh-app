@@ -742,6 +742,9 @@ class TrafficRelayBackend implements RelayBackend {
   Future<void> forgetHost(RelayHost host) async {}
 
   @override
+  Future<void> unpairHost(String hostId) async {}
+
+  @override
   bool reconnect(DshClient client) {
     if (!clients.contains(client)) return false;
     client.mux.reconnect();
