@@ -131,7 +131,7 @@ Uri iamAuthorizeUri(IamAttempt attempt) => Uri.parse('$iamOrigin/api/oidc/author
     'client_id': iamClientId,
     'response_type': 'code',
     'prompt': 'login',
-    'scope': 'openid profile email resource_access',
+    'scope': 'openid resource_access',
     'redirect_uri': attempt.redirectUri,
     'state': attempt.state,
     'code_challenge': attempt.challenge,
@@ -250,29 +250,35 @@ class IamAuth {
   }
 
   Future<IamKey> _activeKey(IamAccount account, String aiToken) async {
-    final response = await _send(
-      () => _client.get(
-        Uri.parse('$aiServerBase/api/v1/keys').replace(
-          queryParameters: const {'status': 'active', 'page': '1', 'page_size': '100'},
+    var pages = 1;
+    for (var page = 1; page <= pages && page <= 10; page++) {
+      final response = await _send(
+        () => _client.get(
+          Uri.parse('$aiServerBase/api/v1/keys').replace(
+            queryParameters: {'status': 'active', 'page': '$page', 'page_size': '100'},
+          ),
+          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $aiToken'},
         ),
-        headers: {'Accept': 'application/json', 'Authorization': 'Bearer $aiToken'},
-      ),
-    );
-    final root = _json(response);
-    final data = root?['data'];
-    final items = data is Map ? data['items'] : null;
-    if (items is! List) throw const IamAuthException(IamAuthError.rejected, 'keys_body');
-    for (final raw in items) {
-      if (raw is! Map) continue;
-      if (_string(raw['status']) != 'active') continue;
-      if (_string(raw['user_id']) != account.id) continue;
-      final value = _string(raw['key']);
-      if (value == null || value.isEmpty) continue;
-      return IamKey(
-        id: _string(raw['id']) ?? '',
-        value: value,
-        name: _string(raw['name']),
       );
+      final root = _json(response);
+      final data = root?['data'];
+      if (data is! Map) throw const IamAuthException(IamAuthError.rejected, 'keys_body');
+      final reported = _int(data['pages']);
+      if (reported != null && reported > pages) pages = reported;
+      final items = data['items'];
+      if (items is! List) throw const IamAuthException(IamAuthError.rejected, 'keys_body');
+      for (final raw in items) {
+        if (raw is! Map) continue;
+        if (_string(raw['status']) != 'active') continue;
+        if (_string(raw['user_id']) != account.id) continue;
+        final value = _string(raw['key']);
+        if (value == null || value.isEmpty) continue;
+        return IamKey(
+          id: _string(raw['id']) ?? '',
+          value: value,
+          name: _string(raw['name']),
+        );
+      }
     }
     throw const IamAuthException(IamAuthError.noKey);
   }
