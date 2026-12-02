@@ -5,12 +5,23 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
+import '../../state/hosts_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/providers_state.dart';
 import '../../state/settings_state.dart';
 import 'iam_auth.dart';
 
-enum IamLoginStage { idle, waiting, exchanging, loadingModels, injecting, done }
+enum IamLoginStage {
+  idle,
+  relayWaiting,
+  relayExchanging,
+  relayRegistering,
+  modelWaiting,
+  modelExchanging,
+  loadingModels,
+  injecting,
+  done,
+}
 
 class IamLoginState {
   const IamLoginState({
@@ -18,6 +29,9 @@ class IamLoginState {
     this.accountName,
     this.modelCount = 0,
     this.providerId,
+    this.relayAccountName,
+    this.relayHostCount = 0,
+    this.relaySignedIn = false,
     this.error,
   });
 
@@ -25,21 +39,34 @@ class IamLoginState {
   final String? accountName;
   final int modelCount;
   final String? providerId;
+
+  /// 中继侧已用同一个 IAM 身份登录；即使模型侧失败也保持为 true。
+  final String? relayAccountName;
+  final int relayHostCount;
+  final bool relaySignedIn;
   final String? error;
 
-  bool get busy =>
-      stage == IamLoginStage.waiting ||
-      stage == IamLoginStage.exchanging ||
-      stage == IamLoginStage.loadingModels ||
-      stage == IamLoginStage.injecting;
+  bool get busy => switch (stage) {
+    IamLoginStage.relayWaiting ||
+    IamLoginStage.relayExchanging ||
+    IamLoginStage.relayRegistering ||
+    IamLoginStage.modelWaiting ||
+    IamLoginStage.modelExchanging ||
+    IamLoginStage.loadingModels ||
+    IamLoginStage.injecting => true,
+    _ => false,
+  };
 
   bool get signedIn => stage == IamLoginStage.done;
 
   /// 按钮下面的进度文案；空闲时为 null。
   String? get statusText => switch (stage) {
-    IamLoginStage.idle => null,
-    IamLoginStage.waiting => appL10n.iamWaiting,
-    IamLoginStage.exchanging => appL10n.iamExchanging,
+    IamLoginStage.idle => relaySignedIn ? appL10n.iamRelaySignedInOnly : null,
+    IamLoginStage.relayWaiting => appL10n.iamRelayWaiting,
+    IamLoginStage.relayExchanging => appL10n.iamRelayExchanging,
+    IamLoginStage.relayRegistering => appL10n.iamRelayRegistering,
+    IamLoginStage.modelWaiting => appL10n.iamModelWaiting,
+    IamLoginStage.modelExchanging => appL10n.iamModelExchanging,
     IamLoginStage.loadingModels => appL10n.iamLoadingModels,
     IamLoginStage.injecting => appL10n.iamInjecting,
     IamLoginStage.done => appL10n.iamDone(accountName ?? '', modelCount),
@@ -65,30 +92,69 @@ class IamLoginController extends Notifier<IamLoginState> {
 
   Future<void> signIn() async {
     if (state.busy) return;
-    state = const IamLoginState(stage: IamLoginStage.waiting);
+    state = const IamLoginState(stage: IamLoginStage.relayWaiting);
 
-    final attempt = newIamAttempt();
-    final callback = Completer<Uri>();
-    _links = ref.read(appLinksProvider).links.listen((uri) {
-      if (uri.scheme == iamCallbackScheme &&
-          uri.host == iamCallbackHost &&
-          uri.path == iamCallbackPath &&
-          !callback.isCompleted) {
-        callback.complete(uri);
-      }
-    });
+    _auth?.close();
+    final relayBase = ref.read(relayServerProvider) ?? defaultRelayServer;
+    final auth = _auth = IamAuth(relayBase: relayBase);
 
+    String? relayAccount;
+    var hostCount = 0;
     try {
-      final authorize = iamAuthorizeUri(attempt);
-      if (!await launchUrl(authorize, mode: LaunchMode.externalApplication)) {
-        throw const IamAuthException(IamAuthError.network, 'browser');
-      }
-      final uri = await callback.future.timeout(const Duration(minutes: 5));
-      state = IamLoginState(stage: IamLoginStage.exchanging);
-      final auth = _auth ??= IamAuth();
-      final result = await auth.finish(uri, attempt);
+      // ① 中继登录：IAM code → 中继账号 → 设备注册。
+      final relayAttempt = newIamAttempt();
+      final relayCallback = await _authorize(relayAttempt, prompt: 'login');
+      state = IamLoginState(stage: IamLoginStage.relayExchanging);
 
-      state = IamLoginState(stage: IamLoginStage.loadingModels);
+      state = IamLoginState(stage: IamLoginStage.relayRegistering);
+      final relayUser = await ref
+          .read(relayAccountProvider.notifier)
+          .signInWithIamOidc(
+            code: relayCallback.queryParameters['code'] ?? '',
+            codeVerifier: relayAttempt.verifier,
+            redirectUri: relayAttempt.redirectUri,
+            nonce: relayAttempt.nonce,
+          );
+      relayAccount = relayUser.displayName;
+      final account = ref.read(relayAccountProvider).value;
+      hostCount = account?.hosts.length ?? 0;
+
+      // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
+      final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
+      if (pinned != null) {
+        ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
+      }
+
+      // ② 模型侧第二次授权。IAM 会话还在时 prompt=none 可静默完成。
+      state = IamLoginState(
+        stage: IamLoginStage.modelWaiting,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: true,
+      );
+      var modelAttempt = newIamAttempt();
+      var modelCallback = await _authorize(modelAttempt, prompt: 'none');
+      if (_needsInteraction(modelCallback)) {
+        modelAttempt = newIamAttempt();
+        modelCallback = await _authorize(modelAttempt, prompt: 'login');
+      }
+
+      state = IamLoginState(
+        stage: IamLoginStage.modelExchanging,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: true,
+      );
+      final result = await auth.finish(modelCallback, modelAttempt);
+
+      state = IamLoginState(
+        stage: IamLoginStage.loadingModels,
+        accountName: result.account.label,
+        modelCount: result.models.length,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: true,
+      );
       final backend = await _waitForBackend();
       if (backend == null) throw const IamAuthException(IamAuthError.rejected, 'engine');
 
@@ -96,6 +162,9 @@ class IamLoginController extends Notifier<IamLoginState> {
         stage: IamLoginStage.injecting,
         accountName: result.account.label,
         modelCount: result.models.length,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: true,
       );
       final existing = (await backend.read())?.profiles.where(
         (p) => p.baseUrl == iamApiBase || p.route == iamProviderRoute,
@@ -133,20 +202,79 @@ class IamLoginController extends Notifier<IamLoginState> {
         accountName: result.account.label,
         modelCount: result.models.length,
         providerId: providerId,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: true,
       );
     } on TimeoutException {
-      state = IamLoginState(stage: IamLoginStage.idle, error: appL10n.iamErrCancelled);
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: relayAccount != null,
+        error: appL10n.iamErrCancelled,
+      );
     } on IamAuthException catch (error) {
-      state = IamLoginState(stage: IamLoginStage.idle, error: _message(error));
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: relayAccount != null,
+        error: _message(error),
+      );
     } on ProviderFailure catch (error) {
-      state = IamLoginState(stage: IamLoginStage.idle, error: error.message);
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: relayAccount != null,
+        error: error.message,
+      );
     } catch (_) {
-      state = IamLoginState(stage: IamLoginStage.idle, error: appL10n.iamErrGeneric);
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        relayAccountName: relayAccount,
+        relayHostCount: hostCount,
+        relaySignedIn: relayAccount != null,
+        error: appL10n.iamErrGeneric,
+      );
     } finally {
       await _links?.cancel();
       _links = null;
     }
   }
+
+  /// 打开浏览器等回调。每次授权都用一个新的 [attempt]；[prompt] 为
+  /// `login` 或 `none`。回调 URL 由 [appLinksProvider] 送进来。
+  Future<Uri> _authorize(IamAttempt attempt, {required String prompt}) async {
+    final callback = Completer<Uri>();
+    final subscription = ref.read(appLinksProvider).links.listen((uri) {
+      if (uri.scheme == iamCallbackScheme &&
+          uri.host == iamCallbackHost &&
+          uri.path == iamCallbackPath &&
+          !callback.isCompleted) {
+        callback.complete(uri);
+      }
+    });
+    _links = subscription;
+    try {
+      final authorize = iamAuthorizeUri(attempt, prompt: prompt);
+      if (!await launchUrl(authorize, mode: LaunchMode.externalApplication)) {
+        throw const IamAuthException(IamAuthError.network, 'browser');
+      }
+      return await callback.future.timeout(const Duration(minutes: 5));
+    } finally {
+      await subscription.cancel();
+      if (identical(_links, subscription)) _links = null;
+    }
+  }
+
+  static bool _needsInteraction(Uri callback) => const {
+    'login_required',
+    'interaction_required',
+    'consent_required',
+    'account_selection_required',
+  }.contains(callback.queryParameters['error']);
 
   /// 等当前引擎连上（登录前可能刚开始启动）。最多 45 秒。
   Future<ProviderBackend?> _waitForBackend() async {

@@ -429,6 +429,41 @@ class RemoteServerApi {
     );
   }
 
+  /// `POST /api/v1/auth/iam/oidc`: exchange a one-time IAM authorization
+  /// code for a relay account session. The relay holds the IAM client
+  /// secret; the app only sends the code, PKCE verifier, redirect URI and
+  /// nonce. This is the Harness sign-in path and never touches AI-Server.
+  Future<AccountLogin> exchangeIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    final body = asMap(
+      await _request(
+        'POST',
+        '/api/v1/auth/iam/oidc',
+        body: {
+          'code': code,
+          'codeVerifier': codeVerifier,
+          'redirectUri': redirectUri,
+          if (nonce != null && nonce.isNotEmpty) 'nonce': nonce,
+        },
+      ),
+    );
+    final token = asString(body?['token']);
+    final account = asString(body?['account']);
+    if (token == null || token.length < 16 || account == null || account.isEmpty) {
+      throw const RemoteApiException('INVALID_MESSAGE', 'The server returned an invalid IAM sign-in.');
+    }
+    final expiresAt = asInt(body!['expiresAt']);
+    return AccountLogin(
+      token: token,
+      account: account,
+      expiresAt: expiresAt == null ? null : DateTime.fromMillisecondsSinceEpoch(expiresAt),
+    );
+  }
+
   /// `GET /api/v1/auth/me` with an account (web) token → account name.
   Future<String> accountMe(String accountToken) async {
     final account = asString(asMap(await _request('GET', '/api/v1/auth/me', bearer: accountToken))?['account']);

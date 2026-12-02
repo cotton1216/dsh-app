@@ -156,6 +156,7 @@ class ChatEmptyState extends StatelessWidget {
     this.workspace,
     this.onWorkspace,
     this.options,
+    this.header,
     this.tips,
     this.tipStart,
   });
@@ -188,6 +189,9 @@ class ChatEmptyState extends StatelessWidget {
   /// The new conversation's options (folder, preset, permissions), one row of
   /// quiet chips under the workspace chip. Shown only while connected.
   final Widget? options;
+
+  /// An optional card above the greeting (the Ruyi account entry).
+  final Widget? header;
 
   /// The tip line's tips; null = [defaultTips], empty = no tip line.
   final List<String>? tips;
@@ -299,6 +303,10 @@ class ChatEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (header case final header?) ...[
+                header,
+                SizedBox(height: compact ? 10 : 16),
+              ],
               // The pet stands on the composer below: one mascot a screen,
               // so the still whale tail fades while the pet is drawn. Its
               // room stays, so nothing moves when the pet comes and goes.

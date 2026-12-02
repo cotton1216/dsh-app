@@ -134,6 +134,20 @@ abstract class RelayBackend {
   /// Email + password: self-hosted servers (and invited accounts).
   Future<RelayUser> loginWithPassword(String email, String password);
 
+  /// IAM OIDC sign-in (the Harness path).
+  ///
+  /// The app sends the one-time authorization [code] and PKCE [codeVerifier]
+  /// to the relay's `/api/v1/auth/iam/oidc`; the relay holds the IAM client
+  /// secret, validates the `id_token` and returns a relay account session,
+  /// which this call turns into a device registration. AI-Server is not
+  /// involved. A fresh [nonce] must be generated for every authorization.
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  });
+
   Future<void> logout();
 
   /// Hosts on the account with live presence. [refresh] bypasses caches.
@@ -193,6 +207,14 @@ class UnavailableRelayBackend implements RelayBackend {
 
   @override
   Future<RelayUser> loginWithPassword(String email, String password) => Future.error(_error);
+
+  @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) => Future.error(_error);
 
   @override
   Future<void> logout() async {}

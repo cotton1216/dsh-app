@@ -726,6 +726,58 @@ class RelayAccountController extends AsyncNotifier<RelayAccountState> {
     state = AsyncData(_now.copyWith(loggingIn: false, loginUrl: () => null));
   }
 
+  /// Signs in with an IAM OIDC code that the browser already returned. The
+  /// relay validates the code and issues the account session; this method
+  /// then registers the device and refreshes the Host list. Used by the Ruyi
+  /// IAM card, whose browser leg is owned by `IamLoginController`.
+  Future<RelayUser> signInWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    final backend = _backend;
+    final epoch = ++_epoch;
+    ref.read(readListCredentialEpochProvider.notifier).advance();
+    state = AsyncData(_now.copyWith(loggingIn: true, loginUrl: () => null, error: () => null));
+    try {
+      final user = await backend.loginWithIamOidc(
+        code: code,
+        codeVerifier: codeVerifier,
+        redirectUri: redirectUri,
+        nonce: nonce,
+      );
+      if (!_isCurrent(epoch, backend)) {
+        throw HostLinkError(HostLinkErrorKind.other, appL10n.remoteSignInCancelled);
+      }
+      var failed = false;
+      final hosts = await backend.listHosts(refresh: true).catchError((Object _) {
+        failed = true;
+        return const <RelayHost>[];
+      });
+      if (!_isCurrent(epoch, backend)) {
+        throw HostLinkError(HostLinkErrorKind.other, appL10n.remoteSignInCancelled);
+      }
+      state = AsyncData(
+        _now.copyWith(user: () => user, hosts: hosts, hostsFailed: failed, loggingIn: false, loginUrl: () => null),
+      );
+      return user;
+    } catch (e) {
+      if (_isCurrent(epoch, backend)) {
+        state = AsyncData(
+          _now.copyWith(
+            loggingIn: false,
+            loginUrl: () => null,
+            error: () => e is HostLinkError ? e.message : appL10n.stateSignInFailed,
+          ),
+        );
+      }
+      rethrow;
+    } finally {
+      if (_isCurrent(epoch, backend)) _login = null;
+    }
+  }
+
   Future<void> logout() async {
     final backend = _backend;
     _cancelPendingLogin();

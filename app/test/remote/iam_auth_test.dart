@@ -17,6 +17,43 @@ void main() {
       expect(uri.queryParameters['state'], attempt.state);
       expect(uri.queryParameters['code_challenge'], attempt.challenge);
       expect(attempt.verifier.length, greaterThanOrEqualTo(43));
+      expect(uri.queryParameters['nonce'], attempt.nonce);
+    });
+
+    test('prompt=none is used for the second, model-side authorization', () {
+      final uri = iamAuthorizeUri(newIamAttempt(), prompt: 'none');
+      expect(uri.queryParameters['prompt'], 'none');
+    });
+  });
+
+  group('finishRelay', () {
+    test('sends only code, verifier, redirect and nonce to the relay', () async {
+      final auth = IamAuth(
+        client: MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.toString(), 'https://ai-relay.thchengtay.com/api/v1/auth/iam/oidc');
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['code'], 'relay-code');
+          expect(body['codeVerifier'], 'relay-verifier');
+          expect(body['redirectUri'], 'dshgo://auth/callback');
+          expect(body['nonce'], 'relay-nonce');
+          expect(body.containsKey('client_secret'), isFalse);
+          return _json({'token': 'relay-account-token', 'account': 'iam:abc'});
+        }),
+      );
+      addTearDown(auth.close);
+      final attempt = IamAttempt(
+        state: 'state',
+        verifier: 'relay-verifier',
+        redirectUri: 'dshgo://auth/callback',
+        nonce: 'relay-nonce',
+      );
+      final result = await auth.finishRelay(
+        Uri.parse('dshgo://auth/callback?code=relay-code&state=state'),
+        attempt,
+      );
+      expect(result.token, 'relay-account-token');
+      expect(result.account, 'iam:abc');
     });
   });
 

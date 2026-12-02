@@ -21030,7 +21030,16 @@ class L10nEn extends L10n {
       'After the identity provider signs you in, the account’s models are imported—no key to paste';
 
   @override
+  String get iamHomeHint => 'Sign in to connect remotely and import your account models';
+
+  @override
   String get iamSignInButton => 'Sign in with Ruyi';
+
+  @override
+  String get iamHomeSignIn => 'Sign in';
+
+  @override
+  String get iamHomeRetry => 'Retry';
 
   @override
   String get iamSignedIn => 'Signed in';
@@ -21040,6 +21049,24 @@ class L10nEn extends L10n {
 
   @override
   String get iamWaiting => 'Finish signing in in your browser';
+
+  @override
+  String get iamRelayWaiting => 'Sign in with Ruyi in your browser to authorize this device';
+
+  @override
+  String get iamRelayExchanging => 'The relay is verifying your Ruyi account';
+
+  @override
+  String get iamRelayRegistering => 'Registering this device and reading your devices';
+
+  @override
+  String get iamModelWaiting => 'Confirming model authorization';
+
+  @override
+  String get iamModelExchanging => 'Exchanging for model credentials';
+
+  @override
+  String get iamRelaySignedInOnly => 'Remote is signed in; models were not imported';
 
   @override
   String get iamExchanging => 'Exchanging your account details';

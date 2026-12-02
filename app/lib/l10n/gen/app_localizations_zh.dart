@@ -19923,7 +19923,16 @@ class L10nZh extends L10n {
   String get iamSignInHint => '统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key';
 
   @override
+  String get iamHomeHint => '登录后自动连接远程，并导入账号模型';
+
+  @override
   String get iamSignInButton => '如意账号登录';
+
+  @override
+  String get iamHomeSignIn => '登录';
+
+  @override
+  String get iamHomeRetry => '重试';
 
   @override
   String get iamSignedIn => '已登录';
@@ -19933,6 +19942,24 @@ class L10nZh extends L10n {
 
   @override
   String get iamWaiting => '请在浏览器完成统一身份登录';
+
+  @override
+  String get iamRelayWaiting => '请在浏览器登录如意账号，授权这台设备连接远程';
+
+  @override
+  String get iamRelayExchanging => '正在由中继校验如意账号';
+
+  @override
+  String get iamRelayRegistering => '正在注册远程设备并读取设备列表';
+
+  @override
+  String get iamModelWaiting => '正在确认模型授权';
+
+  @override
+  String get iamModelExchanging => '正在换取模型访问凭据';
+
+  @override
+  String get iamRelaySignedInOnly => '远程已登录，模型未导入';
 
   @override
   String get iamExchanging => '正在换取账号信息';

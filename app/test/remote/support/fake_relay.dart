@@ -77,6 +77,20 @@ class FakeRelayBackend implements RelayBackend {
     return user = RelayUser(id: 'u-pw', displayName: email, provider: 'password');
   }
 
+  /// IAM relay sign-ins seen, for tests of the two-stage Ruyi flow.
+  final List<({String code, String codeVerifier, String redirectUri, String? nonce})> iamLogins = [];
+
+  @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    iamLogins.add((code: code, codeVerifier: codeVerifier, redirectUri: redirectUri, nonce: nonce));
+    return user = const RelayUser(id: 'u-iam', displayName: '如意用户', provider: 'iam');
+  }
+
   /// Clients restarted through [reconnect].
   final List<DshClient> reconnected = [];
   int probes = 0;

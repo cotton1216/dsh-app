@@ -717,6 +717,14 @@ class TrafficRelayBackend implements RelayBackend {
   Future<RelayUser> loginWithPassword(String email, String password) => throw UnimplementedError();
 
   @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> logout() async {}
 
   @override

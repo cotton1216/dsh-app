@@ -1,9 +1,10 @@
 // 如意账号登录（IAM OIDC）→ AI-Server 换票 → 账号的推理 Key 与模型列表。
 //
-// 浏览器完成 OIDC，回调 `dshgo://auth/callback`，App 自己用 PKCE 换 IAM
-// 访问令牌；再申请 `xingqiao` 资源票，到 AI-Server 换账号会话，读 active
-// Key 和该 Key 能用的模型。整条链路与 Mika 桌面端一致，只是客户端与回调
-// 用 DSH Go 自己的 IAM 登记（`dsh-remote-mobile` / `dshgo://auth/callback`）。
+// 登录与中继注册走 Harness 同一条链路：第一次 IAM 授权只把 code 交给
+// 中继 `/api/v1/auth/iam/oidc`，由中继自己换 id_token、验签并注册设备；
+// 模型侧再用第二次 IAM 授权换 IAM token → `xingqiao` 资源票 → AI-Server
+// token → Key/模型。IAM authorization code 是一次性的，所以中继与模型
+// 必须各用一次授权；第二次优先 `prompt=none` 静默完成。
 
 import 'dart:async';
 import 'dart:convert';
@@ -16,6 +17,9 @@ import 'package:http/http.dart' as http;
 const iamSiteOrigin = 'https://ai.thchengtay.com';
 const iamOrigin = '$iamSiteOrigin/iam';
 const aiServerOrigin = '$iamSiteOrigin/aiserver';
+
+/// 默认中继（Harness 同款部署）。自建中继可在 [IamAuth] 里覆盖。
+const iamRelayBase = 'https://ai-relay.thchengtay.com';
 
 /// IAM 为 DSH Go 登记的公开客户端与回调。
 const iamClientId = 'dsh-remote-mobile';
@@ -104,12 +108,28 @@ class IamSignIn {
   final List<IamModel> models;
 }
 
+/// The relay account session created from one IAM authorization code. The
+/// token is a relay account token; `signInWithIamOidc` turns it into a device
+/// registration.
+class IamRelaySignIn {
+  const IamRelaySignIn({required this.account, required this.token});
+
+  final String account;
+  final String token;
+}
+
 class IamAttempt {
-  IamAttempt({required this.state, required this.verifier, required this.redirectUri});
+  IamAttempt({
+    required this.state,
+    required this.verifier,
+    required this.redirectUri,
+    required this.nonce,
+  });
 
   final String state;
   final String verifier;
   final String redirectUri;
+  final String nonce;
 
   String get challenge => _b64url(crypto.sha256.convert(utf8.encode(verifier)).bytes);
 }
@@ -123,26 +143,38 @@ String _random(int bytes) {
 }
 
 /// 一次登录的浏览器授权地址与 PKCE 随机值。
-IamAttempt newIamAttempt() =>
-    IamAttempt(state: _random(32), verifier: _random(64), redirectUri: iamRedirectUri);
-
-Uri iamAuthorizeUri(IamAttempt attempt) => Uri.parse('$iamOrigin/api/oidc/authorize').replace(
-  queryParameters: {
-    'client_id': iamClientId,
-    'response_type': 'code',
-    'prompt': 'login',
-    'scope': 'openid resource_access',
-    'redirect_uri': attempt.redirectUri,
-    'state': attempt.state,
-    'code_challenge': attempt.challenge,
-    'code_challenge_method': 'S256',
-  },
+IamAttempt newIamAttempt() => IamAttempt(
+  state: _random(32),
+  verifier: _random(64),
+  redirectUri: iamRedirectUri,
+  nonce: _random(32),
 );
 
+/// [prompt] is `login` for the first (relay) authorization, and `none` for
+/// the model-side attempt so an existing IAM session can complete silently.
+Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
+    .replace(
+      queryParameters: {
+        'client_id': iamClientId,
+        'response_type': 'code',
+        'prompt': prompt,
+        'scope': 'openid resource_access',
+        'redirect_uri': attempt.redirectUri,
+        'state': attempt.state,
+        'nonce': attempt.nonce,
+        'code_challenge': attempt.challenge,
+        'code_challenge_method': 'S256',
+      },
+    );
+
 class IamAuth {
-  IamAuth({http.Client? client, this.iamBase = iamOrigin, this.aiServerBase = aiServerOrigin})
-    : _client = client ?? http.Client(),
-      _ownsClient = client == null;
+  IamAuth({
+    http.Client? client,
+    this.iamBase = iamOrigin,
+    this.aiServerBase = aiServerOrigin,
+    this.relayBase = iamRelayBase,
+  }) : _client = client ?? http.Client(),
+       _ownsClient = client == null;
 
   static const _timeout = Duration(seconds: 30);
 
@@ -150,13 +182,50 @@ class IamAuth {
   final bool _ownsClient;
   final String iamBase;
   final String aiServerBase;
+  final String relayBase;
 
   void close() {
     if (_ownsClient) _client.close();
   }
 
+  /// 第一次授权：只把一次性 code 交给中继，由中继换 id_token、验签并生成
+  /// 中继账号会话。AI-Server 不参与这一步。
+  Future<IamRelaySignIn> finishRelay(Uri callback, IamAttempt attempt) async {
+    final code = _callbackCode(callback, attempt);
+    final response = await _send(
+      () => _client.post(
+        Uri.parse('$relayBase/api/v1/auth/iam/oidc'),
+        headers: const {'Accept': 'application/json', 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'code': code,
+          'codeVerifier': attempt.verifier,
+          'redirectUri': attempt.redirectUri,
+          'nonce': attempt.nonce,
+        }),
+      ),
+    );
+    final json = _json(response);
+    final token = _string(json?['token']);
+    final account = _string(json?['account']);
+    if (token == null || token.isEmpty || account == null || account.isEmpty) {
+      throw const IamAuthException(IamAuthError.rejected, 'relay_oidc_body');
+    }
+    return IamRelaySignIn(account: account, token: token);
+  }
+
   /// 浏览器回调 → 完整登录产物。码只兑换一次，失败后只能重新发起。
   Future<IamSignIn> finish(Uri callback, IamAttempt attempt) async {
+    final code = _callbackCode(callback, attempt);
+    final iamToken = await _exchangeCode(code, attempt);
+    final assertion = await _resourceToken(iamToken);
+    final exchanged = await _exchangeAiServer(assertion);
+    final key = await _activeKey(exchanged.account, exchanged.token);
+    final models = await _models(key);
+    if (models.isEmpty) throw const IamAuthException(IamAuthError.noModels);
+    return IamSignIn(account: exchanged.account, key: key, models: models);
+  }
+
+  String _callbackCode(Uri callback, IamAttempt attempt) {
     final params = callback.queryParameters;
     if (params['error'] case final error? when error.isNotEmpty) {
       throw IamAuthException(
@@ -167,14 +236,7 @@ class IamAuth {
     if (params['state'] != attempt.state) throw const IamAuthException(IamAuthError.rejected, 'state');
     final code = params['code'];
     if (code == null || code.isEmpty) throw const IamAuthException(IamAuthError.cancelled, 'no_code');
-
-    final iamToken = await _exchangeCode(code, attempt);
-    final assertion = await _resourceToken(iamToken);
-    final exchanged = await _exchangeAiServer(assertion);
-    final key = await _activeKey(exchanged.account, exchanged.token);
-    final models = await _models(key);
-    if (models.isEmpty) throw const IamAuthException(IamAuthError.noModels);
-    return IamSignIn(account: exchanged.account, key: key, models: models);
+    return code;
   }
 
   Future<String> _exchangeCode(String code, IamAttempt attempt) async {

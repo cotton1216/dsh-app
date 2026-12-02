@@ -144,6 +144,35 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
   }
 
   @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    try {
+      return _user(
+        await account.loginWithIamOidc(
+          code: code,
+          codeVerifier: codeVerifier,
+          redirectUri: redirectUri,
+          nonce: nonce,
+        ),
+      );
+    } on remote.RemoteConnectException catch (e) {
+      final code = e.failure.code;
+      if (code.contains('AUTH') || code.contains('CREDENTIAL') || code == 'UNAUTHORIZED') {
+        throw HostLinkError(
+          HostLinkErrorKind.authFailed,
+          appL10n.stateSignInFailed,
+          detail: '$code: ${e.failure.message}',
+        );
+      }
+      throw describe(e.failure);
+    }
+  }
+
+  @override
   Future<void> logout() => _map(() => account.logout());
 
   @override
