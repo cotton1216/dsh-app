@@ -32,7 +32,7 @@ class SecureStore implements SecretStore {
 
 final account = RemoteAccount(
   secrets: SecureStore(),
-  serverUrl: 'https://dsh.r2049.cn',   // default; any self-hosted origin works
+  serverUrl: 'https://ai-relay.thchengtay.com',   // default; any self-hosted origin works
   deviceName: 'Pixel 9 · DSH App',      // shown in the account's device list
   platform: 'dsh-app-android',
   clientVersion: appVersion,
@@ -67,7 +67,7 @@ await client.close();                                // or account.logout()
 
 | Member | Notes |
 |---|---|
-| `RemoteAccount({required SecretStore secrets, Object? serverUrl, deviceName, platform, clientVersion, ...})` | `serverUrl` defaults to `https://dsh.r2049.cn`. It is normalized to an origin, and plain HTTP is accepted only for loopback or private hosts. Storage is partitioned by origin |
+| `RemoteAccount({required SecretStore secrets, Object? serverUrl, deviceName, platform, clientVersion, ...})` | `serverUrl` defaults to `https://ai-relay.thchengtay.com`. It is normalized to an origin, and plain HTTP is accepted only for loopback or private hosts. Storage is partitioned by origin |
 | `RemotePeerConnector? peerConnector` (settable), `onDirectFallback`, `directTimeout = 8 s` | The WebRTC stack for the direct path; `null` (the default) keeps every connection on the Relay exactly as before. Read at each (re)connect. The package has no WebRTC of its own: the app implements `RemotePeerConnection` (flutter_webrtc). `onDirectFallback` reports why a direct attempt fell back |
 | `bool compactHistory` (settable, default `false`) | Captured per new `connectHost` client, then reconfigured on each authenticated reconnect when the Host declares `remote.history.compact.v1`. Changing it never changes an existing client's history mode or live streams; losing compact support on an existing compact client fails with terminal `HISTORY_MODE_CHANGED` rather than mixing cached formats |
 | `Future<RemoteUser?> currentUser()` | Restores stored credentials. Returns `null` when signed out or when the refresh token has expired. `RemoteUser.provider` is the provider the device signed in with (`github`, `zhihu`, `password`, ...), or `null` for credentials stored before it was recorded |
@@ -217,7 +217,7 @@ The Android 35 x86_64 probe completed both P2P and direct-disabled Relay modes. 
 
 `bin/remote_probe.dart` is an interactive CLI: `--server`, `--email` (password in `DSH_REMOTE_PASSWORD`) or QR sign-in, `--state` file, `--create-session --cwd`, `--watch-seconds`, `--reconnect-test`, `--trace`. It never sends prompts.
 
-Not covered live: TURN, WAN/NAT traversal, direct-failure Relay fallback, approvals and questions over `$events` (they need a model prompt; the fake-Host test covers them), the hosted `dsh.r2049.cn` QR flow (needs a real account; it matches the upstream Android and plugin code and runs against the fake Server), and physical-device behavior.
+Not covered live: TURN, WAN/NAT traversal, direct-failure Relay fallback, approvals and questions over `$events` (they need a model prompt; the fake-Host test covers them), the hosted AI Relay QR flow (needs a real account; it matches the upstream Android and plugin code and runs against the fake Server), and physical-device behavior.
 
 ## License and attribution
 

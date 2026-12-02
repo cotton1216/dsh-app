@@ -69,7 +69,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         builder: (_) => WebViewPage(
           url: Uri.parse(AppInfo.remoteConsole),
           title: l10n.remoteConsole,
-          subtitle: 'dsh.r2049.cn',
+          subtitle: defaultRelayHost,
           allowOpenExternal: true,
           // Android suspends the page in the background and its connection drops.
           reloadAfterBackground: const Duration(seconds: 60),
@@ -251,7 +251,7 @@ class _AccountCard extends ConsumerWidget {
         // The credit's link takes taps in the margin below it, so it carries it.
         margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
         footer: available
-            ? RelayCredit(server: server.isEmpty || server == 'dsh.r2049.cn' ? null : server)
+            ? RelayCredit(server: server.isEmpty || server == defaultRelayHost ? null : server)
             : Text(l10n.remoteUnavailable),
         children: [_LoginCard(account: account, available: available, loading: async.isLoading && !async.hasValue)],
       );
@@ -268,7 +268,7 @@ class _AccountCard extends ConsumerWidget {
           'DSH Remote',
           if (user.provider case final p?) _providerName(p),
           // A self-hosted server is worth naming; the official one goes without.
-          if (account.server.isNotEmpty && account.server != 'dsh.r2049.cn') account.server,
+          if (account.server.isNotEmpty && account.server != defaultRelayHost) account.server,
         ].join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

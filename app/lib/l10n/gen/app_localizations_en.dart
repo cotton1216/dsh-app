@@ -19180,7 +19180,7 @@ class L10nEn extends L10n {
   String get remotePassword => 'Password';
 
   @override
-  String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
+  String get remoteRestoreServer => 'Restore default server ai-relay.thchengtay.com';
 
   @override
   String get remoteConsole => 'Remote console';
@@ -19204,7 +19204,7 @@ class L10nEn extends L10n {
   String get remoteWebConsole => 'Web remote console';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · Third-party page';
+  String get remoteWebConsoleProvider => 'ai-relay.thchengtay.com · Third-party page';
 
   @override
   String remoteActiveHost(String name) {

@@ -12,6 +12,7 @@ import '../remote/relay/dsh_remote_backend.dart';
 import 'android_features.dart';
 import 'app_info.dart';
 import '../remote/relay/relay_backend.dart';
+import '../remote/relay/relay_server.dart';
 import '../remote/relay/webrtc_peer.dart';
 import '../remote/secret_store.dart';
 import '../remote/ssh/ssh_host_config.dart';
@@ -22,6 +23,7 @@ import 'read_list_epoch.dart';
 export '../remote/link_status.dart' show HostLinkStatus, HostLinkPhase, HostLinkStep, HostLinkError, HostLinkErrorKind;
 export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
 export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser;
+export '../remote/relay/relay_server.dart' show defaultRelayServer, defaultRelayHost;
 export '../remote/ssh/ssh_host_config.dart';
 
 /// The three kinds of DSH host the app can talk to.
@@ -407,7 +409,7 @@ final activeHostProvider = NotifierProvider<ActiveHostController, HostRef>(Activ
 
 // ── DSH Remote (relay) account ───────────────────────────────────────────────
 
-/// The DSH Remote server: null for the hosted dsh.r2049.cn, else a
+/// The DSH Remote server: null for the built-in AI Relay, else a
 /// self-hosted origin with its own sign-in methods.
 class RelayServerController extends Notifier<String?> {
   static const prefsKey = 'remote_relay_server';
@@ -438,7 +440,7 @@ class RelayServerController extends Notifier<String?> {
     } catch (_) {}
   }
 
-  /// Back to dsh.r2049.cn (each server keeps its own sign-in).
+  /// Back to the built-in Server (each server keeps its own sign-in).
   Future<void> useDefault() => ref.read(_relayServerActionsProvider).useDefault();
 
   /// Switches to [server] after the person selects it or agrees to a pairing code;
@@ -499,8 +501,6 @@ class _RelayServerActions {
     }
   }
 }
-
-const defaultRelayServer = 'https://dsh.r2049.cn';
 
 final relayServerProvider = NotifierProvider<RelayServerController, String?>(RelayServerController.new);
 

@@ -702,7 +702,7 @@ class TrafficRelayBackend implements RelayBackend {
   bool get available => true;
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => 'ai-relay.thchengtay.com';
 
   @override
   Future<RelayUser?> currentUser() async => const RelayUser(id: 'u1', displayName: 'chimney', provider: 'github');

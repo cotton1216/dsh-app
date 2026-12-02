@@ -18208,7 +18208,7 @@ class L10nZh extends L10n {
   String get remotePassword => '密码';
 
   @override
-  String get remoteRestoreServer => '改回默认服务器 dsh.r2049.cn';
+  String get remoteRestoreServer => '改回默认服务器 ai-relay.thchengtay.com';
 
   @override
   String get remoteConsole => '远程控制台';
@@ -18232,7 +18232,7 @@ class L10nZh extends L10n {
   String get remoteWebConsole => '网页版远程控制台';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · 第三方页面';
+  String get remoteWebConsoleProvider => 'ai-relay.thchengtay.com · 第三方页面';
 
   @override
   String remoteActiveHost(String name) {
