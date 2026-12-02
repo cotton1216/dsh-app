@@ -566,6 +566,12 @@ class RemoteServerApi {
     );
   }
 
+  /// `POST /api/v1/devices/self/presence`: keeps this client visible in the
+  /// management console without holding a Host control WebSocket. Servers
+  /// that predate the endpoint answer 404; callers treat that as best-effort.
+  Future<void> heartbeatPresence(String accessToken) =>
+      _request('POST', '/api/v1/devices/self/presence', bearer: accessToken);
+
   /// `DELETE /api/v1/devices/self`: revokes this device on the Server.
   Future<void> revokeSelf(String accessToken) => _request('DELETE', '/api/v1/devices/self', bearer: accessToken);
 

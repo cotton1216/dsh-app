@@ -83,6 +83,38 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
   /// Last listing, so [connectHost] gets the full `RemoteHost` back.
   final Map<String, remote.RemoteHost> _hosts = {};
 
+  Timer? _presenceTimer;
+  bool _presenceBusy = false;
+
+  /// Keeps this phone's `lastSeenAt` fresh after login, including while it is
+  /// idle and holds no Host control WebSocket. Best-effort: a Server without
+  /// the endpoint (404) simply keeps the old presence behaviour.
+  void _startPresenceHeartbeat() {
+    _presenceTimer?.cancel();
+    unawaited(_sendPresence());
+    _presenceTimer = Timer.periodic(const Duration(seconds: 45), (_) => unawaited(_sendPresence()));
+  }
+
+  void _stopPresenceHeartbeat() {
+    _presenceTimer?.cancel();
+    _presenceTimer = null;
+  }
+
+  Future<void> _sendPresence() async {
+    if (_presenceBusy) return;
+    _presenceBusy = true;
+    try {
+      final token = await account.accessToken();
+      await account.api.heartbeatPresence(token);
+    } catch (error) {
+      // 401/404/network failures are non-fatal: the next tick retries, and a
+      // real reconnect will refresh credentials through the normal path.
+      debugPrint('[presence] heartbeat skipped: $error');
+    } finally {
+      _presenceBusy = false;
+    }
+  }
+
   /// Fingerprints the person confirmed in the UI, by Host id. A first connect
   /// pins only a key whose fingerprint is exactly the one they saw.
   final Map<String, String> _approved = {};
@@ -107,7 +139,12 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
   @override
   Future<RelayUser?> currentUser() => _map(() async {
     final user = await account.currentUser();
-    return user == null ? null : _user(user);
+    if (user == null) {
+      _stopPresenceHeartbeat();
+      return null;
+    }
+    _startPresenceHeartbeat();
+    return _user(user);
   });
 
   @override
@@ -151,14 +188,14 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
     String? nonce,
   }) async {
     try {
-      return _user(
-        await account.loginWithIamOidc(
-          code: code,
-          codeVerifier: codeVerifier,
-          redirectUri: redirectUri,
-          nonce: nonce,
-        ),
+      final user = await account.loginWithIamOidc(
+        code: code,
+        codeVerifier: codeVerifier,
+        redirectUri: redirectUri,
+        nonce: nonce,
       );
+      _startPresenceHeartbeat();
+      return _user(user);
     } on remote.RemoteConnectException catch (e) {
       final code = e.failure.code;
       if (code.contains('AUTH') || code.contains('CREDENTIAL') || code == 'UNAUTHORIZED') {
@@ -173,7 +210,10 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
   }
 
   @override
-  Future<void> logout() => _map(() => account.logout());
+  Future<void> logout() => _map(() async {
+    _stopPresenceHeartbeat();
+    await account.logout();
+  });
 
   @override
   Future<List<RelayHost>> listHosts({bool refresh = false}) => _map(() async {
