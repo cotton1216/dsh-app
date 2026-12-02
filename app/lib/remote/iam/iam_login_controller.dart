@@ -269,12 +269,13 @@ class IamLoginController extends Notifier<IamLoginState> {
     }
   }
 
-  static bool _needsInteraction(Uri callback) => const {
-    'login_required',
-    'interaction_required',
-    'consent_required',
-    'account_selection_required',
-  }.contains(callback.queryParameters['error']);
+  static bool _needsInteraction(Uri callback) {
+    final error = callback.queryParameters['error'];
+    if (error == null || error.isEmpty) return false;
+    // `prompt=none` must never show UI. Anything except an explicit user
+    // denial or a temporary outage means the session needs a visible login.
+    return error != 'access_denied' && error != 'temporarily_unavailable';
+  }
 
   /// 等当前引擎连上（登录前可能刚开始启动）。最多 45 秒。
   Future<ProviderBackend?> _waitForBackend() async {
