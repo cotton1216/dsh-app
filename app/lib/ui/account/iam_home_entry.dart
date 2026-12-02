@@ -14,13 +14,14 @@ class IamHomeEntry extends ConsumerWidget {
   const IamHomeEntry({super.key});
 
   Future<void> _signIn(BuildContext context, WidgetRef ref) async {
-    if (ref.read(iamLoginProvider).busy) return;
+    final current = ref.read(iamLoginProvider);
+    if (current.busy) return;
     try {
       await EngineControl.ensureStarted(ProviderScope.containerOf(context, listen: false));
     } catch (_) {
       // 引擎起不来时，写模型那一步会给出提示。
     }
-    await ref.read(iamLoginProvider.notifier).signIn();
+    await ref.read(iamLoginProvider.notifier).signIn(modelsOnly: current.relaySignedIn);
     if (!context.mounted) return;
     final state = ref.read(iamLoginProvider);
     if (state.signedIn) {

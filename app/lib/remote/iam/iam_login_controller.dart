@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,6 +12,7 @@ import '../../state/onboarding_state.dart';
 import '../../state/providers_state.dart';
 import '../../state/settings_state.dart';
 import 'iam_auth.dart';
+import 'iam_web_auth.dart';
 
 enum IamLoginStage {
   idle,
@@ -90,8 +93,9 @@ class IamLoginController extends Notifier<IamLoginState> {
 
   void reset() => state = const IamLoginState();
 
-  Future<void> signIn() async {
+  Future<void> signIn({bool modelsOnly = false}) async {
     if (state.busy) return;
+    final skipRelay = modelsOnly && state.relaySignedIn;
     state = const IamLoginState(stage: IamLoginStage.relayWaiting);
 
     _auth?.close();
@@ -100,29 +104,38 @@ class IamLoginController extends Notifier<IamLoginState> {
 
     String? relayAccount;
     var hostCount = 0;
+    debugPrint('[iam] signIn start relay=$relayBase modelsOnly=$skipRelay');
     try {
       // ① 中继登录：IAM code → 中继账号 → 设备注册。
-      final relayAttempt = newIamAttempt();
-      final relayCallback = await _authorize(relayAttempt, prompt: 'login');
-      state = IamLoginState(stage: IamLoginStage.relayExchanging);
+      // 中继已经登录时只补模型侧，避免再让用户输一次密码。
+      if (skipRelay) {
+        relayAccount = state.relayAccountName;
+        hostCount = state.relayHostCount;
+      } else {
+        final relayAttempt = newIamAttempt();
+        final relayCallback = await _authorize(relayAttempt, prompt: 'login');
+        debugPrint('[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}');
+        state = IamLoginState(stage: IamLoginStage.relayExchanging);
 
-      state = IamLoginState(stage: IamLoginStage.relayRegistering);
-      final relayUser = await ref
-          .read(relayAccountProvider.notifier)
-          .signInWithIamOidc(
-            code: relayCallback.queryParameters['code'] ?? '',
-            codeVerifier: relayAttempt.verifier,
-            redirectUri: relayAttempt.redirectUri,
-            nonce: relayAttempt.nonce,
-          );
-      relayAccount = relayUser.displayName;
-      final account = ref.read(relayAccountProvider).value;
-      hostCount = account?.hosts.length ?? 0;
+        state = IamLoginState(stage: IamLoginStage.relayRegistering);
+        final relayUser = await ref
+            .read(relayAccountProvider.notifier)
+            .signInWithIamOidc(
+              code: relayCallback.queryParameters['code'] ?? '',
+              codeVerifier: relayAttempt.verifier,
+              redirectUri: relayAttempt.redirectUri,
+              nonce: relayAttempt.nonce,
+            );
+        relayAccount = relayUser.displayName;
+        final account = ref.read(relayAccountProvider).value;
+        hostCount = account?.hosts.length ?? 0;
+        debugPrint('[iam] relay ok user=$relayAccount hosts=$hostCount');
 
-      // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
-      final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
-      if (pinned != null) {
-        ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
+        // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
+        final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
+        if (pinned != null) {
+          ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
+        }
       }
 
       // ② 模型侧第二次授权。IAM 会话还在时 prompt=none 可静默完成。
@@ -134,9 +147,11 @@ class IamLoginController extends Notifier<IamLoginState> {
       );
       var modelAttempt = newIamAttempt();
       var modelCallback = await _authorize(modelAttempt, prompt: 'none');
+      debugPrint('[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
       if (_needsInteraction(modelCallback)) {
         modelAttempt = newIamAttempt();
         modelCallback = await _authorize(modelAttempt, prompt: 'login');
+        debugPrint('[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
       }
 
       state = IamLoginState(
@@ -146,6 +161,7 @@ class IamLoginController extends Notifier<IamLoginState> {
         relaySignedIn: true,
       );
       final result = await auth.finish(modelCallback, modelAttempt);
+      debugPrint('[iam] finish ok account=${result.account.label} models=${result.models.length}');
 
       state = IamLoginState(
         stage: IamLoginStage.loadingModels,
@@ -215,6 +231,7 @@ class IamLoginController extends Notifier<IamLoginState> {
         error: appL10n.iamErrCancelled,
       );
     } on IamAuthException catch (error) {
+      debugPrint('[iam] failed IamAuthException ${error.error} ${error.detail}');
       state = IamLoginState(
         stage: IamLoginStage.idle,
         relayAccountName: relayAccount,
@@ -244,9 +261,29 @@ class IamLoginController extends Notifier<IamLoginState> {
     }
   }
 
-  /// 打开浏览器等回调。每次授权都用一个新的 [attempt]；[prompt] 为
-  /// `login` 或 `none`。回调 URL 由 [appLinksProvider] 送进来。
+  /// 打开系统登录框等回调。iOS 用 `ASWebAuthenticationSession`，授权结束
+  /// 自动回跳；没有该 channel 的平台回退到外部浏览器 + AppLinks。
   Future<Uri> _authorize(IamAttempt attempt, {required String prompt}) async {
+    final authorize = iamAuthorizeUri(attempt, prompt: prompt);
+    const browser = IamWebAuth();
+    try {
+      return await browser
+          .authorize(authorize, callbackScheme: iamCallbackScheme)
+          .timeout(const Duration(minutes: 5));
+    } on MissingPluginException {
+      return _authorizeWithLinks(authorize);
+    } on PlatformException catch (error) {
+      if (error.code == 'CANCELED') {
+        throw const IamAuthException(IamAuthError.cancelled, 'browser');
+      }
+      throw const IamAuthException(IamAuthError.network, 'browser');
+    } on TimeoutException {
+      await browser.cancel();
+      rethrow;
+    }
+  }
+
+  Future<Uri> _authorizeWithLinks(Uri authorize) async {
     final callback = Completer<Uri>();
     final subscription = ref.read(appLinksProvider).links.listen((uri) {
       if (uri.scheme == iamCallbackScheme &&
@@ -258,7 +295,6 @@ class IamLoginController extends Notifier<IamLoginState> {
     });
     _links = subscription;
     try {
-      final authorize = iamAuthorizeUri(attempt, prompt: prompt);
       if (!await launchUrl(authorize, mode: LaunchMode.externalApplication)) {
         throw const IamAuthException(IamAuthError.network, 'browser');
       }

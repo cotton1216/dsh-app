@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// 站点根；IAM 与 AI-Server 都在它下面。
@@ -22,7 +23,7 @@ const aiServerOrigin = '$iamSiteOrigin/aiserver';
 const iamRelayBase = 'https://ai-relay.thchengtay.com';
 
 /// IAM 为 DSH Go 登记的公开客户端与回调。
-const iamClientId = 'dsh-remote-mobile';
+const iamClientId = String.fromEnvironment('IAM_CLIENT_ID', defaultValue: 'dshgo-mobile');
 const iamRedirectUri = 'dshgo://auth/callback';
 const iamCallbackScheme = 'dshgo';
 const iamCallbackHost = 'auth';
@@ -216,13 +217,21 @@ class IamAuth {
   /// 浏览器回调 → 完整登录产物。码只兑换一次，失败后只能重新发起。
   Future<IamSignIn> finish(Uri callback, IamAttempt attempt) async {
     final code = _callbackCode(callback, attempt);
-    final iamToken = await _exchangeCode(code, attempt);
-    final assertion = await _resourceToken(iamToken);
-    final exchanged = await _exchangeAiServer(assertion);
-    final key = await _activeKey(exchanged.account, exchanged.token);
-    final models = await _models(key);
+    final iamToken = await _step('iam_token', () => _exchangeCode(code, attempt));
+    final assertion = await _step('resource_token', () => _resourceToken(iamToken));
+    final exchanged = await _step('ai_exchange', () => _exchangeAiServer(assertion));
+    final key = await _step('keys', () => _activeKey(exchanged.account, exchanged.token));
+    final models = await _step('models', () => _models(key));
     if (models.isEmpty) throw const IamAuthException(IamAuthError.noModels);
     return IamSignIn(account: exchanged.account, key: key, models: models);
+  }
+
+  Future<T> _step<T>(String name, Future<T> Function() action) async {
+    try {
+      return await action();
+    } on IamAuthException catch (error) {
+      throw IamAuthException(error.error, '$name:${error.detail}');
+    }
   }
 
   String _callbackCode(Uri callback, IamAttempt attempt) {
@@ -274,8 +283,8 @@ class IamAuth {
         if (token == null || token.isEmpty) throw const IamAuthException(IamAuthError.rejected, 'no_resource_token');
         return token;
       } on IamAuthException catch (error) {
-        // 400 invalid_scope：换下一个可用 scope；其它错误直接抛。
-        if (error.detail != 'http_400') rethrow;
+        // 400/403：当前资源 scope 未授权，换下一个可用 scope；其它错误直接抛。
+        if (error.detail != 'http_400' && error.detail != 'http_403') rethrow;
         last = error;
       }
     }
@@ -378,6 +387,7 @@ class IamAuth {
     try {
       final response = await request().timeout(_timeout);
       if (response.statusCode == 401 || response.statusCode == 403) {
+        debugPrint('[iam] http ${response.statusCode} body=${response.body}');
         throw IamAuthException(IamAuthError.rejected, 'http_${response.statusCode}');
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
