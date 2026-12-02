@@ -22,9 +22,17 @@ const aiServerOrigin = '$iamSiteOrigin/aiserver';
 /// 默认中继（Harness 同款部署）。自建中继可在 [IamAuth] 里覆盖。
 const iamRelayBase = 'https://ai-relay.thchengtay.com';
 
-/// IAM 为 DSH Go 登记的公开客户端与回调。
-const iamClientId = String.fromEnvironment('IAM_CLIENT_ID', defaultValue: 'dshgo-mobile');
-const iamRedirectUri = 'dshgo://auth/callback';
+/// 中继侧的 IAM 客户端：授权码由中继用自带的 client_secret 换票，
+/// 所以第一次授权必须用中继配置的同一个 client_id。
+const iamRelayClientId = String.fromEnvironment('IAM_RELAY_CLIENT_ID', defaultValue: 'dsh-remote-mobile');
+const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', defaultValue: 'dshgo://auth/callback');
+
+/// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
+/// 复用 Mika 已登记的 `ruyi-android`，回调是它在 IAM 登记的原生地址。
+const iamModelClientId = String.fromEnvironment('IAM_MODEL_CLIENT_ID', defaultValue: 'ruyi-android');
+const iamModelRedirectUri = String.fromEnvironment('IAM_MODEL_REDIRECT_URI', defaultValue: 'com.zl.ruyiai.yuan://iam/callback');
+
+/// 系统回退（非 iOS 外部浏览器）只认中继那套 dshgo 回调。
 const iamCallbackScheme = 'dshgo';
 const iamCallbackHost = 'auth';
 const iamCallbackPath = '/callback';
@@ -123,12 +131,14 @@ class IamAttempt {
   IamAttempt({
     required this.state,
     required this.verifier,
+    required this.clientId,
     required this.redirectUri,
     required this.nonce,
   });
 
   final String state;
   final String verifier;
+  final String clientId;
   final String redirectUri;
   final String nonce;
 
@@ -144,10 +154,11 @@ String _random(int bytes) {
 }
 
 /// 一次登录的浏览器授权地址与 PKCE 随机值。
-IamAttempt newIamAttempt() => IamAttempt(
+IamAttempt newIamAttempt({required String clientId, required String redirectUri}) => IamAttempt(
   state: _random(32),
   verifier: _random(64),
-  redirectUri: iamRedirectUri,
+  clientId: clientId,
+  redirectUri: redirectUri,
   nonce: _random(32),
 );
 
@@ -156,7 +167,7 @@ IamAttempt newIamAttempt() => IamAttempt(
 Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
     .replace(
       queryParameters: {
-        'client_id': iamClientId,
+        'client_id': attempt.clientId,
         'response_type': 'code',
         'prompt': prompt,
         'scope': 'openid resource_access',
@@ -255,7 +266,7 @@ class IamAuth {
         headers: const {'Accept': 'application/json'},
         body: {
           'grant_type': 'authorization_code',
-          'client_id': iamClientId,
+          'client_id': attempt.clientId,
           'code': code,
           'code_verifier': attempt.verifier,
           'redirect_uri': attempt.redirectUri,

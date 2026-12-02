@@ -10,10 +10,13 @@ class IamWebAuth {
 
   static const _channel = MethodChannel('dsh/auth');
 
-  Future<Uri> authorize(Uri url, {required String callbackScheme}) async {
+  Future<Uri> authorize(Uri url, {required String callbackUri}) async {
+    final callbackUrl = Uri.parse(callbackUri);
     final raw = await _channel.invokeMethod<String>('authorize', {
       'url': url.toString(),
-      'callbackScheme': callbackScheme,
+      'callbackScheme': callbackUrl.scheme,
+      'callbackHost': callbackUrl.host,
+      'callbackPath': callbackUrl.path,
     });
     final callback = raw == null ? null : Uri.tryParse(raw);
     if (callback == null) {

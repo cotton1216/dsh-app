@@ -164,6 +164,8 @@ private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdapti
   private var host: UIViewController?
   private var pending: FlutterResult?
   private var callbackScheme = ""
+  private var callbackHost = ""
+  private var callbackPath = ""
 
   init(messenger: any FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "dsh/auth", binaryMessenger: messenger)
@@ -176,10 +178,12 @@ private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdapti
               let urlString = args["url"] as? String,
               let url = URL(string: urlString),
               let scheme = args["callbackScheme"] as? String,
-              !scheme.isEmpty else {
+              !scheme.isEmpty,
+              let host = args["callbackHost"] as? String,
+              let path = args["callbackPath"] as? String else {
           return result(FlutterError(code: "INVALID_ARGUMENT", message: "authorize", details: nil))
         }
-        self.start(url: url, scheme: scheme, result: result)
+        self.start(url: url, scheme: scheme, host: host, path: path, result: result)
       case "cancel":
         self?.finish(nil, code: "CANCELED")
         result(nil)
@@ -189,7 +193,7 @@ private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdapti
     }
   }
 
-  private func start(url: URL, scheme: String, result: @escaping FlutterResult) {
+  private func start(url: URL, scheme: String, host: String, path: String, result: @escaping FlutterResult) {
     onMain { [weak self] in
       guard let self else { return }
       if self.pending != nil {
@@ -197,6 +201,8 @@ private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdapti
       }
       self.pending = result
       self.callbackScheme = scheme
+      self.callbackHost = host
+      self.callbackPath = path
       if self.webView == nil {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
@@ -244,7 +250,9 @@ private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdapti
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
   ) {
     if let url = navigationAction.request.url,
-       url.scheme?.lowercased() == callbackScheme.lowercased() {
+       url.scheme?.lowercased() == callbackScheme.lowercased(),
+       url.host?.lowercased() == callbackHost.lowercased(),
+       url.path == callbackPath {
       decisionHandler(.cancel)
       finish(url, code: nil)
       return

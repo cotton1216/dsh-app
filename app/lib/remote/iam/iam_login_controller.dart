@@ -112,7 +112,10 @@ class IamLoginController extends Notifier<IamLoginState> {
         relayAccount = state.relayAccountName;
         hostCount = state.relayHostCount;
       } else {
-        final relayAttempt = newIamAttempt();
+        final relayAttempt = newIamAttempt(
+          clientId: iamRelayClientId,
+          redirectUri: iamRelayRedirectUri,
+        );
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');
         debugPrint('[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}');
         state = IamLoginState(stage: IamLoginStage.relayExchanging);
@@ -145,11 +148,17 @@ class IamLoginController extends Notifier<IamLoginState> {
         relayHostCount: hostCount,
         relaySignedIn: true,
       );
-      var modelAttempt = newIamAttempt();
+      var modelAttempt = newIamAttempt(
+        clientId: iamModelClientId,
+        redirectUri: iamModelRedirectUri,
+      );
       var modelCallback = await _authorize(modelAttempt, prompt: 'none');
       debugPrint('[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
       if (_needsInteraction(modelCallback)) {
-        modelAttempt = newIamAttempt();
+        modelAttempt = newIamAttempt(
+          clientId: iamModelClientId,
+          redirectUri: iamModelRedirectUri,
+        );
         modelCallback = await _authorize(modelAttempt, prompt: 'login');
         debugPrint('[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
       }
@@ -268,7 +277,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     const browser = IamWebAuth();
     try {
       return await browser
-          .authorize(authorize, callbackScheme: iamCallbackScheme)
+          .authorize(authorize, callbackUri: attempt.redirectUri)
           .timeout(const Duration(minutes: 5));
     } on MissingPluginException {
       return _authorizeWithLinks(authorize);
