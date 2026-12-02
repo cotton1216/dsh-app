@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/iam/iam_login_controller.dart';
 import '../../state/app_info.dart';
+import '../../state/engine_control.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
 import '../common/field_paste.dart';
@@ -116,6 +118,28 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
     }
   }
 
+  Future<void> _signInWithRuyi() async {
+    if (ref.read(iamLoginProvider).busy) return;
+    FocusScope.of(context).unfocus();
+    // 模型要写进引擎：先把本机引擎拉起来（已连着远程主机时是空操作）。
+    try {
+      await EngineControl.ensureStarted(ProviderScope.containerOf(context, listen: false));
+    } catch (_) {
+      // 引擎起不来时下面写模型那一步会给出提示。
+    }
+    await ref.read(iamLoginProvider.notifier).signIn();
+    final state = ref.read(iamLoginProvider);
+    if (!mounted || !state.signedIn) return;
+    await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(false);
+    if (!mounted) return;
+    if (widget.onDone case final done?) {
+      done();
+    } else {
+      Navigator.of(context).maybePop();
+      showBriefNotice(context, context.l10n.iamDone(state.accountName ?? '', state.modelCount));
+    }
+  }
+
   Future<void> _skip() async {
     FocusScope.of(context).unfocus();
     await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
@@ -195,7 +219,24 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
     final colors = DshColors.of(context);
     final key = normalizeApiKey(_controller.text);
     final warning = apiKeyWarning(key);
+    final iam = ref.watch(iamLoginProvider);
     return [
+      _RuyiLoginCard(
+        state: iam,
+        onSignIn: iam.busy ? null : _signInWithRuyi,
+      ),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          Expanded(child: Divider(color: theme.dividerColor)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(l10n.iamOrApiKey, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
+          ),
+          Expanded(child: Divider(color: theme.dividerColor)),
+        ],
+      ),
+      const SizedBox(height: 18),
       TextField(
         controller: _controller,
         focusNode: _focus,
@@ -285,5 +326,77 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
         ),
       ),
     ];
+  }
+}
+
+/// 如意账号（IAM）登录入口：统一身份授权后自动导入账号内的模型，不需要
+/// 手工粘贴 Key。
+class _RuyiLoginCard extends StatelessWidget {
+  const _RuyiLoginCard({required this.state, required this.onSignIn});
+
+  final IamLoginState state;
+  final VoidCallback? onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    final status = state.statusText;
+    final error = state.error;
+    return GlassSurface(
+      tier: GlassTier.card,
+      borderRadius: AppShape.radiusLg,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(AppIcons.account, size: 22, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.iamSignInTitle, style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.iamSignInHint,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: onSignIn,
+            icon: state.busy
+                ? SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onSurfaceVariant),
+                  )
+                : const Icon(AppIcons.account, size: 18),
+            label: Text(state.signedIn ? l10n.iamSignedIn : l10n.iamSignInButton),
+          ),
+          if (status != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              status,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: state.signedIn ? colors.success : colors.textTertiary,
+              ),
+            ),
+          ],
+          if (error != null) ...[
+            const SizedBox(height: 8),
+            Text(error, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
+          ],
+        ],
+      ),
+    );
   }
 }

@@ -11853,6 +11853,36 @@
   "setupWaitingBody": "完成后自动进入",
   "setupNotifyWhenDone": "完成时会通知你",
   "setupAwaitSignIn": "就绪后自动打开 DeepSeek 登录",
+  "iamSignInTitle": "使用如意账号登录",
+  "iamSignInHint": "统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key",
+  "iamSignInButton": "如意账号登录",
+  "iamSignedIn": "已登录",
+  "iamOrApiKey": "或使用 API Key",
+  "iamWaiting": "请在浏览器完成统一身份登录",
+  "iamExchanging": "正在换取账号信息",
+  "iamLoadingModels": "正在读取模型列表",
+  "iamInjecting": "正在写入本机模型",
+  "iamDone": "已登录 {name}，导入 {count} 个模型",
+  "@iamDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "iamErrNetwork": "连不上如意账号服务，检查网络后重试",
+  "iamErrBrowser": "没能打开浏览器",
+  "iamErrCancelled": "登录没有完成，可以再试一次",
+  "iamErrRejected": "如意账号拒绝了这次登录",
+  "iamErrTwoFactor": "账号需要二次验证，请先在网页端完成",
+  "iamErrNoKey": "这个账号下没有可用的推理 Key",
+  "iamErrNoModels": "这个 Key 暂时没有可用模型",
+  "iamErrEngine": "本机引擎还没就绪，稍后重试",
+  "iamErrGeneric": "登录失败，再试一次",
+  "iamProviderName": "如意账号",
   "shellApiKeyPrefixWarning": "DeepSeek 的 Key 通常以 sk- 开头，确认没有复制错",
   "shellApiKeyIncompleteWarning": "Key 似乎不完整，确认复制了整串",
   "shellBrowserUrlCopied": "没能打开浏览器，网址已复制",

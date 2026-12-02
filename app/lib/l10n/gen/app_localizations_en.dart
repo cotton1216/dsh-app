@@ -21023,6 +21023,70 @@ class L10nEn extends L10n {
   String get setupAwaitSignIn => 'DeepSeek sign-in opens when it’s ready';
 
   @override
+  String get iamSignInTitle => 'Sign in with a Ruyi account';
+
+  @override
+  String get iamSignInHint =>
+      'After the identity provider signs you in, the account’s models are imported—no key to paste';
+
+  @override
+  String get iamSignInButton => 'Sign in with Ruyi';
+
+  @override
+  String get iamSignedIn => 'Signed in';
+
+  @override
+  String get iamOrApiKey => 'Or use an API key';
+
+  @override
+  String get iamWaiting => 'Finish signing in in your browser';
+
+  @override
+  String get iamExchanging => 'Exchanging your account details';
+
+  @override
+  String get iamLoadingModels => 'Reading the model list';
+
+  @override
+  String get iamInjecting => 'Writing models to this engine';
+
+  @override
+  String iamDone(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count models', one: '1 model');
+    return 'Signed in as $name; imported $_temp0';
+  }
+
+  @override
+  String get iamErrNetwork => 'Can’t reach the Ruyi account service. Check your network and try again.';
+
+  @override
+  String get iamErrBrowser => 'Couldn’t open a browser';
+
+  @override
+  String get iamErrCancelled => 'Sign-in didn’t finish. Try again.';
+
+  @override
+  String get iamErrRejected => 'The Ruyi account rejected this sign-in';
+
+  @override
+  String get iamErrTwoFactor => 'This account needs two-factor verification. Complete it on the web first.';
+
+  @override
+  String get iamErrNoKey => 'This account has no active inference key';
+
+  @override
+  String get iamErrNoModels => 'This key has no available models yet';
+
+  @override
+  String get iamErrEngine => 'The engine isn’t ready yet. Try again shortly.';
+
+  @override
+  String get iamErrGeneric => 'Sign-in failed. Try again.';
+
+  @override
+  String get iamProviderName => 'Ruyi account';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check you copied the right key.';
 
   @override

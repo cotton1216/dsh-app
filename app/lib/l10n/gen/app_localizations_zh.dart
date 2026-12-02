@@ -19917,6 +19917,68 @@ class L10nZh extends L10n {
   String get setupAwaitSignIn => '就绪后自动打开 DeepSeek 登录';
 
   @override
+  String get iamSignInTitle => '使用如意账号登录';
+
+  @override
+  String get iamSignInHint => '统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key';
+
+  @override
+  String get iamSignInButton => '如意账号登录';
+
+  @override
+  String get iamSignedIn => '已登录';
+
+  @override
+  String get iamOrApiKey => '或使用 API Key';
+
+  @override
+  String get iamWaiting => '请在浏览器完成统一身份登录';
+
+  @override
+  String get iamExchanging => '正在换取账号信息';
+
+  @override
+  String get iamLoadingModels => '正在读取模型列表';
+
+  @override
+  String get iamInjecting => '正在写入本机模型';
+
+  @override
+  String iamDone(String name, int count) {
+    return '已登录 $name，导入 $count 个模型';
+  }
+
+  @override
+  String get iamErrNetwork => '连不上如意账号服务，检查网络后重试';
+
+  @override
+  String get iamErrBrowser => '没能打开浏览器';
+
+  @override
+  String get iamErrCancelled => '登录没有完成，可以再试一次';
+
+  @override
+  String get iamErrRejected => '如意账号拒绝了这次登录';
+
+  @override
+  String get iamErrTwoFactor => '账号需要二次验证，请先在网页端完成';
+
+  @override
+  String get iamErrNoKey => '这个账号下没有可用的推理 Key';
+
+  @override
+  String get iamErrNoModels => '这个 Key 暂时没有可用模型';
+
+  @override
+  String get iamErrEngine => '本机引擎还没就绪，稍后重试';
+
+  @override
+  String get iamErrGeneric => '登录失败，再试一次';
+
+  @override
+  String get iamProviderName => '如意账号';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek 的 Key 通常以 sk- 开头，确认没有复制错';
 
   @override
