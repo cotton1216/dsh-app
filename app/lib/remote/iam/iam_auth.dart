@@ -30,7 +30,10 @@ const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', def
 /// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
 /// 复用 Mika 已登记的 `ruyi-android`，回调是它在 IAM 登记的原生地址。
 const iamModelClientId = String.fromEnvironment('IAM_MODEL_CLIENT_ID', defaultValue: 'ruyi-android');
-const iamModelRedirectUri = String.fromEnvironment('IAM_MODEL_REDIRECT_URI', defaultValue: 'com.zl.ruyiai.yuan://iam/callback');
+const iamModelRedirectUri = String.fromEnvironment(
+  'IAM_MODEL_REDIRECT_URI',
+  defaultValue: 'com.zl.ruyiai.yuan://iam/callback',
+);
 
 /// 系统回退（非 iOS 外部浏览器）只认中继那套 dshgo 回调。
 const iamCallbackScheme = 'dshgo';
@@ -248,10 +251,7 @@ class IamAuth {
   String _callbackCode(Uri callback, IamAttempt attempt) {
     final params = callback.queryParameters;
     if (params['error'] case final error? when error.isNotEmpty) {
-      throw IamAuthException(
-        error == 'access_denied' ? IamAuthError.cancelled : IamAuthError.rejected,
-        error,
-      );
+      throw IamAuthException(error == 'access_denied' ? IamAuthError.cancelled : IamAuthError.rejected, error);
     }
     if (params['state'] != attempt.state) throw const IamAuthException(IamAuthError.rejected, 'state');
     final code = params['code'];
@@ -286,7 +286,11 @@ class IamAuth {
         final response = await _send(
           () => _client.post(
             Uri.parse('$iamBase/api/oidc/resource-token'),
-            headers: {'Accept': 'application/json', 'Authorization': 'Bearer $iamToken'},
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $iamToken',
+            },
             body: jsonEncode({'audience': iamResourceAudience, 'scope': scope}),
           ),
         );
@@ -306,7 +310,11 @@ class IamAuth {
     final response = await _send(
       () => _client.post(
         Uri.parse('$aiServerBase/api/v1/auth/desktop/iam-exchange'),
-        headers: {'Accept': 'application/json', 'Authorization': 'Bearer $assertion'},
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $assertion',
+        },
         body: '{}',
       ),
     );
@@ -336,9 +344,8 @@ class IamAuth {
     for (var page = 1; page <= pages && page <= 10; page++) {
       final response = await _send(
         () => _client.get(
-          Uri.parse('$aiServerBase/api/v1/keys').replace(
-            queryParameters: {'status': 'active', 'page': '$page', 'page_size': '100'},
-          ),
+          Uri.parse('$aiServerBase/api/v1/keys')
+              .replace(queryParameters: {'status': 'active', 'page': '$page', 'page_size': '100'}),
           headers: {'Accept': 'application/json', 'Authorization': 'Bearer $aiToken'},
         ),
       );
@@ -355,11 +362,7 @@ class IamAuth {
         if (_string(raw['user_id']) != account.id) continue;
         final value = _string(raw['key']);
         if (value == null || value.isEmpty) continue;
-        return IamKey(
-          id: _string(raw['id']) ?? '',
-          value: value,
-          name: _string(raw['name']),
-        );
+        return IamKey(id: _string(raw['id']) ?? '', value: value, name: _string(raw['name']));
       }
     }
     throw const IamAuthException(IamAuthError.noKey);
@@ -397,11 +400,9 @@ class IamAuth {
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       final response = await request().timeout(_timeout);
-      if (response.statusCode == 401 || response.statusCode == 403) {
-        debugPrint('[iam] http ${response.statusCode} body=${response.body}');
-        throw IamAuthException(IamAuthError.rejected, 'http_${response.statusCode}');
-      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
+        final body = response.body;
+        debugPrint('[iam] http ${response.statusCode} body=${body.length > 300 ? body.substring(0, 300) : body}');
         throw IamAuthException(IamAuthError.rejected, 'http_${response.statusCode}');
       }
       return response;
