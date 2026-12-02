@@ -234,7 +234,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('使用 GitHub 登录'));
     await frames(tester, 3);
-    expect(signInPages, [Uri.parse('https://dsh.r2049.cn/qr/scan/abc')]);
+    expect(signInPages, [Uri.parse('https://ai-relay.thchengtay.com/qr/scan/abc')]);
     expect(opened, isEmpty);
     await tester.tap(find.text('取消'));
     await frames(tester, 3);
