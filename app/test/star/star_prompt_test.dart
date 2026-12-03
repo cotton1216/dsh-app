@@ -846,7 +846,7 @@ void main() {
     });
   });
 
-  group('设置 › 关于 DSH Go', () {
+  group('设置 › 关于如意AI', () {
     testWidgets('给 DSH Go 点个 star opens GitHub and ends the prompt', (tester) async {
       usePhoneSurface(tester);
       final bench = _Bench(tester, MemoryStarStore(_due), TestClock());
@@ -865,7 +865,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '给 DSH Go 点个 star');
+      final row = find.widgetWithText(SettingsTile, '给 DSH Go 项目点个 star（上游）');
       await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(row);

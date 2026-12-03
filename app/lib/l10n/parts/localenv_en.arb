@@ -1,5 +1,5 @@
 {
-  "localEnvChooseTitle": "Where should DSH run?",
+  "localEnvChooseTitle": "Where should Ruyi AI run?",
   "localEnvChooseMessage": "You can change this later in Settings",
   "localEnvThisPhoneDetail": "{storage} MB storage · {memory} MB memory",
   "localEnvThisPhoneDetailShort": "{memory} MB memory while running",

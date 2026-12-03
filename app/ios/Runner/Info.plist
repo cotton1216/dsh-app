@@ -25,7 +25,7 @@
 		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>DSH Go</string>
+	<string>如意AI</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -118,7 +118,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>DSH Go share</string>
+			<string>如意AI 分享</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -137,7 +137,7 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>DSH Go share</string>
+			<string>如意AI 分享</string>
 			<key>UTTypeIdentifier</key>
 			<string>io.github.ccch1mneyyy.dshgo.share</string>
 			<key>UTTypeTagSpecification</key>
@@ -167,9 +167,9 @@
 		<string>_remotepairing._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connects to DSH hosts you choose and, when enabled, this iPhone's local developer service for phone control.</string>
+	<string>Connects to 如意AI hosts you choose and, when enabled, this iPhone's local developer service for phone control.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Takes photos to send to DSH as attachments.</string>
+	<string>Takes photos to send to 如意AI as attachments.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Reads or changes reminders when you approve a request from the on-device engine.</string>
 	<key>NSRemindersUsageDescription</key>
@@ -187,7 +187,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Picks images to send to DSH as attachments.</string>
+	<string>Picks images to send to 如意AI as attachments.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves generated images to your photo library.</string>
 </dict>

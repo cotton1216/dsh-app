@@ -157,6 +157,8 @@ flutter:
           weight: 700
 
   assets:
+    # The Ruyi AI brand mark (see lib/ui/shell/brand_mark.dart).
+    - assets/brand/ruyi.png
     - assets/licenses/streaming-asr-model-APACHE-2.0.txt
     # Full upstream WebRTC Android release notices, shown by LicenseRegistry.
     - assets/licenses/webrtc-150.7871.04.md

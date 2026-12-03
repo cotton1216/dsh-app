@@ -50,7 +50,7 @@
   "featuresPresetStandardDescription": "Code, files, and research for most tasks",
   "featuresPresetPtcDescription": "Batch tool calls, then filter, analyze, and summarize",
   "featuresPresetMinimalDescription": "Terminal and image viewing only, for testing and comparison",
-  "featuresPresetCreatorDescription": "Have the agent write plugins to customize DSH",
+  "featuresPresetCreatorDescription": "Have the agent write plugins to customize Ruyi AI",
   "featuresHostUnreachable": "Can’t connect to “{name}”",
   "featuresHostConnecting": "Connecting to “{name}”…",
   "featuresJobs": "Background jobs",
