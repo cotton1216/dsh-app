@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 void main() {
   group('authorize', () {
     test('uses the app client, the dshgo callback and PKCE S256', () {
-      final attempt = newIamAttempt();
+      final attempt = newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback');
       final uri = iamAuthorizeUri(attempt);
       expect(uri.path, '/iam/api/oidc/authorize');
       expect(uri.queryParameters['client_id'], 'dsh-remote-mobile');
@@ -21,7 +21,10 @@ void main() {
     });
 
     test('prompt=none is used for the second, model-side authorization', () {
-      final uri = iamAuthorizeUri(newIamAttempt(), prompt: 'none');
+      final uri = iamAuthorizeUri(
+        newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback'),
+        prompt: 'none',
+      );
       expect(uri.queryParameters['prompt'], 'none');
     });
   });
@@ -45,13 +48,11 @@ void main() {
       final attempt = IamAttempt(
         state: 'state',
         verifier: 'relay-verifier',
+        clientId: 'dsh-remote-mobile',
         redirectUri: 'dshgo://auth/callback',
         nonce: 'relay-nonce',
       );
-      final result = await auth.finishRelay(
-        Uri.parse('dshgo://auth/callback?code=relay-code&state=state'),
-        attempt,
-      );
+      final result = await auth.finishRelay(Uri.parse('dshgo://auth/callback?code=relay-code&state=state'), attempt);
       expect(result.token, 'relay-account-token');
       expect(result.account, 'iam:abc');
     });
@@ -102,7 +103,9 @@ void main() {
                   {'id': 'deepseek-chat'},
                   {
                     'id': 'vision-model',
-                    'architecture': {'input_modalities': ['text', 'image']},
+                    'architecture': {
+                      'input_modalities': ['text', 'image'],
+                    },
                     'max_tokens': 4096,
                   },
                   {'id': ''},
@@ -114,11 +117,8 @@ void main() {
         }),
       );
       addTearDown(auth.close);
-      final attempt = newIamAttempt();
-      final result = await auth.finish(
-        Uri.parse('dshgo://auth/callback?code=code-1&state=${attempt.state}'),
-        attempt,
-      );
+      final attempt = newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback');
+      final result = await auth.finish(Uri.parse('dshgo://auth/callback?code=code-1&state=${attempt.state}'), attempt);
 
       expect(result.account.id, '7');
       expect(result.account.label, '张三');
@@ -175,18 +175,15 @@ void main() {
         }),
       );
       addTearDown(auth.close);
-      final attempt = newIamAttempt();
-      await auth.finish(
-        Uri.parse('dshgo://auth/callback?code=code-1&state=${attempt.state}'),
-        attempt,
-      );
+      final attempt = newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback');
+      await auth.finish(Uri.parse('dshgo://auth/callback?code=code-1&state=${attempt.state}'), attempt);
       expect(scopeCalls, 2);
     });
 
     test('an error callback is a cancellation, a wrong state is rejected', () async {
       final auth = IamAuth(client: MockClient((_) async => http.Response('{}', 500)));
       addTearDown(auth.close);
-      final attempt = newIamAttempt();
+      final attempt = newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback');
       await expectLater(
         auth.finish(Uri.parse('dshgo://auth/callback?error=access_denied'), attempt),
         throwsA(isA<IamAuthException>().having((e) => e.error, 'error', IamAuthError.cancelled)),
@@ -228,7 +225,7 @@ void main() {
         }),
       );
       addTearDown(auth.close);
-      final attempt = newIamAttempt();
+      final attempt = newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback');
       await expectLater(
         auth.finish(Uri.parse('dshgo://auth/callback?code=x&state=${attempt.state}'), attempt),
         throwsA(isA<IamAuthException>().having((e) => e.error, 'error', IamAuthError.noKey)),
@@ -237,8 +234,5 @@ void main() {
   });
 }
 
-http.Response _json(Object body) => http.Response(
-  jsonEncode(body),
-  200,
-  headers: const {'content-type': 'application/json; charset=utf-8'},
-);
+http.Response _json(Object body) =>
+    http.Response(jsonEncode(body), 200, headers: const {'content-type': 'application/json; charset=utf-8'});
