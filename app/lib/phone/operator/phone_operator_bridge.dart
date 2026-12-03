@@ -56,6 +56,8 @@ class PhoneOperatorBridge {
         hint = args['hint'],
         background = args.containsKey('background') ? args['background'] : false,
         milliseconds = args['deadlineRemainingMs'];
+    // Captured with the native owner. Old hosts can still run, but their receipts cannot be joined to a trace.
+    final traceProcessId = args['traceProcessId'] is String ? args['traceProcessId'] as String : null;
     if (session is! String ||
         taskId is! int ||
         taskId <= 0 ||
@@ -67,12 +69,17 @@ class PhoneOperatorBridge {
     }
     if (!_attached || _tasks.containsKey(id)) throw StateError('operator invocation is not available');
     final initial = _output(args['initialOutput']);
-    var observation = initial.readRestricted ? '' : initial.text;
+    var observation = initial.readRestricted ? '' : initial.screenBody;
+    final notice = initial.screenNotice;
+    final startupNotice = notice == null ? '' : '\n$notice';
     var enteredLoop = false;
     Map<String, Object> stoppedHandoff() {
       // The initial observation may require a full read, but it never dispatches a UI action.
       // l10n:keep-begin agent handoff
-      return {'text': '目标：$goal\n步骤及结果：尚无已确认动作。\n停在：本次快档调用已中止。\n最后确认的读屏资料：\n$observation', 'isError': false};
+      return {
+        'text': '目标：$goal\n步骤及结果：尚无已确认动作。\n停在：本次快档调用已中止。$startupNotice\n最后确认的读屏资料：\n$observation',
+        'isError': false,
+      };
       // l10n:keep-end
     }
 
@@ -215,7 +222,7 @@ class PhoneOperatorBridge {
             requestId: '$id/${++requestOrdinal}',
             nativeTaskId: taskId,
             now: requestLog.now,
-            onReceipt: requestLog.record,
+            onReceipt: (receipt) => requestLog.record(receipt, traceProcessId: traceProcessId),
             onSend: launch?.modelSent,
           );
         },
@@ -237,8 +244,11 @@ class PhoneOperatorBridge {
       // If the loop failed to produce a valid handoff, native retains its confirmed steps and last screen.
       if (enteredLoop) throw StateError('phone operator did not return a result');
       if (task.isCancelled) return stoppedHandoff();
-      // l10n:keep agent startup failure
-      return {'text': '快档启动失败，请用单步工具。\n目标：$goal\n步骤及结果：尚无已确认动作。\n最后确认的读屏资料：\n$observation', 'isError': true};
+      return {
+        // l10n:keep agent startup failure
+        'text': '快档启动失败，请用单步工具。$startupNotice\n目标：$goal\n步骤及结果：尚无已确认动作。\n最后确认的读屏资料：\n$observation',
+        'isError': true,
+      };
     } finally {
       timer.cancel();
       connection.close();
@@ -268,7 +278,9 @@ class PhoneOperatorBridge {
       userInterjected: raw['userInterjected'] == true,
       postScreenConfirmed: raw['postScreenConfirmed'] == true,
       readRestricted: raw['readRestricted'] == true,
+      sensitiveWriteAcknowledged: raw['sensitiveWriteAcknowledged'] == true,
       targetSensitive: targetSensitivity && raw['targetSensitive'] is bool ? raw['targetSensitive'] as bool : null,
+      expectMetAtDispatch: raw['expectMetAtDispatch'] is bool ? raw['expectMetAtDispatch'] as bool : null,
       image: raw['image'] as Uint8List?,
       imageMime: raw['imageMime'] as String?,
     );

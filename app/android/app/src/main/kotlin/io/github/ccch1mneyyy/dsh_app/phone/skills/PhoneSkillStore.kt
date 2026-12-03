@@ -7,6 +7,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import java.nio.file.DirectoryIteratorException
 import java.nio.file.DirectoryNotEmptyException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -51,28 +52,36 @@ internal class PhoneSkillStore(
             "previousScript" to previousScript, "statusOnly" to statusOnly)
     }
 
-    fun knowledge(packageName: String): Map<String, Any?> = mapOf("version" to 1, "package" to packageName,
-        "groups" to readKnowledge()[packageName].orEmpty().map(PhoneSkillPageKnowledge.Group::toMap))
+    fun knowledge(packageName: String): Map<String, Any?> = readKnowledge().let {
+        mapOf("version" to 2, "package" to packageName,
+            "groups" to it.apps[packageName].orEmpty().map(PhoneSkillPageKnowledge.Group::toMap),
+            "closedControls" to it.closedControls[packageName].orEmpty())
+    }
 
-    fun rememberKnowledge(observed: Map<String, List<PhoneSkillPageKnowledge.Group>>) {
-        if (observed.values.all { it.isEmpty() }) return
+    fun rememberKnowledge(observed: Map<String, List<PhoneSkillPageKnowledge.Group>>,
+        closedControls: Map<String, List<String>> = emptyMap()) {
+        if (observed.values.all { it.isEmpty() } && closedControls.values.all { it.isEmpty() }) return
         val old = readKnowledge()
-        val next = old.toMutableMap()
+        val apps = old.apps.toMutableMap()
         for ((pkg, groups) in observed) if (groups.isNotEmpty())
-            next[pkg] = PhoneSkillPageKnowledge.normalized(old[pkg].orEmpty() + groups)
+            apps[pkg] = PhoneSkillPageKnowledge.normalized(old.apps[pkg].orEmpty() + groups)
+        val controls = old.closedControls.toMutableMap()
+        for ((pkg, labels) in closedControls) if (labels.isNotEmpty())
+            controls[pkg] = PhoneSkillPageKnowledge.normalizedControls(old.closedControls[pkg].orEmpty() + labels)
+        val next = PhoneSkillPageKnowledge.Knowledge(apps, controls)
         if (next == old) return
-        val encoded = Json.write(PhoneSkillPageKnowledge.document(next))
+        val encoded = Json.write(PhoneSkillPageKnowledge.document(next.apps, next.closedControls))
         if (encoded.toByteArray(Charsets.UTF_8).size > PhoneSkillPageKnowledge.MAX_BYTES)
             throw PhoneSkillProblem("limit", "Page knowledge is full.")
         directory(privateRoot)
         atomic(knowledgeFile, encoded)
     }
 
-    private fun readKnowledge(): Map<String, List<PhoneSkillPageKnowledge.Group>> {
-        if (!Files.exists(privateRoot, NOFOLLOW_LINKS)) return emptyMap()
+    private fun readKnowledge(): PhoneSkillPageKnowledge.Knowledge {
+        if (!Files.exists(privateRoot, NOFOLLOW_LINKS)) return PhoneSkillPageKnowledge.Knowledge()
         if (!Files.isDirectory(privateRoot, NOFOLLOW_LINKS)) invalidSkill("Invalid page knowledge directory.")
         val path = knowledgeFile
-        if (!Files.exists(path, NOFOLLOW_LINKS)) return emptyMap()
+        if (!Files.exists(path, NOFOLLOW_LINKS)) return PhoneSkillPageKnowledge.Knowledge()
         if (!Files.isRegularFile(path, NOFOLLOW_LINKS)) invalidSkill("Invalid page knowledge file.")
         val bytes = ByteBuffer.allocate(PhoneSkillPageKnowledge.MAX_BYTES + 1)
         FileChannel.open(path, READ, NOFOLLOW_LINKS).use { channel ->
@@ -186,9 +195,44 @@ internal class PhoneSkillStore(
             status = old.status.copy(needsRelearn = script != null && old.status.needsRelearn)), hash, scriptHash(old.script)))
     }
 
+    fun removeScript(name: String): PhoneSkillSaved = changeScript(existing(name), null)
+
+    fun renameScriptParameter(name: String, parameter: String, newName: String): PhoneSkillSaved {
+        val old = existing(name)
+        val source = old.script ?: invalidSkill("This skill has no replay script.")
+        val renamed = try { PhoneSkillScript.parse(source).renameParameter(parameter, newName) }
+        catch (_: IllegalArgumentException) { invalidSkill("Invalid replay script or parameter name.") }
+        return changeScript(old, renamed.toMap())
+    }
+
+    private fun changeScript(old: Record, script: Map<String, Any?>?): PhoneSkillSaved {
+        val current = saved(old)
+        val bodyHash = guestHash(old.name)
+        val previousScript = scriptHash(old.script)
+        if (bodyHash != current.fingerprint || guestHash(old.name, "script.json") != previousScript) changedSkill()
+        if (script == old.script) return current
+        return saved(commit(old.copy(script = script, updated = now(), versions = archive(old),
+            status = old.status.copy(needsRelearn = script != null && old.status.needsRelearn)), bodyHash, previousScript))
+    }
+
     fun setEnabled(name: String, on: Boolean): PhoneSkillSaved {
         val old = existing(name)
         return changeStatus(old, old.status.enable(on))
+    }
+
+    /** Replace only a proven program, after its original use and any natural use were scored. */
+    fun repairScript(read: PhoneSkillReadStamp, script: PhoneSkillScript): PhoneSkillSaved {
+        val old = existing(read.name)
+        val current = saved(old)
+        if (current.readFingerprint != read.fingerprint) changedSkill()
+        val previous = old.script?.let { PhoneSkillScript.parse(it) } ?: changedSkill()
+        if (previous.revision == Int.MAX_VALUE || script.revision != previous.revision + 1) changedSkill()
+        val bodyHash = guestHash(read.name)
+        val previousScript = scriptHash(old.script)
+        if (bodyHash != current.fingerprint || guestHash(read.name, "script.json") != previousScript) changedSkill()
+        return saved(commit(old.copy(script = script.toMap(), status = old.status.copy(needsRelearn = false),
+            updated = now(), versions = archive(old)),
+            bodyHash, previousScript))
     }
 
     fun record(name: String, outcome: String, expectedDocument: PhoneSkillDocument? = null,
@@ -222,7 +266,7 @@ internal class PhoneSkillStore(
         val rest = old.copy(versions = old.versions.drop(1))
         val hash = guestHash(name)
         if (hash != null && hash != old.body?.let(::skillFingerprint)) changedSkill()
-        return saved(commit(rest.copy(body = body, script = version.script, updated = now(), versions = archive(rest),
+        return saved(commit(rest.copy(body = body, script = version.script, updated = now(), versions = archive(rest, after = version.at),
             status = old.status.copy(needsRelearn = false)), hash, scriptHash(old.script), stateBeforeCommit = true))
     }
 
@@ -297,9 +341,9 @@ internal class PhoneSkillStore(
 
     private fun existing(name: String) = load(name)?.takeIf { it.body != null } ?: changedSkill()
 
-    private fun archive(old: Record?): List<Version> {
+    private fun archive(old: Record?, after: Long = old?.versions?.firstOrNull()?.at ?: -1): List<Version> {
         if (old?.body == null) return old?.versions.orEmpty()
-        val at = maxOf(now(), (old.versions.firstOrNull()?.at ?: -1) + 1)
+        val at = maxOf(now(), after + 1)
         return (listOf(Version(at, old.body, old.script)) + old.versions).take(5)
     }
 
@@ -403,8 +447,9 @@ internal class PhoneSkillStore(
             return false
         }
         val archive = skills.resolve(".archive")
-        if (record.versions.isNotEmpty() || Files.exists(archive.resolve(record.name), NOFOLLOW_LINKS)) {
-            val versionsDir = directory(directory(archive).resolve(record.name))
+        val versionsDir = if (record.versions.isNotEmpty() || Files.exists(archive.resolve(record.name), NOFOLLOW_LINKS))
+            directory(directory(archive).resolve(record.name)) else null
+        if (versionsDir != null) {
             for (version in record.versions) {
                 val path = versionsDir.resolve(version.at.toString() + ".md")
                 if (!Files.isRegularFile(path, NOFOLLOW_LINKS) || fileHash(path) != skillFingerprint(version.body))
@@ -413,17 +458,6 @@ internal class PhoneSkillStore(
                 if (version.script == null) Files.deleteIfExists(scriptPath)
                 else if (!Files.isRegularFile(scriptPath, NOFOLLOW_LINKS) || fileHash(scriptPath) != scriptHash(version.script))
                     atomic(scriptPath, Json.write(version.script))
-            }
-            val retained = record.versions.map { it.at }
-            for (path in children(versionsDir)) {
-                val file = path.fileName.toString()
-                val at = when {
-                    file.endsWith(".md") -> file.removeSuffix(".md").toLongOrNull()
-                    file.endsWith(".script.json") -> file.removeSuffix(".script.json").toLongOrNull()
-                    else -> null
-                }
-                if (at != null && at !in retained)
-                    Files.delete(path)
             }
         }
         if (record.body == null) {
@@ -440,6 +474,27 @@ internal class PhoneSkillStore(
             }
         }
         finish(record, pending)
+        // Prune expired mirrors only after the new private record has committed.
+        if (versionsDir != null) {
+            try {
+                val retained = record.versions.map { it.at }
+                for (path in children(versionsDir)) {
+                    val file = path.fileName.toString()
+                    val at = when {
+                        file.endsWith(".md") -> file.removeSuffix(".md").toLongOrNull()
+                        file.endsWith(".script.json") -> file.removeSuffix(".script.json").toLongOrNull()
+                        else -> null
+                    }
+                    if (at != null && at !in retained)
+                        Files.delete(path)
+                }
+            } catch (_: IOException) {
+                // Cleanup must not report a committed restore as failed. Later ordinary
+                // publications can prune these extra mirrors after the obstacle is removed.
+            } catch (_: DirectoryIteratorException) {
+                // Directory iteration wraps its I/O failures; defer this cleanup too.
+            }
+        }
         return true
     }
 

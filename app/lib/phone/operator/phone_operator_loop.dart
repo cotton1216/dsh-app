@@ -7,9 +7,18 @@ import 'phone_operator_stream.dart';
 import 'phone_operator_prelaunch.dart';
 
 class PhoneOperatorCancellation {
-  bool _cancelled = false;
-  bool get isCancelled => _cancelled;
+  PhoneOperatorCancellation() : _deadlineReached = null;
+  PhoneOperatorCancellation._round(this._deadlineReached);
+
+  final bool Function()? _deadlineReached;
   final _listeners = <void Function()>{};
+  bool _cancelled = false;
+
+  bool get isCancelled {
+    // Synchronous request preparation can outlast the deadline before its timer gets a turn.
+    if (!_cancelled && (_deadlineReached?.call() ?? false)) cancel();
+    return _cancelled;
+  }
 
   void Function() onCancel(void Function() listener) {
     if (isCancelled) {
@@ -21,7 +30,7 @@ class PhoneOperatorCancellation {
   }
 
   void cancel() {
-    if (isCancelled) return;
+    if (_cancelled) return;
     _cancelled = true;
     final listeners = _listeners.toList();
     _listeners.clear();
@@ -53,6 +62,7 @@ class PhoneOperatorStepResult {
     this.replanAfterOpen = false,
     this.data,
     this.withholdCollected = false,
+    this.sourceReadDenied = false,
     this.actionConfirmed = false,
     this.effectUnverified = false,
   });
@@ -71,6 +81,9 @@ class PhoneOperatorStepResult {
 
   /// This native receipt restricted disclosure before cancellation or an interjection took precedence.
   final bool withholdCollected;
+
+  /// A native RUN withdrew source data or a SCREEN refused disclosure. Omit old details from this handoff or replan.
+  final bool sourceReadDenied;
 
   /// The model must see this post-open frame before choosing another action.
   final bool replanAfterOpen;
@@ -175,7 +188,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
   try {
     while (true) {
       if (interrupted() case final reason?) return handoff(reason);
-      final round = PhoneOperatorCancellation();
+      final round = PhoneOperatorCancellation._round(() => readTime() >= deadline);
       StreamIterator<PhoneOperatorCommand>? commands;
       final unlink = task.onCancel(round.cancel);
       try {
@@ -187,8 +200,11 @@ Future<PhoneOperatorResult> runPhoneOperator({
           final observation = await observeForRequest(before, task);
           if (observation != null) {
             // The capture has its own numbered targets. Its pixels never enter screen history.
-            context.replaceCurrent(observation.screen);
-            if (observation.withholdCollected) context.withholdCollections();
+            context.replaceCurrent(
+              observation.screen,
+              sourceReadDenied: observation.sourceReadDenied,
+              withholdCollected: observation.withholdCollected,
+            );
             if (observation.outcome != PhoneOperatorOutcome.done) {
               final reason = interrupted();
               return handoff([?reason, if (observation.detail.isNotEmpty) observation.detail].join('\n'));
@@ -214,6 +230,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
                     'open ${launch.app.package} → ${result.outcome.name} ${result.detail}'.trimRight(),
                     reusedBaseline ? context.current : result.screen,
                     withholdCollected: result.withholdCollected,
+                    receipt: 'open → ${result.outcome.name}',
                   );
                   if (result.outcome == PhoneOperatorOutcome.stopped && result.detail.isNotEmpty) {
                     openStopNotice = result.detail;
@@ -229,8 +246,10 @@ Future<PhoneOperatorResult> runPhoneOperator({
         while (!task.isCancelled && await commands.moveNext()) {
           if (interrupted() case final reason?) return handoff(reason);
           switch (commands.current) {
-            case PhoneOperatorFinish(:final evidence):
-              final verified = context.current.verifyEvidence(evidence);
+            case PhoneOperatorFinish(:final evidence, :final ignoreRowNumber):
+              final verified = ignoreRowNumber
+                  ? context.current.verifyEvidenceRows(evidence)
+                  : context.current.verifyEvidence(evidence);
               if (verified == null) return handoff('当前屏幕缺少完成证据'); // l10n:keep
               return PhoneOperatorResult._(true, '', verified, context);
             case PhoneOperatorHandoff(:final reason):
@@ -257,7 +276,14 @@ Future<PhoneOperatorResult> runPhoneOperator({
                 context.confirmedActions.add(step.action);
               }
               final summary = _summary(step, result);
-              context.record(summary, result.screen, data: result.data, withholdCollected: result.withholdCollected);
+              context.record(
+                summary,
+                result.screen,
+                data: result.data,
+                withholdCollected: result.withholdCollected,
+                sourceReadDenied: result.sourceReadDenied,
+                receipt: _summary(step, result, receiptOnly: true),
+              );
               if (interrupted() case final reason?) {
                 // A native interjection can arrive in the final receipt after cancellation.
                 return handoff(
@@ -285,6 +311,9 @@ Future<PhoneOperatorResult> runPhoneOperator({
                 case PhoneOperatorOutcome.skipped:
                   break;
                 default:
+                  if (result.outcome == PhoneOperatorOutcome.sensitive && result.actionConfirmed) {
+                    return handoff('${result.outcome.name} · $summary');
+                  }
                   return handoff(summary);
               }
               // A missing optional target or cached lookup is not another observation.
@@ -317,13 +346,15 @@ Future<PhoneOperatorResult> runPhoneOperator({
 }
 
 // Only selector/operation metadata belongs in history. Text typed into an app stays out.
-String _summary(PhoneOperatorStep step, PhoneOperatorStepResult result) {
-  final target = step.json['on'] ?? step.json['app'] ?? step.json['key'] ?? step.json['dir'];
+String _summary(PhoneOperatorStep step, PhoneOperatorStepResult result, {bool receiptOnly = false}) {
+  final target = receiptOnly || result.sourceReadDenied
+      ? null
+      : step.json['on'] ?? step.json['app'] ?? step.json['key'] ?? step.json['dir'];
   final outcome = result.effectUnverified
       ? 'acknowledged'
       : (result.actionConfirmed ? PhoneOperatorOutcome.done : result.outcome).name;
   return '${step.action}${target == null ? '' : ' ${jsonEncode(target)}'} → $outcome'
-      '${result.detail.isEmpty ? '' : ' ${result.detail}'}';
+      '${receiptOnly || result.detail.isEmpty ? '' : ' ${result.detail}'}';
 }
 
 bool _hasLiteralReadCondition(PhoneOperatorStep step) {

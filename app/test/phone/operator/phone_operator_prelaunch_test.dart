@@ -89,6 +89,64 @@ class Fixture {
 }
 
 void main() {
+  test('an attested complete background detail frame releases the buffered key without another read', () async {
+    // Matches BackgroundCompactCompletenessTest's real detailed renderer rows and coordinates.
+    const detail = '屏幕 b2 · 后台屏 · Maps · 竖屏 · 键盘收起 · 共 5 项\n中部\n'
+        '  [1] 按钮 Item 1 @[0,10,100,20]\n'
+        '  [2] 按钮 Item 2 @[0,20,100,30]\n'
+        '  [3] 按钮 Item 3 @[0,30,100,40]\n'
+        '  [4] 按钮 Item 4 @[0,40,100,50]\n'
+        '  [5] 按钮 Item 5 @[0,50,100,60]';
+    for (final (status, complete) in [
+      ('\n（树扫描完整；已读元素全列出）', true),
+      ('', false), // Old detail has no positive scan/serialization evidence.
+      ('\n（树扫描未知；已读元素省略数未知）', false),
+      ('\n（树扫描未完整；已读元素全列出）\n（控件树扫描未完整结束；未读取的节点数量未知）', false),
+      ('\n（树扫描完整；另有 3 项已读元素未列出）\n（本次已读取的元素中另有 3 项未列出；未列出的元素没有可用编号）', false),
+    ]) {
+      final task = PhoneOperatorCancellation();
+      final calls = <String>[];
+      final initial = PhoneOperatorScreen('屏幕 b1 · 后台屏 · 竖屏 · 键盘收起 · 共 0 项');
+      final opened = '$detail$status';
+      final adapter = PhoneOperatorLegacy(
+        supportsRun: true,
+        call: (name, args) async {
+          calls.add(name);
+          if (name == 'open') {
+            expect(args, {'app': 'org.dsh.maps', 'background': true});
+            return PhoneOperatorToolOutput(opened, openedPackage: 'org.dsh.maps');
+          }
+          expect(name, 'run');
+          expect(args, {'screen': 'background', 'steps': [{'do': 'key', 'key': 'back'}]});
+          return nativePlan('key', opened.replaceFirst('b2', 'b3'));
+        },
+      );
+      final launch = PhoneOperatorPrelaunch((
+        label: 'Maps',
+        package: 'org.dsh.maps',
+      ), () => adapter.openForPlan('org.dsh.maps', initial, task, background: true));
+      var requests = 0;
+      final result = await runPhoneOperator(
+        goal: '打开后台地图后返回',
+        initialScreen: initial,
+        maxSteps: 3,
+        timeBudget: const Duration(seconds: 5),
+        cancellation: task,
+        prelaunch: launch,
+        execute: adapter.execute,
+        request: (_, _, _) async* {
+          requests++;
+          launch.modelSent();
+          yield '{"do":"key","key":"back"}\n{"handoff":"核对结果"}\n';
+        },
+      );
+      expect(calls, complete ? ['open', 'run'] : ['open']);
+      expect(requests, 1);
+      expect(result.confirmedActions, complete ? ['open', 'key'] : isEmpty);
+      if (complete) expect(result.reason, '核对结果');
+    }
+  });
+
   for (final afterFirst in [false, true]) {
     test(
       'prelaunch cancellation closes a silent stream ${afterFirst ? 'between commands' : 'before its first command'}',
@@ -280,6 +338,8 @@ void main() {
       'Open Maps to search for cafés later',
       'Open Maps to search for cafés tomorrow',
       'Open Maps to search for cafés next week',
+      'Open Maps to search for cafés _next week_',
+      'Open Maps to search for cafés __NEXT WEEK__',
       '打开微信搜索咖啡 下周执行',
       '打开微信搜索咖啡（稍后）',
       '打开微信搜索咖啡（晚点）',
@@ -291,6 +351,9 @@ void main() {
     for (final goal in [
       'Open Maps to search for "later"',
       'Open Maps to search for "next week"',
+      'Open Maps to search for "_next week_"',
+      'Open Maps to search for authors of _next weekend_',
+      'Open Maps to search for tag foo_next week_bar',
       '打开微信搜索“下周”',
       '打开微信搜索“稍后”',
       'Open Maps to search for "cafés (wait for my go-ahead to open Maps)"',
@@ -312,7 +375,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(f.calls, ['open']);
       f.release.complete(const PhoneOperatorToolOutput(after, openedPackage: 'com.tencent.mm'));
-      await f.tapped.future;
+      await Future.any<void>([
+        f.tapped.future,
+        future.then<void>((r) => fail('Operator exited before tap: ${r.reason}')),
+      ]);
       expect(f.calls, ['open', 'run']);
       expect(f.server.isClosed, isFalse);
       f.server.add('{"done":true,"evidence":["[1] 文本 已到达"]}\n');

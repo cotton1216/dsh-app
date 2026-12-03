@@ -14,8 +14,9 @@ final class PhoneOperatorStep extends PhoneOperatorCommand {
 }
 
 final class PhoneOperatorFinish extends PhoneOperatorCommand {
-  const PhoneOperatorFinish(this.evidence);
+  const PhoneOperatorFinish(this.evidence, {this.ignoreRowNumber = false});
   final List<String> evidence;
+  final bool ignoreRowNumber;
 }
 
 final class PhoneOperatorHandoff extends PhoneOperatorCommand {
@@ -30,7 +31,7 @@ const _actionFields = <String, Set<String>>{
   'scroll': {'dir', 'on'},
   'key': {'key'},
   'wait': {'until'},
-  'collect': {'on', 'max_pages'},
+  'collect': {'on', 'max_pages', 'until'},
   'read': {},
 };
 
@@ -55,14 +56,15 @@ final class PhoneOperatorPlanReader {
   PhoneOperatorCommand read(Object? value) {
     final json = _object(value);
     if (json.containsKey('done')) {
-      _fields(json, const {'done', 'evidence'});
-      final lines = json['evidence'];
+      final field = json.containsKey('evidence_rows') ? 'evidence_rows' : 'evidence';
+      _fields(json, {'done', field});
+      final lines = json[field];
       if (json['done'] != true || lines is! List || lines.isEmpty) throw const FormatException('invalid completion');
       final evidence = [for (final line in lines) _string(line, maxTextChars)];
       if (evidence.any((line) => line.contains(RegExp(r'[\r\n]')))) {
         throw const FormatException('expected evidence lines');
       }
-      return PhoneOperatorFinish(List.unmodifiable(evidence));
+      return PhoneOperatorFinish(List.unmodifiable(evidence), ignoreRowNumber: field == 'evidence_rows');
     }
     if (json.containsKey('handoff')) {
       _fields(json, const {'handoff'});
@@ -107,6 +109,7 @@ final class PhoneOperatorPlanReader {
       case 'collect':
         if (!json.containsKey('on')) throw const FormatException('collect requires a list');
         if (json.containsKey('max_pages')) _integer(json['max_pages'], 1, 30);
+        if (json.containsKey('until')) _string(json['until'], 2000, empty: true);
     }
     return PhoneOperatorStep._(action, Map.unmodifiable(json));
   }

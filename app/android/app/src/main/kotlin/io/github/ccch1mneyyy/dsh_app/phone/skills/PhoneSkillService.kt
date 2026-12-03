@@ -29,6 +29,9 @@ internal class PhoneSkillService(
         "skills.discard" -> { store.discard(args.string("draftId")); emptyMap() }
         "skills.save" -> store.save(args.string("name"), args.optionalString("display"),
             args.optionalString("description"), args.optionalString("whenToUse"), args.sections("sections")).toMap()
+        "skills.removeScript" -> store.removeScript(args.string("name")).toMap()
+        "skills.renameScriptParameter" -> store.renameScriptParameter(args.string("name"), args.string("parameter"),
+            args.string("newName")).toMap()
         "skills.setEnabled" -> store.setEnabled(args.string("name"), args["on"] as? Boolean ?: invalidSkill("on")).toMap()
         "skills.restore" -> store.restore(args.string("name")).toMap()
         "skills.delete" -> { store.delete(args.string("name")); emptyMap() }
@@ -76,16 +79,27 @@ internal class PhoneSkillService(
                 val completed = drained ?: return emptyMap()
                 // These actions belong to exact prepared scripts, including uncertain accounting.
                 // Keep their followed identity; clearing it would incorrectly create another draft.
-                if (completed.replayOnly) return emptyMap()
+                // Uncovered app opens alone do not count as natural use or start a new draft,
+                // even when the replay turn meets the learning threshold. Ordinary opens
+                // without a replay keep the normal draft path below.
+                if (completed.replayOnly) {
+                    repairTerminal(completed, store, args["draft"] == true)
+                    return emptyMap()
+                }
                 val followed = completed.followed
                 if (followed != null) {
-                    if (!completed.hasNaturalUse) return emptyMap()
+                    if (!completed.hasNaturalUse) {
+                        repairTerminal(completed, store, args["draft"] == true)
+                        return emptyMap()
+                    }
                     val result = store.record(followed.name, completed.outcome, followed, completed.followedFingerprint)
                     result.change?.let { change -> event(mapOf("type" to "skillOutcome", "name" to followed.name,
                         "display" to followed.display, "state" to result.skill.status.state, "change" to change,
                         "from" to completed.from.toMap())) }
+                    repairTerminal(completed, store, args["draft"] == true)
                     return emptyMap()
                 }
+                if (repairTerminal(completed, store, args["draft"] == true)) return emptyMap()
                 if (completed.ambiguous || completed.outcome != "ok" || args["draft"] != true || !learn() ||
                     !completed.trace.canLearn) return emptyMap()
                 val listing = store.list()
@@ -118,8 +132,27 @@ internal class PhoneSkillService(
         }
     }
 
-    private fun rememberKnowledge(completed: PhoneSkillRuns.Drained, store: PhoneSkillStore): String? {
+    private fun repairTerminal(completed: PhoneSkillRuns.Drained, store: PhoneSkillStore, draft: Boolean): Boolean {
+        val repair = completed.repair ?: return false
+        // The original worker may confirm the miss after drain. Do not snapshot this bit at drain,
+        // and do not consult task.isCurrent after normal successful task completion.
+        if (!draft || !learn() || completed.ambiguous || !repair.use.accountingConfirmed) return true
+        val script = PhoneSkillScriptCompiler.compileRepair(completed.trace, repair.original,
+            repair.plans, currentApps(repair.apps.toSet())) ?: return false
+        try {
+            store.repairScript(repair.use.read, script)
+        } catch (_: PhoneSkillProblem) {
+            // The approved pair changed while this task ran. Keep the task's original accounting.
+        } catch (_: IOException) {
+            // Publication may have committed before its mirror failed. Never retry this write.
+        }
+        return true
+    }
+
+    private fun rememberKnowledge(completed: PhoneSkillRuns.Drained, store: PhoneSkillStore): String? = try {
         val observed = mutableMapOf<String, MutableList<PhoneSkillPageKnowledge.Group>>()
+        val closedControls = mutableMapOf<String, MutableList<String>>()
+        val limited = completed.plans.any { it.knowledgeLimited }
         for (record in completed.plans) {
             val receipts = record.result.steps.associateBy { it.step }
             for ((index, step) in checkNotNull(record.script).steps.withIndex()) {
@@ -127,13 +160,20 @@ internal class PhoneSkillService(
                 val group = PhoneSkillPageKnowledge.project(record.screen.name.lowercase(), step["expect"]) ?: continue
                 observed.getOrPut(pkg) { mutableListOf() } += group
             }
+            if (!limited) for (control in record.closedControls) {
+                val dispatch = completed.trace.steps.getOrNull(control.traceIndex) ?: continue
+                if (dispatch.action != PhoneTaskTrace.Action.TAP || dispatch.receipt != PhoneTaskTrace.Receipt.RETURNED_OK ||
+                    dispatch.screen != record.screen || dispatch.packageName != control.packageName) continue
+                closedControls.getOrPut(control.packageName) { mutableListOf() } += control.label
+            }
         }
-        return try {
-            store.rememberKnowledge(observed)
-            null
-        } catch (problem: PhoneSkillProblem) { problem.code
-        } catch (_: IOException) { "io" }
-    }
+        // A limit in the optional close table does not discard this task's valid page groups.
+        store.rememberKnowledge(observed, closedControls)
+        if (limited) "limit" else null
+    } catch (problem: PhoneSkillProblem) { problem.code
+    } catch (_: IOException) { "io"
+    } catch (_: IllegalArgumentException) { "invalid"
+    } catch (_: IllegalStateException) { "invalid" }
 
     private fun row(skill: PhoneSkillSaved) = skill.toMap(false) + mapOf(
         "fingerprint" to skill.fingerprint, "readFingerprint" to skill.readFingerprint)

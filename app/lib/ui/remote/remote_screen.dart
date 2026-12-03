@@ -363,9 +363,9 @@ class _ActiveCard extends ConsumerWidget {
               : needsSettings
               ? (
                   l10n.remoteHostSettings,
-                  () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => SshHostFormPage(existing: ssh)),
-                  ),
+                  () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => SshHostFormPage(existing: ssh))),
                 )
               : needsTrust
               ? (
@@ -384,7 +384,7 @@ class _ActiveCard extends ConsumerWidget {
       footer = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (footer != null) footer,
+          ?footer,
           Align(
             alignment: Alignment.centerRight,
             child: Padding(
