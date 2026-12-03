@@ -28,8 +28,8 @@
       }
     }
   },
-  "localEnvRemoteDetail": "连接电脑或服务器上的 DSH",
-  "localEnvUnavailable": "这台设备暂时不能在本机运行 DSH",
+  "localEnvRemoteDetail": "连接电脑或服务器上的如意AI",
+  "localEnvUnavailable": "这台设备暂时不能在本机运行如意AI，请连接电脑使用",
   "localEnvUnsupported": "暂不支持",
   "localEnvRecommended": "推荐",
   "localEnvInstallTitle": "安装本机运行环境",
@@ -75,7 +75,7 @@
   "engineCapYes": "可以",
   "engineCapNone": "不可用",
   "marketInstallRefused": "这个引擎不能安装市场插件",
-  "localEnvChooseUseTitle": "想怎么用 dsh-Go？",
+  "localEnvChooseUseTitle": "想怎么用如意AI？",
   "localEnvTavernTitle": "和角色聊天",
   "localEnvTavernDetail": "接回 DeepSeek 的对话也在这里 · 不用安装"
 }

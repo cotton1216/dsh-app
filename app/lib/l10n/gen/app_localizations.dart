@@ -11006,12 +11006,28 @@ abstract class L10n {
   /// **'支持 OpenAI、硅基流动及常见自建服务（GPT-SoVITS、CosyVoice、edge-tts）'**
   String get companionVoiceOpenaiHint;
 
+  /// No description provided for @companionVoiceRuyi.
+  ///
+  /// In zh, this message translates to:
+  /// **'如意AI语音'**
   String get companionVoiceRuyi;
 
+  /// No description provided for @companionVoiceRuyiHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录如意AI后自动使用账号里的语音模型'**
   String get companionVoiceRuyiHint;
 
+  /// No description provided for @companionVoiceRuyiBaseHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'如意AI网关的语音接口地址，登录时自动填好'**
   String get companionVoiceRuyiBaseHelper;
 
+  /// No description provided for @companionVoiceRuyiModelHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'从如意AI模型目录自动选中的 TTS 模型，可手动改成别的'**
   String get companionVoiceRuyiModelHelper;
 
   /// No description provided for @companionVoiceCustom.
@@ -22283,13 +22299,13 @@ abstract class L10n {
   /// No description provided for @localEnvRemoteDetail.
   ///
   /// In zh, this message translates to:
-  /// **'连接电脑或服务器上的 DSH'**
+  /// **'连接电脑或服务器上的如意AI'**
   String get localEnvRemoteDetail;
 
   /// No description provided for @localEnvUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'这台设备暂时不能在本机运行 DSH'**
+  /// **'这台设备暂时不能在本机运行如意AI，请连接电脑使用'**
   String get localEnvUnavailable;
 
   /// No description provided for @localEnvUnsupported.
@@ -22475,7 +22491,7 @@ abstract class L10n {
   /// No description provided for @localEnvChooseUseTitle.
   ///
   /// In zh, this message translates to:
-  /// **'想怎么用 dsh-Go？'**
+  /// **'想怎么用如意AI？'**
   String get localEnvChooseUseTitle;
 
   /// No description provided for @localEnvTavernTitle.
