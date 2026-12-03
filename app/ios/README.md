@@ -4,7 +4,15 @@ Flutter 3.47.7，Xcode 26（CI 用 26.6），最低 iOS 15。插件走 Swift Pac
 
 ## 在 Mac 上编译
 
-要本机引擎就先准备一次（要 python3 3.11 以上和网络，几分钟，产物在 `app/ios/Engine/`，不进 git）。不准备也能编，只是这个包只能连远程主机：
+要本机引擎就用构建入口脚本，它会先准备引擎再编译（要 python3 3.11 以上和网络，第一次几分钟，产物在 `app/ios/Engine/`，不进 git）：
+
+```sh
+tooling/ios/build-app.sh --simulator --debug
+```
+
+`app/ios/Engine/.ready` 已存在时直接复用；运行时源码变了就加 `--refresh-engine` 重建。只连远程主机、故意不带引擎的包用 `--skip-engine`。
+
+不准备也能用 `flutter build ios` 编过，只是这个包只能连远程主机；手工准备和 IDE 构建仍可照旧：
 
 ```sh
 tooling/ios/prepare-engine.sh
