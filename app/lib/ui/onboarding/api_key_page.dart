@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/iam/iam_login_controller.dart';
 import '../../state/app_info.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
+import '../account/iam_login_card.dart';
 import '../common/field_paste.dart';
 import '../providers/provider_widgets.dart' show FormBottomBar;
 import '../settings/credential_recovery_dialog.dart';
@@ -122,6 +124,15 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
     widget.onDone?.call();
   }
 
+  void _onRuyiSignedIn(IamLoginState state) {
+    if (widget.onDone case final done?) {
+      done();
+    } else {
+      Navigator.of(context).maybePop();
+      showBriefNotice(context, context.l10n.iamDone(state.accountName ?? '', state.modelCount));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -196,6 +207,22 @@ class _ApiKeyPageState extends ConsumerState<ApiKeyPage> with FieldPaste<ApiKeyP
     final key = normalizeApiKey(_controller.text);
     final warning = apiKeyWarning(key);
     return [
+      IamLoginCard(
+        onboarding: widget.onboarding,
+        onSignedIn: _onRuyiSignedIn,
+      ),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          Expanded(child: Divider(color: theme.dividerColor)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(l10n.iamOrApiKey, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
+          ),
+          Expanded(child: Divider(color: theme.dividerColor)),
+        ],
+      ),
+      const SizedBox(height: 18),
       TextField(
         controller: _controller,
         focusNode: _focus,

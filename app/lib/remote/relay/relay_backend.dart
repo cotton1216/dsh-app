@@ -4,6 +4,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
+import 'relay_server.dart';
 
 /// A sign-in provider the Server offers for browser sign-in
 /// (`github`, `zhihu`, `google`, ...). IDs are Server-owned and opaque.
@@ -116,7 +117,7 @@ abstract class RelayBackend {
   /// False when the relay is turned off ([UnavailableRelayBackend]).
   bool get available;
 
-  /// Server shown in the UI (`dsh.r2049.cn`).
+  /// Server shown in the UI ([defaultRelayHost] for the built-in Server).
   String get serverLabel;
 
   Future<RelayUser?> currentUser();
@@ -133,6 +134,20 @@ abstract class RelayBackend {
   /// Email + password: self-hosted servers (and invited accounts).
   Future<RelayUser> loginWithPassword(String email, String password);
 
+  /// IAM OIDC sign-in (the Harness path).
+  ///
+  /// The app sends the one-time authorization [code] and PKCE [codeVerifier]
+  /// to the relay's `/api/v1/auth/iam/oidc`; the relay holds the IAM client
+  /// secret, validates the `id_token` and returns a relay account session,
+  /// which this call turns into a device registration. AI-Server is not
+  /// involved. A fresh [nonce] must be generated for every authorization.
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  });
+
   Future<void> logout();
 
   /// Hosts on the account with live presence. [refresh] bypasses caches.
@@ -145,6 +160,10 @@ abstract class RelayBackend {
   /// Forgets a changed key and approves the one in [host] (after the person
   /// confirmed the Host was reinstalled).
   Future<void> forgetHost(RelayHost host);
+
+  /// Removes this phone's recorded pairing with [host]. Authorization is
+  /// unchanged: a later manual connect is allowed and recreates the pairing.
+  Future<void> unpairHost(String hostId);
 
   /// Restarts [client]'s connection after a terminal failure the person has
   /// dealt with (a stopped relay client never retries by itself). False when
@@ -179,7 +198,7 @@ class UnavailableRelayBackend implements RelayBackend {
   bool get available => false;
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => defaultRelayHost;
 
   @override
   Future<RelayUser?> currentUser() async => null;
@@ -194,6 +213,14 @@ class UnavailableRelayBackend implements RelayBackend {
   Future<RelayUser> loginWithPassword(String email, String password) => Future.error(_error);
 
   @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) => Future.error(_error);
+
+  @override
   Future<void> logout() async {}
 
   @override
@@ -204,6 +231,9 @@ class UnavailableRelayBackend implements RelayBackend {
 
   @override
   Future<void> forgetHost(RelayHost host) async {}
+
+  @override
+  Future<void> unpairHost(String hostId) async {}
 
   @override
   bool reconnect(DshClient client) => false;
@@ -487,7 +517,7 @@ class RelayPairingOffer {
     required this.token,
   });
 
-  /// Origin of the Server the code belongs to (`https://dsh.r2049.cn`).
+  /// Origin of the Server the code belongs to (`https://ai-relay.thchengtay.com`).
   final String server;
 
   /// Untrusted display name from the code / Server.

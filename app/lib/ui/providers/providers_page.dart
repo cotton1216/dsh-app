@@ -15,7 +15,9 @@ import '../../state/read_list_identity.dart';
 import '../../state/settings_state.dart';
 import '../../state/subscriptions_state.dart';
 import '../account/account_page.dart';
+import '../account/iam_login_card.dart';
 import '../common/app_dialog.dart';
+import '../common/brief_notice.dart';
 import '../common/list_page_row.dart';
 import '../common/read_list_status.dart';
 import '../common/status_chip.dart';
@@ -67,6 +69,15 @@ class ProvidersPage extends ConsumerWidget {
           ? null
           : Text(summary),
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: IamLoginCard(
+            onSignedIn: (state) => showBriefNotice(
+              context,
+              context.l10n.iamDone(state.accountName ?? '', state.modelCount),
+            ),
+          ),
+        ),
         const NewChatDefaultsCard(),
         _OfficialAccounts(openAi: official, openAiReady: officialReady),
         if (legacy.isNotEmpty) _SubscriptionAccounts(statuses: legacy),

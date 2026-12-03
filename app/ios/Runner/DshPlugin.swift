@@ -1,3 +1,4 @@
+import WebKit
 import Flutter
 import PDFKit
 import Photos
@@ -37,6 +38,7 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
       }),
       AppChannel(messenger: messenger),
       FilesChannel(messenger: messenger),
+      AuthSessionChannel(messenger: messenger),
       MediaChannel(messenger: messenger),
       NotifyChannel(messenger: messenger),
       VoiceChannel(messenger: messenger),
@@ -147,6 +149,141 @@ private final class AppChannel {
       default: result(FlutterMethodNotImplemented)
       }
     }
+  }
+}
+
+// MARK: - dsh/auth
+
+/// 应用内 IAM 登录框。用同一个 `WKWebView` 顺序完成两次 OIDC 授权：
+/// 第一次可见登录，第二次 `prompt=none` 能复用同一 WebView 里的
+/// IAM SSO Cookie 静默换票，因此不会“登录成功后又让登录”。
+/// 回调 `dshgo://auth/callback` 在导航层直接截获，不经过系统确认框。
+private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdaptivePresentationControllerDelegate {
+  private let channel: FlutterMethodChannel
+  private var webView: WKWebView?
+  private var host: UIViewController?
+  private var pending: FlutterResult?
+  private var callbackScheme = ""
+  private var callbackHost = ""
+  private var callbackPath = ""
+
+  init(messenger: any FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "dsh/auth", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "authorize":
+        guard let self,
+              let args = call.arguments as? [String: Any],
+              let urlString = args["url"] as? String,
+              let url = URL(string: urlString),
+              let scheme = args["callbackScheme"] as? String,
+              !scheme.isEmpty,
+              let host = args["callbackHost"] as? String,
+              let path = args["callbackPath"] as? String else {
+          return result(FlutterError(code: "INVALID_ARGUMENT", message: "authorize", details: nil))
+        }
+        self.start(url: url, scheme: scheme, host: host, path: path, result: result)
+      case "cancel":
+        self?.finish(nil, code: "CANCELED")
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func start(url: URL, scheme: String, host: String, path: String, result: @escaping FlutterResult) {
+    onMain { [weak self] in
+      guard let self else { return }
+      if self.pending != nil {
+        return result(FlutterError(code: "BUSY", message: "authorization already running", details: nil))
+      }
+      self.pending = result
+      self.callbackScheme = scheme
+      self.callbackHost = host
+      self.callbackPath = path
+      if self.webView == nil {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = self
+        view.allowsBackForwardNavigationGestures = true
+        self.webView = view
+      }
+      let page = UIViewController()
+      page.view = UIView()
+      page.view.backgroundColor = .systemBackground
+      let view = self.webView!
+      view.removeFromSuperview()
+      view.translatesAutoresizingMaskIntoConstraints = false
+      page.view.addSubview(view)
+      NSLayoutConstraint.activate([
+        view.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+        view.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+        view.topAnchor.constraint(equalTo: page.view.topAnchor),
+        view.bottomAnchor.constraint(equalTo: page.view.bottomAnchor),
+      ])
+      page.title = "如意登录"
+      page.navigationItem.leftBarButtonItem = UIBarButtonItem(
+        barButtonSystemItem: .close, target: self, action: #selector(self.close))
+      let navigation = UINavigationController(rootViewController: page)
+      navigation.modalPresentationStyle = .pageSheet
+      navigation.presentationController?.delegate = self
+      self.host = navigation
+      self.topViewController()?.present(navigation, animated: true)
+      self.webView?.load(URLRequest(url: url))
+    }
+  }
+
+  @objc private func close() {
+    finish(nil, code: "CANCELED")
+  }
+
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    finish(nil, code: "CANCELED")
+  }
+
+  func webView(
+    _ webView: WKWebView,
+    decidePolicyFor navigationAction: WKNavigationAction,
+    decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+  ) {
+    if let url = navigationAction.request.url,
+       url.scheme?.lowercased() == callbackScheme.lowercased(),
+       url.host?.lowercased() == callbackHost.lowercased(),
+       url.path == callbackPath {
+      decisionHandler(.cancel)
+      finish(url, code: nil)
+      return
+    }
+    decisionHandler(.allow)
+  }
+
+  private func finish(_ url: URL?, code: String?) {
+    guard let result = pending else { return }
+    pending = nil
+    let host = self.host
+    self.host = nil
+    host?.dismiss(animated: true)
+    if let code {
+      result(FlutterError(code: code, message: "login canceled", details: nil))
+    } else {
+      result(url?.absoluteString)
+    }
+  }
+
+  private func topViewController() -> UIViewController? {
+    let root = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }?
+      .rootViewController
+    var top = root
+    while let presented = top?.presentedViewController {
+      top = presented
+    }
+    return top
   }
 }
 

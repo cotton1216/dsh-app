@@ -702,7 +702,7 @@ class TrafficRelayBackend implements RelayBackend {
   bool get available => true;
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => 'ai-relay.thchengtay.com';
 
   @override
   Future<RelayUser?> currentUser() async => const RelayUser(id: 'u1', displayName: 'chimney', provider: 'github');
@@ -715,6 +715,14 @@ class TrafficRelayBackend implements RelayBackend {
 
   @override
   Future<RelayUser> loginWithPassword(String email, String password) => throw UnimplementedError();
+
+  @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> logout() async {}
@@ -732,6 +740,9 @@ class TrafficRelayBackend implements RelayBackend {
 
   @override
   Future<void> forgetHost(RelayHost host) async {}
+
+  @override
+  Future<void> unpairHost(String hostId) async {}
 
   @override
   bool reconnect(DshClient client) {

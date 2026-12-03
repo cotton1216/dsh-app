@@ -362,6 +362,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
   late final VoidCallback _offHosted;
   late final VoidCallback _offPlugins;
   late final VoidCallback _offPages;
+  late final VoidCallback _offAuth;
 
   @override
   void initState() {
@@ -377,6 +378,10 @@ class _LinkHostState extends ConsumerState<LinkHost> {
       session: () => ref.read(currentSessionProvider),
       page: ref.read(pageLinkResolverProvider),
     );
+    // 如意账号登录的 `dshgo://auth/callback`: the IAM login controller takes
+    // it from [AppLinks] itself; this only keeps the router from toasting it
+    // when the person starts a sign-in from settings.
+    _offAuth = _router.registerLinkHandler('auth', (uri) async => true);
     // After the first frame: the home route is laid out before a sheet opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _router.attach(context, toast: _toast);
@@ -393,6 +398,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     _offHosted();
     _offPlugins();
     _offPages();
+    _offAuth();
     _router.detach(context);
     super.dispose();
   }

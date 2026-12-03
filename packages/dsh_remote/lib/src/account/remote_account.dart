@@ -600,6 +600,24 @@ class RemoteAccount {
     return _registerWithAccountToken(login.token, login.account, provider: 'password');
   });
 
+  /// IAM OIDC sign-in (Harness path): the app hands the one-time authorization
+  /// code to the relay, which exchanges it with IAM and returns a relay account
+  /// session. The account identity comes from IAM, not AI-Server.
+  Future<RemoteUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) => _guard(() async {
+    final login = await api.exchangeIamOidc(
+      code: code,
+      codeVerifier: codeVerifier,
+      redirectUri: redirectUri,
+      nonce: nonce,
+    );
+    return _registerWithAccountToken(login.token, login.account, provider: 'iam');
+  });
+
   Future<RemoteUser> _registerWithAccountToken(
     String accountToken,
     String account, {

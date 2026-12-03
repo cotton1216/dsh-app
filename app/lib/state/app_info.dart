@@ -38,7 +38,7 @@ abstract final class AppInfo {
   static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
-  static const remoteConsole = 'https://dsh.r2049.cn/app';
+  static const remoteConsole = 'https://ai-relay.thchengtay.com/app';
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.

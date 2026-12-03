@@ -17781,6 +17781,18 @@ class L10nZh extends L10n {
   String get remoteAutoConnectOnStartupHint => '关闭后从本机开始';
 
   @override
+  String get remoteUnbindHost => '解绑这台主机';
+
+  @override
+  String get remoteUnbindHostConfirm => '断开连接并删除这台手机与此主机的配对记录。下次登录不会自动连接，需要手动选择主机。';
+
+  @override
+  String get remoteUnbound => '已解绑；下次登录需手动连接。';
+
+  @override
+  String get remoteUnbind => '解绑';
+
+  @override
   String get remoteStepConnect => '连接服务器';
 
   @override
@@ -18557,7 +18569,7 @@ class L10nZh extends L10n {
   String get remotePassword => '密码';
 
   @override
-  String get remoteRestoreServer => '改回默认服务器 dsh.r2049.cn';
+  String get remoteRestoreServer => '改回默认服务器 ai-relay.thchengtay.com';
 
   @override
   String get remoteConsole => '远程控制台';
@@ -18581,7 +18593,7 @@ class L10nZh extends L10n {
   String get remoteWebConsole => '网页版远程控制台';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · 第三方页面';
+  String get remoteWebConsoleProvider => 'ai-relay.thchengtay.com · 第三方页面';
 
   @override
   String remoteActiveHost(String name) {
@@ -20262,6 +20274,95 @@ class L10nZh extends L10n {
 
   @override
   String get setupAwaitSignIn => '就绪后自动打开 DeepSeek 登录';
+
+  @override
+  String get iamSignInTitle => '使用如意账号登录';
+
+  @override
+  String get iamSignInHint => '统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key';
+
+  @override
+  String get iamSignInButton => '如意账号登录';
+
+  @override
+  String get iamHomeHint => '登录后自动导入账号里的模型，不用手工粘贴 Key';
+
+  @override
+  String get iamHomeSignIn => '立即登录';
+
+  @override
+  String get iamHomeRetry => '重新导入';
+
+  @override
+  String get iamSignedIn => '已登录';
+
+  @override
+  String get iamOrApiKey => '或使用 API Key';
+
+  @override
+  String get iamWaiting => '请在浏览器完成统一身份登录';
+
+  @override
+  String get iamRelaySignedInOnly => '中继已登录，模型还没导入';
+
+  @override
+  String get iamRelayWaiting => '正在等待如意统一身份授权';
+
+  @override
+  String get iamRelayExchanging => '正在登录中继';
+
+  @override
+  String get iamRelayRegistering => '正在注册这台手机';
+
+  @override
+  String get iamModelWaiting => '正在等待模型授权';
+
+  @override
+  String get iamModelExchanging => '正在换取模型票';
+
+  @override
+  String get iamExchanging => '正在换取账号信息';
+
+  @override
+  String get iamLoadingModels => '正在读取模型列表';
+
+  @override
+  String get iamInjecting => '正在写入本机模型';
+
+  @override
+  String iamDone(String name, int count) {
+    return '已登录 $name，导入 $count 个模型';
+  }
+
+  @override
+  String get iamErrNetwork => '连不上如意账号服务，检查网络后重试';
+
+  @override
+  String get iamErrBrowser => '没能打开浏览器';
+
+  @override
+  String get iamErrCancelled => '登录没有完成，可以再试一次';
+
+  @override
+  String get iamErrRejected => '如意账号拒绝了这次登录';
+
+  @override
+  String get iamErrTwoFactor => '账号需要二次验证，请先在网页端完成';
+
+  @override
+  String get iamErrNoKey => '这个账号下没有可用的推理 Key';
+
+  @override
+  String get iamErrNoModels => '这个 Key 暂时没有可用模型';
+
+  @override
+  String get iamErrEngine => '本机引擎还没就绪，稍后重试';
+
+  @override
+  String get iamErrGeneric => '登录失败，再试一次';
+
+  @override
+  String get iamProviderName => '如意账号';
 
   @override
   String get shellApiKeyPrefixWarning => 'DeepSeek Key 通常以 sk- 开头，请确认没复制错';

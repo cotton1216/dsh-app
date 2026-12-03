@@ -18694,6 +18694,19 @@ class L10nEn extends L10n {
   String get remoteAutoConnectOnStartupHint => 'When off, start on this phone';
 
   @override
+  String get remoteUnbindHost => 'Unbind this host';
+
+  @override
+  String get remoteUnbindHostConfirm =>
+      'Disconnect and remove this phone’s pairing with this host. Next sign-in will not auto-connect; choose the host manually.';
+
+  @override
+  String get remoteUnbound => 'Unbound. The next sign-in needs a manual connection.';
+
+  @override
+  String get remoteUnbind => 'Unbind';
+
+  @override
   String get remoteStepConnect => 'Connect to server';
 
   @override
@@ -19504,7 +19517,7 @@ class L10nEn extends L10n {
   String get remotePassword => 'Password';
 
   @override
-  String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
+  String get remoteRestoreServer => 'Restore default server ai-relay.thchengtay.com';
 
   @override
   String get remoteConsole => 'Remote console';
@@ -19528,7 +19541,7 @@ class L10nEn extends L10n {
   String get remoteWebConsole => 'Web remote console';
 
   @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · Third-party page';
+  String get remoteWebConsoleProvider => 'ai-relay.thchengtay.com · Third-party page';
 
   @override
   String remoteActiveHost(String name) {
@@ -21333,6 +21346,97 @@ class L10nEn extends L10n {
 
   @override
   String get setupAwaitSignIn => 'DeepSeek sign-in opens when it’s ready';
+
+  @override
+  String get iamSignInTitle => 'Sign in with a Ruyi account';
+
+  @override
+  String get iamSignInHint =>
+      'After the identity provider signs you in, the account’s models are imported—no key to paste';
+
+  @override
+  String get iamSignInButton => 'Sign in with Ruyi';
+
+  @override
+  String get iamHomeHint => 'Sign in to import the account’s models automatically—no key to paste';
+
+  @override
+  String get iamHomeSignIn => 'Sign in now';
+
+  @override
+  String get iamHomeRetry => 'Import again';
+
+  @override
+  String get iamSignedIn => 'Signed in';
+
+  @override
+  String get iamOrApiKey => 'Or use an API key';
+
+  @override
+  String get iamWaiting => 'Finish signing in in your browser';
+
+  @override
+  String get iamRelaySignedInOnly => 'Signed in to the relay; models not imported yet';
+
+  @override
+  String get iamRelayWaiting => 'Waiting for Ruyi identity approval';
+
+  @override
+  String get iamRelayExchanging => 'Signing in to the relay';
+
+  @override
+  String get iamRelayRegistering => 'Registering this phone';
+
+  @override
+  String get iamModelWaiting => 'Waiting for model authorization';
+
+  @override
+  String get iamModelExchanging => 'Exchanging a model token';
+
+  @override
+  String get iamExchanging => 'Exchanging your account details';
+
+  @override
+  String get iamLoadingModels => 'Reading the model list';
+
+  @override
+  String get iamInjecting => 'Writing models to this engine';
+
+  @override
+  String iamDone(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count models', one: '1 model');
+    return 'Signed in as $name; imported $_temp0';
+  }
+
+  @override
+  String get iamErrNetwork => 'Can’t reach the Ruyi account service. Check your network and try again.';
+
+  @override
+  String get iamErrBrowser => 'Couldn’t open a browser';
+
+  @override
+  String get iamErrCancelled => 'Sign-in didn’t finish. Try again.';
+
+  @override
+  String get iamErrRejected => 'The Ruyi account rejected this sign-in';
+
+  @override
+  String get iamErrTwoFactor => 'This account needs two-factor verification. Complete it on the web first.';
+
+  @override
+  String get iamErrNoKey => 'This account has no active inference key';
+
+  @override
+  String get iamErrNoModels => 'This key has no available models yet';
+
+  @override
+  String get iamErrEngine => 'The engine isn’t ready yet. Try again shortly.';
+
+  @override
+  String get iamErrGeneric => 'Sign-in failed. Try again.';
+
+  @override
+  String get iamProviderName => 'Ruyi account';
 
   @override
   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check it was copied right.';

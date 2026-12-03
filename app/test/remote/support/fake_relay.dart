@@ -29,7 +29,7 @@ class FakeRelayBackend implements RelayBackend {
   final List<String> forgotten = [];
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => 'ai-relay.thchengtay.com';
 
   @override
   Future<RelayUser?> currentUser() async => user;
@@ -42,7 +42,7 @@ class FakeRelayBackend implements RelayBackend {
     loginProviderIds.add(providerId);
     final completer = pendingLogin = Completer<RelayUser>();
     return RelayLoginSession(
-      loginUrl: Uri.parse('https://dsh.r2049.cn/qr/scan/abc'),
+      loginUrl: Uri.parse('https://ai-relay.thchengtay.com/qr/scan/abc'),
       completed: completer.future.then((u) => user = u),
       onCancel: () {
         if (!completer.isCompleted) completer.completeError(StateError('cancelled'));
@@ -68,6 +68,9 @@ class FakeRelayBackend implements RelayBackend {
     approved.add(host.id);
   }
 
+  @override
+  Future<void> unpairHost(String hostId) async {}
+
   /// Password logins seen (self-hosted server flow).
   final List<(String, String)> passwordLogins = [];
 
@@ -75,6 +78,20 @@ class FakeRelayBackend implements RelayBackend {
   Future<RelayUser> loginWithPassword(String email, String password) async {
     passwordLogins.add((email, password));
     return user = RelayUser(id: 'u-pw', displayName: email, provider: 'password');
+  }
+
+  /// IAM relay sign-ins seen, for tests of the two-stage Ruyi flow.
+  final List<({String code, String codeVerifier, String redirectUri, String? nonce})> iamLogins = [];
+
+  @override
+  Future<RelayUser> loginWithIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    iamLogins.add((code: code, codeVerifier: codeVerifier, redirectUri: redirectUri, nonce: nonce));
+    return user = const RelayUser(id: 'u-iam', displayName: '如意用户', provider: 'iam');
   }
 
   /// Clients restarted through [reconnect].

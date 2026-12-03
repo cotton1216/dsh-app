@@ -32700,6 +32700,30 @@ abstract class L10n {
   /// **'关闭后从本机开始'**
   String get remoteAutoConnectOnStartupHint;
 
+  /// No description provided for @remoteUnbindHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑这台主机'**
+  String get remoteUnbindHost;
+
+  /// No description provided for @remoteUnbindHostConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'断开连接并删除这台手机与此主机的配对记录。下次登录不会自动连接，需要手动选择主机。'**
+  String get remoteUnbindHostConfirm;
+
+  /// No description provided for @remoteUnbound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已解绑；下次登录需手动连接。'**
+  String get remoteUnbound;
+
+  /// No description provided for @remoteUnbind.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑'**
+  String get remoteUnbind;
+
   /// No description provided for @remoteStepConnect.
   ///
   /// In zh, this message translates to:
@@ -34071,7 +34095,7 @@ abstract class L10n {
   /// No description provided for @remoteRestoreServer.
   ///
   /// In zh, this message translates to:
-  /// **'改回默认服务器 dsh.r2049.cn'**
+  /// **'改回默认服务器 ai-relay.thchengtay.com'**
   String get remoteRestoreServer;
 
   /// No description provided for @remoteConsole.
@@ -34119,7 +34143,7 @@ abstract class L10n {
   /// No description provided for @remoteWebConsoleProvider.
   ///
   /// In zh, this message translates to:
-  /// **'dsh.r2049.cn · 第三方页面'**
+  /// **'ai-relay.thchengtay.com · 第三方页面'**
   String get remoteWebConsoleProvider;
 
   /// No description provided for @remoteActiveHost.
@@ -37241,6 +37265,180 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'就绪后自动打开 DeepSeek 登录'**
   String get setupAwaitSignIn;
+
+  /// No description provided for @iamSignInTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用如意账号登录'**
+  String get iamSignInTitle;
+
+  /// No description provided for @iamSignInHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'统一身份授权后，自动导入账号里的模型，不用手工粘贴 Key'**
+  String get iamSignInHint;
+
+  /// No description provided for @iamSignInButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'如意账号登录'**
+  String get iamSignInButton;
+
+  /// No description provided for @iamHomeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后自动导入账号里的模型，不用手工粘贴 Key'**
+  String get iamHomeHint;
+
+  /// No description provided for @iamHomeSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即登录'**
+  String get iamHomeSignIn;
+
+  /// No description provided for @iamHomeRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新导入'**
+  String get iamHomeRetry;
+
+  /// No description provided for @iamSignedIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录'**
+  String get iamSignedIn;
+
+  /// No description provided for @iamOrApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'或使用 API Key'**
+  String get iamOrApiKey;
+
+  /// No description provided for @iamWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在浏览器完成统一身份登录'**
+  String get iamWaiting;
+
+  /// No description provided for @iamRelaySignedInOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'中继已登录，模型还没导入'**
+  String get iamRelaySignedInOnly;
+
+  /// No description provided for @iamRelayWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待如意统一身份授权'**
+  String get iamRelayWaiting;
+
+  /// No description provided for @iamRelayExchanging.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在登录中继'**
+  String get iamRelayExchanging;
+
+  /// No description provided for @iamRelayRegistering.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在注册这台手机'**
+  String get iamRelayRegistering;
+
+  /// No description provided for @iamModelWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待模型授权'**
+  String get iamModelWaiting;
+
+  /// No description provided for @iamModelExchanging.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在换取模型票'**
+  String get iamModelExchanging;
+
+  /// No description provided for @iamExchanging.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在换取账号信息'**
+  String get iamExchanging;
+
+  /// No description provided for @iamLoadingModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取模型列表'**
+  String get iamLoadingModels;
+
+  /// No description provided for @iamInjecting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在写入本机模型'**
+  String get iamInjecting;
+
+  /// No description provided for @iamDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录 {name}，导入 {count} 个模型'**
+  String iamDone(String name, int count);
+
+  /// No description provided for @iamErrNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'连不上如意账号服务，检查网络后重试'**
+  String get iamErrNetwork;
+
+  /// No description provided for @iamErrBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能打开浏览器'**
+  String get iamErrBrowser;
+
+  /// No description provided for @iamErrCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录没有完成，可以再试一次'**
+  String get iamErrCancelled;
+
+  /// No description provided for @iamErrRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'如意账号拒绝了这次登录'**
+  String get iamErrRejected;
+
+  /// No description provided for @iamErrTwoFactor.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号需要二次验证，请先在网页端完成'**
+  String get iamErrTwoFactor;
+
+  /// No description provided for @iamErrNoKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个账号下没有可用的推理 Key'**
+  String get iamErrNoKey;
+
+  /// No description provided for @iamErrNoModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个 Key 暂时没有可用模型'**
+  String get iamErrNoModels;
+
+  /// No description provided for @iamErrEngine.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机引擎还没就绪，稍后重试'**
+  String get iamErrEngine;
+
+  /// No description provided for @iamErrGeneric.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录失败，再试一次'**
+  String get iamErrGeneric;
+
+  /// No description provided for @iamProviderName.
+  ///
+  /// In zh, this message translates to:
+  /// **'如意账号'**
+  String get iamProviderName;
 
   /// No description provided for @shellApiKeyPrefixWarning.
   ///

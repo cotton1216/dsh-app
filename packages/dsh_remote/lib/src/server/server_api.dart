@@ -12,7 +12,7 @@ import '../transport/peer_connection.dart' show RemoteIceServer;
 import '../util/bytes.dart';
 
 /// Default hosted Server (李国宝's deployment).
-final Uri defaultRemoteServer = Uri.parse('https://dsh.r2049.cn');
+final Uri defaultRemoteServer = Uri.parse('https://ai-relay.thchengtay.com');
 
 /// Normalizes a user-entered Server address to an origin without a trailing
 /// slash. HTTPS is required except for loopback / private-network hosts
@@ -429,6 +429,41 @@ class RemoteServerApi {
     );
   }
 
+  /// `POST /api/v1/auth/iam/oidc`: exchange a one-time IAM authorization
+  /// code for a relay account session. The relay holds the IAM client
+  /// secret; the app only sends the code, PKCE verifier, redirect URI and
+  /// nonce. This is the Harness sign-in path and never touches AI-Server.
+  Future<AccountLogin> exchangeIamOidc({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+    String? nonce,
+  }) async {
+    final body = asMap(
+      await _request(
+        'POST',
+        '/api/v1/auth/iam/oidc',
+        body: {
+          'code': code,
+          'codeVerifier': codeVerifier,
+          'redirectUri': redirectUri,
+          if (nonce != null && nonce.isNotEmpty) 'nonce': nonce,
+        },
+      ),
+    );
+    final token = asString(body?['token']);
+    final account = asString(body?['account']);
+    if (token == null || token.length < 16 || account == null || account.isEmpty) {
+      throw const RemoteApiException('INVALID_MESSAGE', 'The server returned an invalid IAM sign-in.');
+    }
+    final expiresAt = asInt(body!['expiresAt']);
+    return AccountLogin(
+      token: token,
+      account: account,
+      expiresAt: expiresAt == null ? null : DateTime.fromMillisecondsSinceEpoch(expiresAt),
+    );
+  }
+
   /// `GET /api/v1/auth/me` with an account (web) token → account name.
   Future<String> accountMe(String accountToken) async {
     final account = asString(asMap(await _request('GET', '/api/v1/auth/me', bearer: accountToken))?['account']);
@@ -530,6 +565,18 @@ class RemoteServerApi {
       harnessVersion: asString(item['harnessVersion']),
     );
   }
+
+  /// `POST /api/v1/devices/self/presence`: keeps this client visible in the
+  /// management console without holding a Host control WebSocket. Servers
+  /// that predate the endpoint answer 404; callers treat that as best-effort.
+  Future<void> heartbeatPresence(String accessToken) =>
+      _request('POST', '/api/v1/devices/self/presence', bearer: accessToken);
+
+  /// `DELETE /api/v1/account/pairings/{hostId}`: removes this phone's
+  /// recorded pairing with one Host. It does not revoke account membership;
+  /// a later manual connect recreates the relationship.
+  Future<void> unpairHost(String accessToken, String hostId) =>
+      _request('DELETE', '/api/v1/account/pairings/${Uri.encodeComponent(hostId)}', bearer: accessToken);
 
   /// `DELETE /api/v1/devices/self`: revokes this device on the Server.
   Future<void> revokeSelf(String accessToken) => _request('DELETE', '/api/v1/devices/self', bearer: accessToken);
