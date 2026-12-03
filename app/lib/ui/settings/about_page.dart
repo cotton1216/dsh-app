@@ -1,4 +1,4 @@
-// About DSH Go: app information, the original author and personal profiles,
+// About 如意AI: app information, the publishing team and the upstream project,
 // then the brand mark, slogan and unofficial-app disclaimer.
 
 import 'dart:async';
@@ -13,7 +13,6 @@ import '../../state/star_prompt.dart' show starLinkOpenerProvider;
 import '../../state/update_state.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_frame.dart';
-import '../star/star_prompt_dialog.dart' show openStarProject;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../update/update_tiles.dart';
@@ -46,13 +45,6 @@ class AboutPage extends ConsumerWidget {
             ),
             const AppUpdateTiles(),
             SettingsTile(
-              key: const ValueKey('settings-star'),
-              spot: Spots.star,
-              onTap: () => unawaited(
-                openStarProject(ProviderScope.containerOf(context, listen: false), ScaffoldMessenger.maybeOf(context)),
-              ),
-            ),
-            SettingsTile(
               spot: Spots.licenses,
               onTap: () => showLicensePage(
                 context: context,
@@ -66,24 +58,16 @@ class AboutPage extends ConsumerWidget {
         ),
         SettingsSection(
           title: l10n.hubAboutAuthor,
+          footer: Text(AppInfo.company),
           children: [
-            const SettingsTile(title: AppInfo.author),
-            _authorLink(
+            _linkTile(
               context,
               ref,
-              'about-author-bilibili',
-              l10n.hubAboutBilibili,
-              AppInfo.authorBilibiliName,
-              AppInfo.authorBilibiliUrl,
-            ),
-            _authorLink(context, ref, 'about-author-x', l10n.hubAboutX, AppInfo.authorXHandle, AppInfo.authorXUrl),
-            _authorLink(
-              context,
-              ref,
-              'about-author-github',
-              l10n.hubAboutGithub,
-              '@${AppInfo.author}',
-              AppInfo.authorGithubUrl,
+              'settings-upstream',
+              l10n.hubAboutUpstream,
+              l10n.hubAboutUpstreamName,
+              AppInfo.upstreamProjectUrl,
+              spot: Spots.upstream,
             ),
           ],
         ),
@@ -111,19 +95,28 @@ class AboutPage extends ConsumerWidget {
     );
   }
 
-  Widget _authorLink(BuildContext context, WidgetRef ref, String key, String title, String handle, String url) =>
+  Widget _linkTile(
+    BuildContext context,
+    WidgetRef ref,
+    String key,
+    String title,
+    String subtitle,
+    String url, {
+    SettingSpot? spot,
+  }) =>
       Semantics(
         link: true,
         child: SettingsTile(
           key: ValueKey(key),
+          spot: spot,
           title: title,
-          subtitle: handle,
+          subtitle: subtitle,
           trailing: Icon(AppIcons.openExternal, size: 18, color: DshColors.of(context).textTertiary),
-          onTap: () => unawaited(_openAuthorLink(context, ref, Uri.parse(url))),
+          onTap: () => unawaited(_openLink(context, ref, Uri.parse(url))),
         ),
       );
 
-  Future<void> _openAuthorLink(BuildContext context, WidgetRef ref, Uri url) async {
+  Future<void> _openLink(BuildContext context, WidgetRef ref, Uri url) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {

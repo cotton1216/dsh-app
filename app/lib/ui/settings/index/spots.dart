@@ -1271,11 +1271,11 @@ abstract final class Spots {
     title: (l) => l.updateAutoCheck,
     keywords: (l) => l.searchKwUpdateAuto,
   );
-  static final star = SettingSpot(
-    'star',
+  static final upstream = SettingSpot(
+    'upstream',
     page: SettingsPageId.about,
-    title: (l) => l.starSettingsTitle,
-    keywords: (l) => l.searchKwStar,
+    title: (l) => l.hubAboutUpstream,
+    keywords: (l) => l.searchKwUpstream,
   );
   static final licenses = SettingSpot(
     'licenses',
@@ -1366,6 +1366,6 @@ final _rows = <SettingSpot>[
   Spots.version,
   Spots.updateCheck,
   Spots.updateAuto,
-  Spots.star,
+  Spots.upstream,
   Spots.licenses,
 ];

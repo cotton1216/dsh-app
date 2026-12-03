@@ -25,7 +25,12 @@ const iamRelayBase = 'https://ai-relay.thchengtay.com';
 /// 中继侧的 IAM 客户端：授权码由中继用自带的 client_secret 换票，
 /// 所以第一次授权必须用中继配置的同一个 client_id。
 const iamRelayClientId = String.fromEnvironment('IAM_RELAY_CLIENT_ID', defaultValue: 'dsh-remote-mobile');
-const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', defaultValue: 'dshgo://auth/callback');
+const iamRelayRedirectUriDefault = 'dshgo://auth/callback';
+const iamRelayRedirectUri = String.fromEnvironment(
+  'IAM_RELAY_REDIRECT_URI',
+  defaultValue: iamRelayRedirectUriDefault,
+);
+const iamRelayRedirectUriIos = 'ruyiai://auth/callback';
 
 /// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
 /// 复用 Mika 已登记的 `ruyi-android`，回调是它在 IAM 登记的原生地址。
@@ -35,8 +40,15 @@ const iamModelRedirectUri = String.fromEnvironment(
   defaultValue: 'com.zl.ruyiai.yuan://iam/callback',
 );
 
-/// 系统回退（非 iOS 外部浏览器）只认中继那套 dshgo 回调。
+/// 系统回退：iOS 用如意 AI 的 ruyiai 回调，Android 继续用已登记的 dshgo。
 const iamCallbackScheme = 'dshgo';
+const iamCallbackSchemeIos = 'ruyiai';
+String get iamCallbackSchemeForPlatform =>
+    defaultTargetPlatform == TargetPlatform.iOS ? iamCallbackSchemeIos : iamCallbackScheme;
+String get iamRelayRedirectUriForPlatform =>
+    defaultTargetPlatform == TargetPlatform.iOS && iamRelayRedirectUri == iamRelayRedirectUriDefault
+        ? iamRelayRedirectUriIos
+        : iamRelayRedirectUri;
 const iamCallbackHost = 'auth';
 const iamCallbackPath = '/callback';
 

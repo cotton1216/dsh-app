@@ -157,7 +157,7 @@ private final class AppChannel {
 /// 应用内 IAM 登录框。用同一个 `WKWebView` 顺序完成两次 OIDC 授权：
 /// 第一次可见登录，第二次 `prompt=none` 能复用同一 WebView 里的
 /// IAM SSO Cookie 静默换票，因此不会“登录成功后又让登录”。
-/// 回调 `dshgo://auth/callback` 在导航层直接截获，不经过系统确认框。
+/// 回调（iOS `ruyiai://auth/callback`，Android `dshgo://auth/callback`）在导航层直接截获，不经过系统确认框。
 private final class AuthSessionChannel: NSObject, WKNavigationDelegate, UIAdaptivePresentationControllerDelegate {
   private let channel: FlutterMethodChannel
   private var webView: WKWebView?
@@ -355,7 +355,7 @@ private final class LinksChannel {
 /// The home screen's quick actions. 新对话 and 语音输入 are declared in Info.plist, the
 /// latest conversations are set from Dart, and the system shows four in all.
 private final class ShortcutsChannel {
-  private static let prefix = "io.github.ccch1mneyyy.dshgo."
+  private static let prefix = "com.xianxingtong.ruyi."
   private static let recentShown = 2
 
   private let channel: FlutterMethodChannel

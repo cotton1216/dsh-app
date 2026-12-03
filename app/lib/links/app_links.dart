@@ -378,7 +378,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
       session: () => ref.read(currentSessionProvider),
       page: ref.read(pageLinkResolverProvider),
     );
-    // 如意账号登录的 `dshgo://auth/callback`: the IAM login controller takes
+    // 如意账号登录回调（iOS `ruyiai://auth/callback`，Android `dshgo://auth/callback`）: the IAM login controller takes
     // it from [AppLinks] itself; this only keeps the router from toasting it
     // when the person starts a sign-in from settings.
     _offAuth = _router.registerLinkHandler('auth', (uri) async => true);

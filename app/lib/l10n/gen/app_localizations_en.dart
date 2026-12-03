@@ -11768,7 +11768,7 @@ class L10nEn extends L10n {
   String get hubAbout => 'About Ruyi AI';
 
   @override
-  String get hubAboutAuthor => 'Upstream DSH Go author';
+  String get hubAboutAuthor => 'Developer';
 
   @override
   String get hubAboutBilibili => 'Bilibili profile';
@@ -11778,6 +11778,12 @@ class L10nEn extends L10n {
 
   @override
   String get hubAboutGithub => 'GitHub profile';
+
+  @override
+  String get hubAboutUpstream => 'Open source';
+
+  @override
+  String get hubAboutUpstreamName => 'DSH Go project (upstream)';
 
   @override
   String get hubAboutNewVersion => 'Update available';
@@ -20820,6 +20826,9 @@ class L10nEn extends L10n {
   String get searchKwStar => 'github,star';
 
   @override
+  String get searchKwUpstream => 'upstream,open source,DSH Go,github,source';
+
+  @override
   String get searchKwLicenses => 'license,open source';
 
   @override
@@ -23142,7 +23151,7 @@ class L10nEn extends L10n {
   String get stateIconInk => 'Ink';
 
   @override
-  String get stateAppDisclaimer => 'Built on DeepSeek Harness · Unofficial DeepSeek app';
+  String get stateAppDisclaimer => 'Ruyi AI is built on DeepSeek Harness · Unofficial DeepSeek app';
 
   @override
   String get stateWallpaper => 'Wallpaper';
