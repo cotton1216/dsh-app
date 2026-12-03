@@ -97,6 +97,16 @@ void main() {
               });
             case '/aiserver/v1/models':
               expect(request.headers['Authorization'], 'Bearer my-key');
+              if (request.url.queryParameters['type'] == 'voice') {
+                return _json({
+                  'data': [
+                    {'id': 'seed-tts-2.0', 'voice_type': 'tts', 'name': 'Seed TTS 2.0'},
+                    {'id': 'volc-asr', 'voice_type': 'asr'},
+                    {'id': 'seed-tts-2.0', 'voice_type': 'tts'},
+                    {'id': 'not-a-voice'},
+                  ],
+                });
+              }
               return _json({
                 'data': [
                   {'id': 'deepseek-chat', 'name': 'DeepSeek Chat', 'context_length': 64000},
@@ -128,7 +138,8 @@ void main() {
       expect(result.models.first.contextWindow, 64000);
       expect(result.models.last.maxTokens, 4096);
       expect(result.models.last.input, ['text', 'image']);
-      expect(requests, hasLength(5));
+      expect(result.voiceModels.map((m) => '${m.id}:${m.kind}'), ['seed-tts-2.0:tts', 'volc-asr:asr']);
+      expect(requests, hasLength(6));
     });
 
     test('falls back to the next resource scope on a 400', () async {
@@ -164,6 +175,9 @@ void main() {
                 },
               });
             case '/aiserver/v1/models':
+              if (request.url.queryParameters['type'] == 'voice') {
+                return _json({'data': <Object>[]});
+              }
               return _json({
                 'data': [
                   {'id': 'deepseek-chat'},

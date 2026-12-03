@@ -397,6 +397,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
               (CompanionVoiceSource.system, l10n.companionVoiceSystem, l10n.companionVoiceSystemHint),
               if (!ohos) ...[
                 (CompanionVoiceSource.preset, l10n.companionVoicePreset, l10n.companionVoicePresetHint),
+                (CompanionVoiceSource.ruyi, l10n.companionVoiceRuyi, l10n.companionVoiceRuyiHint),
                 (CompanionVoiceSource.openai, l10n.companionVoiceOpenai, l10n.companionVoiceOpenaiHint),
                 (CompanionVoiceSource.custom, l10n.companionVoiceCustom, l10n.companionVoiceCustomHint),
               ],
@@ -533,6 +534,37 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
             ],
           ),
         ],
+        if (!following && chosen == CompanionVoiceSource.ruyi)
+          SettingsSection(
+            title: l10n.companionVoiceApi,
+            footer: Text(l10n.companionVoiceRuyiHint),
+            children: [
+              FormFieldGroup(
+                children: [
+                  FormFieldBlock(
+                    label: l10n.companionVoiceBase,
+                    helper: l10n.companionVoiceRuyiBaseHelper,
+                    child: _text(_base, hint: 'https://ai.thchengtay.com/aiserver/v1/volc/api/v3', url: true),
+                  ),
+                  FormFieldBlock(
+                    label: 'API Key',
+                    helper: l10n.companionVoiceKeyHelper,
+                    child: _text(_key, hint: 'sk-…', secret: true),
+                  ),
+                  FormFieldBlock(
+                    label: l10n.companionVoiceModel,
+                    helper: l10n.companionVoiceRuyiModelHelper,
+                    child: _text(_model, hint: 'seed-tts-2.0'),
+                  ),
+                  FormFieldBlock(
+                    label: l10n.companionVoiceVoice,
+                    helper: l10n.companionVoiceVoiceHelper,
+                    child: _text(_voice, hint: 'zh_female_…'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         if (!following && chosen == CompanionVoiceSource.openai)
           SettingsSection(
             title: l10n.companionVoiceApi,

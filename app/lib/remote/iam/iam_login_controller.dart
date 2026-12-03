@@ -13,6 +13,7 @@ import '../../state/providers_state.dart';
 import '../../state/settings_state.dart';
 import 'iam_auth.dart';
 import 'iam_web_auth.dart';
+import 'ruyi_voice_auto_config.dart';
 
 enum IamLoginStage {
   idle,
@@ -112,12 +113,11 @@ class IamLoginController extends Notifier<IamLoginState> {
         relayAccount = state.relayAccountName;
         hostCount = state.relayHostCount;
       } else {
-        final relayAttempt = newIamAttempt(
-          clientId: iamRelayClientId,
-          redirectUri: iamRelayRedirectUriForPlatform,
-        );
+        final relayAttempt = newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform);
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');
-        debugPrint('[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}');
+        debugPrint(
+          '[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}',
+        );
         state = IamLoginState(stage: IamLoginStage.relayExchanging);
 
         state = IamLoginState(stage: IamLoginStage.relayRegistering);
@@ -150,19 +150,17 @@ class IamLoginController extends Notifier<IamLoginState> {
         relayHostCount: hostCount,
         relaySignedIn: true,
       );
-      var modelAttempt = newIamAttempt(
-        clientId: iamModelClientId,
-        redirectUri: iamModelRedirectUri,
-      );
+      var modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUri);
       var modelCallback = await _authorize(modelAttempt, prompt: 'none');
-      debugPrint('[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
+      debugPrint(
+        '[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
+      );
       if (_needsInteraction(modelCallback)) {
-        modelAttempt = newIamAttempt(
-          clientId: iamModelClientId,
-          redirectUri: iamModelRedirectUri,
-        );
+        modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUri);
         modelCallback = await _authorize(modelAttempt, prompt: 'login');
-        debugPrint('[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}');
+        debugPrint(
+          '[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
+        );
       }
 
       state = IamLoginState(
@@ -224,6 +222,12 @@ class IamLoginController extends Notifier<IamLoginState> {
       if (!ref.read(settingsProvider).hasModelAccess) {
         await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
       }
+      // 语音目录单独配置到“朗读 / 她的声音”；不覆盖用户自己选的服务。
+      await ref.read(ruyiVoiceAutoConfigProvider).apply(key: result.key.value, models: result.voiceModels);
+      debugPrint(
+        '[iam] voice models tts=${result.voiceModels.where((m) => m.kind == 'tts').length} '
+        'asr=${result.voiceModels.where((m) => m.kind == 'asr').length}',
+      );
       state = IamLoginState(
         stage: IamLoginStage.done,
         accountName: result.account.label,
@@ -280,9 +284,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     final authorize = iamAuthorizeUri(attempt, prompt: prompt);
     const browser = IamWebAuth();
     try {
-      return await browser
-          .authorize(authorize, callbackUri: attempt.redirectUri)
-          .timeout(const Duration(minutes: 5));
+      return await browser.authorize(authorize, callbackUri: attempt.redirectUri).timeout(const Duration(minutes: 5));
     } on MissingPluginException {
       return _authorizeWithLinks(authorize);
     } on PlatformException catch (error) {

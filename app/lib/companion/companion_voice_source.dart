@@ -20,7 +20,8 @@ import '../speech/deepseek_speech.dart';
 
 /// The order the voice page lists them in. [deepseek] is DeepSeek's own speech
 /// API, paid by the signed-in account or the API key (deepseek_speech.dart).
-enum CompanionVoiceSource { deepseek, system, preset, openai, custom }
+/// [ruyi] is 如意AI's gateway voice catalogue, configured on sign-in.
+enum CompanionVoiceSource { deepseek, system, preset, ruyi, openai, custom }
 
 /// Her style, for services that take one, when the person hasn't written their own.
 const companionVoiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
@@ -267,6 +268,8 @@ class CompanionVoiceSettings {
     CompanionVoiceSource.deepseek || CompanionVoiceSource.system => true,
     CompanionVoiceSource.preset =>
       presetKey.trim().isNotEmpty && (cloning ? cloneSample.isNotEmpty : presetVoice.trim().isNotEmpty),
+    CompanionVoiceSource.ruyi =>
+      openaiBase.trim().isNotEmpty && openaiModel.trim().isNotEmpty && openaiVoice.trim().isNotEmpty,
     CompanionVoiceSource.openai => openaiBase.trim().isNotEmpty && openaiVoice.trim().isNotEmpty,
     CompanionVoiceSource.custom => customUrl.trim().isNotEmpty,
   };
@@ -530,6 +533,7 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
   DeepSeekSpeechResolver? deepseek,
 }) async {
   if (settings.source == CompanionVoiceSource.deepseek) return _deepseek(settings, text, deepseek, timeout);
+  if (settings.source == CompanionVoiceSource.ruyi) return _ruyi(settings, text, client, timeout);
   if (settings.cloning) {
     final voice = await companionCloneVoice(settings.cloneSample);
     settings = settings.copyWith(presetVoices: {...settings.presetVoices, settings.preset: voice});
@@ -556,6 +560,7 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
       CompanionVoiceSource.custom => _custom(settings, text, client),
       CompanionVoiceSource.deepseek ||
       CompanionVoiceSource.system ||
+      CompanionVoiceSource.ruyi ||
       CompanionVoiceSource.preset => throw const CompanionVoiceError('system voice is not fetched'),
     }.timeout(timeout);
   } on TimeoutException {
@@ -581,7 +586,160 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
   return CompanionVoiceAudio(bytes, kind);
 }
 
-/// One sentence from DeepSeek, as a WAV (her mouth reads its loudness).
+/// One sentence from 如意AI's gateway (Volc TTS). 2.0 answers with a run of
+/// JSON objects each carrying a base64 `data`; 3.0 streams line-delimited
+/// JSON events with `audio`. Both are stitched into one audio reply here.
+Future<CompanionVoiceAudio> _ruyi(
+  CompanionVoiceSettings settings,
+  String text,
+  http.Client client,
+  Duration timeout,
+) async {
+  final base = settings.openaiBase.trim().replaceAll(RegExp(r'/+$'), '');
+  final model = settings.openaiModel.trim();
+  final voice = settings.openaiVoice.trim();
+  final tts3 = model.contains('3.0') || model.contains('-3.');
+  final url = tts3
+      ? Uri.parse('$base/text-to-speech/${Uri.encodeComponent(voice)}/streaming')
+      : Uri.parse('$base/tts/unidirectional');
+  final body = tts3
+      ? {
+          'model_id': model,
+          'text': text,
+          'speaker': voice,
+          'audio_params': {'format': 'mp3', 'sample_rate': 24000},
+        }
+      : {
+          'req_params': {
+            'text': text,
+            'speaker': voice,
+            'audio_params': {'format': 'mp3', 'sample_rate': 24000},
+          },
+        };
+  final http.Response response;
+  try {
+    response = await client
+        .post(
+          url,
+          headers: {
+            'content-type': 'application/json',
+            'accept': '*/*',
+            if (settings.openaiKey.trim().isNotEmpty) 'authorization': 'Bearer ${settings.openaiKey.trim()}',
+            // 2.0 用资源头选路；3.0 由正文 model_id 选路，不需要这个头。
+            if (!tts3) 'x-api-resource-id': model,
+          },
+          body: jsonEncode(body),
+        )
+        .timeout(timeout);
+  } on TimeoutException {
+    throw const CompanionVoiceError('timeout');
+  } on Object catch (error) {
+    throw CompanionVoiceError(error.toString().split('\n').first);
+  }
+  if (response.statusCode != 200) {
+    final note = utf8.decode(response.bodyBytes.take(160).toList(), allowMalformed: true).replaceAll('\n', ' ').trim();
+    throw CompanionVoiceError('HTTP ${response.statusCode}${note.isEmpty ? '' : ' $note'}');
+  }
+  final type = response.headers['content-type'] ?? '';
+  if (type.startsWith('audio/')) {
+    final kind = companionAudioKind(response.bodyBytes);
+    return CompanionVoiceAudio(response.bodyBytes, kind == 'bin' ? 'mp3' : kind);
+  }
+
+  final raw = utf8.decode(response.bodyBytes, allowMalformed: true);
+  final audio = BytesBuilder(copy: false);
+  var failure = '';
+  if (tts3) {
+    for (final line in const LineSplitter().convert(raw)) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty || !trimmed.startsWith('{')) continue;
+      final Map<String, Object?> frame;
+      try {
+        final decoded = jsonDecode(trimmed);
+        if (decoded is! Map) continue;
+        frame = decoded.cast<String, Object?>();
+      } on FormatException {
+        continue;
+      }
+      final code = frame['code'];
+      if (code is num && code != 0) failure = _voiceError(frame);
+      _addVoiceFrame(audio, frame['audio'] ?? frame['data']);
+    }
+  } else {
+    for (final rawFrame in _jsonObjects(raw)) {
+      final Map<String, Object?> frame;
+      try {
+        final decoded = jsonDecode(rawFrame);
+        if (decoded is! Map) continue;
+        frame = decoded.cast<String, Object?>();
+      } on FormatException {
+        continue;
+      }
+      final code = frame['code'];
+      if (code is num && code != 0 && code != 20000000) failure = _voiceError(frame);
+      _addVoiceFrame(audio, frame['data']);
+    }
+  }
+  if (failure.isNotEmpty) throw CompanionVoiceError(failure);
+  final bytes = audio.takeBytes();
+  if (bytes.isEmpty) throw const CompanionVoiceError('empty reply');
+  final kind = companionAudioKind(bytes);
+  // Volc can answer in raw PCM despite asking for mp3; 24 kHz mono is its
+  // default and the player wants a container around it.
+  if (kind == 'bin') return CompanionVoiceAudio(deepSeekWav(bytes, rate: 24000), 'wav');
+  return CompanionVoiceAudio(bytes, kind);
+}
+
+String _voiceError(Map<String, Object?> frame) {
+  final message = frame['message'] ?? frame['error'] ?? frame['code'];
+  return 'voice ${message ?? 'failed'}';
+}
+
+void _addVoiceFrame(BytesBuilder audio, Object? value) {
+  if (value is! String || value.trim().isEmpty) return;
+  try {
+    audio.add(base64.decode(base64.normalize(value.replaceAll(RegExp(r'\s'), ''))));
+  } on FormatException {
+    // A malformed chunk is not the whole reply; keep the good ones.
+  }
+}
+
+/// The concatenated JSON objects some gateways return (no newline between
+/// them). Strings and nested objects are skipped while finding the boundaries.
+Iterable<String> _jsonObjects(String text) sync* {
+  var start = text.indexOf('{');
+  while (start >= 0) {
+    var depth = 0;
+    var inString = false;
+    var escaped = false;
+    var end = -1;
+    for (var i = start; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (c == 0x5C) {
+          escaped = true;
+        } else if (c == 0x22) {
+          inString = false;
+        }
+        continue;
+      }
+      if (c == 0x22) {
+        inString = true;
+      } else if (c == 0x7B) {
+        depth++;
+      } else if (c == 0x7D && --depth == 0) {
+        end = i;
+        break;
+      }
+    }
+    if (end < 0) return;
+    yield text.substring(start, end + 1);
+    start = text.indexOf('{', end + 1);
+  }
+}
+
 Future<CompanionVoiceAudio> _deepseek(
   CompanionVoiceSettings settings,
   String text,

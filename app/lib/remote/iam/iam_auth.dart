@@ -26,10 +26,7 @@ const iamRelayBase = 'https://ai-relay.thchengtay.com';
 /// 所以第一次授权必须用中继配置的同一个 client_id。
 const iamRelayClientId = String.fromEnvironment('IAM_RELAY_CLIENT_ID', defaultValue: 'dsh-remote-mobile');
 const iamRelayRedirectUriDefault = 'dshgo://auth/callback';
-const iamRelayRedirectUri = String.fromEnvironment(
-  'IAM_RELAY_REDIRECT_URI',
-  defaultValue: iamRelayRedirectUriDefault,
-);
+const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', defaultValue: iamRelayRedirectUriDefault);
 const iamRelayRedirectUriIos = 'ruyiai://auth/callback';
 
 /// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
@@ -47,8 +44,8 @@ String get iamCallbackSchemeForPlatform =>
     defaultTargetPlatform == TargetPlatform.iOS ? iamCallbackSchemeIos : iamCallbackScheme;
 String get iamRelayRedirectUriForPlatform =>
     defaultTargetPlatform == TargetPlatform.iOS && iamRelayRedirectUri == iamRelayRedirectUriDefault
-        ? iamRelayRedirectUriIos
-        : iamRelayRedirectUri;
+    ? iamRelayRedirectUriIos
+    : iamRelayRedirectUri;
 const iamCallbackHost = 'auth';
 const iamCallbackPath = '/callback';
 
@@ -101,6 +98,19 @@ class IamModel {
   final List<String>? input;
 }
 
+/// A voice-only model from `GET /v1/models?type=voice`. [kind] is `asr` or
+/// `tts`; the gateway keeps these out of the text catalogue so they never
+/// show up as chat models.
+class IamVoiceModel {
+  const IamVoiceModel({required this.id, required this.kind, this.name});
+
+  final String id;
+
+  /// `asr` (speech to text) or `tts` (text to speech).
+  final String kind;
+  final String? name;
+}
+
 class IamAccount {
   const IamAccount({required this.id, this.name, this.email});
 
@@ -125,11 +135,15 @@ class IamKey {
 }
 
 class IamSignIn {
-  const IamSignIn({required this.account, required this.key, required this.models});
+  const IamSignIn({required this.account, required this.key, required this.models, this.voiceModels = const []});
 
   final IamAccount account;
   final IamKey key;
   final List<IamModel> models;
+
+  /// Voice-only models (`asr` / `tts`) from `?type=voice`. A server that does
+  /// not have the endpoint yet leaves this empty without failing sign-in.
+  final List<IamVoiceModel> voiceModels;
 }
 
 /// The relay account session created from one IAM authorization code. The
@@ -249,7 +263,8 @@ class IamAuth {
     final key = await _step('keys', () => _activeKey(exchanged.account, exchanged.token));
     final models = await _step('models', () => _models(key));
     if (models.isEmpty) throw const IamAuthException(IamAuthError.noModels);
-    return IamSignIn(account: exchanged.account, key: key, models: models);
+    final voiceModels = await _step('voices', () => _voiceModels(key));
+    return IamSignIn(account: exchanged.account, key: key, models: models, voiceModels: voiceModels);
   }
 
   Future<T> _step<T>(String name, Future<T> Function() action) async {
@@ -405,6 +420,38 @@ class IamAuth {
           input: _inputModalities(raw),
         ),
       );
+    }
+    return models;
+  }
+
+  /// The gateway's voice-only catalogue. Kept separate from [models] so TTS
+  /// and ASR never appear as chat choices. An older server without the
+  /// endpoint simply contributes none; it must not fail an otherwise good
+  /// sign-in.
+  Future<List<IamVoiceModel>> _voiceModels(IamKey key) async {
+    final http.Response response;
+    try {
+      response = await _send(
+        () => _client.get(
+          Uri.parse('$aiServerBase/v1/models').replace(queryParameters: {'type': 'voice'}),
+          headers: {'Accept': 'application/json', 'Authorization': 'Bearer ${key.value}'},
+        ),
+      );
+    } on IamAuthException catch (error) {
+      debugPrint('[iam] voice models skipped ${error.detail}');
+      return const [];
+    }
+    final root = _json(response);
+    final items = root?['data'];
+    if (items is! List) return const [];
+    final models = <IamVoiceModel>[];
+    final seen = <String>{};
+    for (final raw in items) {
+      if (raw is! Map) continue;
+      final id = _string(raw['id'])?.trim();
+      final kind = _string(raw['voice_type'])?.trim().toLowerCase();
+      if (id == null || id.isEmpty || kind == null || (kind != 'asr' && kind != 'tts') || !seen.add(id)) continue;
+      models.add(IamVoiceModel(id: id, kind: kind, name: _string(raw['name'])));
     }
     return models;
   }

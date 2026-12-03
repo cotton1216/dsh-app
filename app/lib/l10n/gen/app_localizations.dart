@@ -11006,6 +11006,14 @@ abstract class L10n {
   /// **'支持 OpenAI、硅基流动及常见自建服务（GPT-SoVITS、CosyVoice、edge-tts）'**
   String get companionVoiceOpenaiHint;
 
+  String get companionVoiceRuyi;
+
+  String get companionVoiceRuyiHint;
+
+  String get companionVoiceRuyiBaseHelper;
+
+  String get companionVoiceRuyiModelHelper;
+
   /// No description provided for @companionVoiceCustom.
   ///
   /// In zh, this message translates to:
