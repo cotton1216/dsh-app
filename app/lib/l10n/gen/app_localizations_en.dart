@@ -6272,6 +6272,21 @@ class L10nEn extends L10n {
       'Works with OpenAI, SiliconFlow, and self-hosted GPT-SoVITS, CosyVoice, or edge-tts';
 
   @override
+  String get companionVoiceRuyi => 'Ruyi AI voice';
+
+  @override
+  String get companionVoiceRuyiHint =>
+      'Uses the voice models in your Ruyi AI account after sign-in';
+
+  @override
+  String get companionVoiceRuyiBaseHelper =>
+      'The Ruyi AI gateway voice endpoint; filled in on sign-in';
+
+  @override
+  String get companionVoiceRuyiModelHelper =>
+      'The TTS model picked from the Ruyi AI catalogue; you can change it';
+
+  @override
   String get companionVoiceCustom => 'Custom HTTP';
 
   @override

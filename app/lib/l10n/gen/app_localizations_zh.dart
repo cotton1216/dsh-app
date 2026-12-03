@@ -5907,6 +5907,18 @@ class L10nZh extends L10n {
   String get companionVoiceOpenaiHint => '支持 OpenAI、硅基流动及常见自建服务（GPT-SoVITS、CosyVoice、edge-tts）';
 
   @override
+  String get companionVoiceRuyi => '如意AI语音';
+
+  @override
+  String get companionVoiceRuyiHint => '登录如意AI后自动使用账号里的语音模型';
+
+  @override
+  String get companionVoiceRuyiBaseHelper => '如意AI网关的语音接口地址，登录时自动填好';
+
+  @override
+  String get companionVoiceRuyiModelHelper => '从如意AI模型目录自动选中的 TTS 模型，可手动改成别的';
+
+  @override
   String get companionVoiceCustom => '自定义 HTTP';
 
   @override

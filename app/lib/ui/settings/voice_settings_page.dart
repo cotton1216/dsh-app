@@ -40,6 +40,7 @@ String speechVoiceLabel(L10n l10n, CompanionVoiceSettings? voice) => switch (voi
     '${l10n.speechVoiceDeepseek} · ${l10n.speechVoiceStellaShort}',
   CompanionVoiceSettings(source: CompanionVoiceSource.system) => l10n.companionVoiceSystem,
   CompanionVoiceSettings(source: CompanionVoiceSource.preset) => voice.presetInfo.name,
+  CompanionVoiceSettings(source: CompanionVoiceSource.ruyi) => l10n.companionVoiceRuyi,
   CompanionVoiceSettings(source: CompanionVoiceSource.openai) => l10n.companionVoiceOpenai,
   CompanionVoiceSettings(source: CompanionVoiceSource.custom) => l10n.companionVoiceCustom,
 };

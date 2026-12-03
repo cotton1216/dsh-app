@@ -90,6 +90,63 @@ void main() {
       expect(audio.ext, 'wav');
     });
 
+    test('Ruyi gateway TTS 2.0: resource header, speaker body, concatenated base64 frames', () async {
+      late http.Request sent;
+      final first = base64.encode(utf8.encode('ID3'));
+      final client = MockClient((request) async {
+        sent = request;
+        return http.Response(
+          '${jsonEncode({'code': 0, 'data': first})}${jsonEncode({'code': 0, 'data': 'AQID'})}',
+          200,
+        );
+      });
+      const settings = CompanionVoiceSettings(
+        source: CompanionVoiceSource.ruyi,
+        openaiBase: 'https://ai.example/aiserver/v1/volc/api/v3',
+        openaiKey: 'sk-ruyi',
+        openaiModel: 'seed-tts-2.0',
+        openaiVoice: 'zh_female_tianmeixiaoyuan_uranus_bigtts',
+      );
+      final audio = await fetchCompanionVoice(settings, '你好呀', client);
+      expect(sent.url.toString(), 'https://ai.example/aiserver/v1/volc/api/v3/tts/unidirectional');
+      expect(sent.headers['authorization'], 'Bearer sk-ruyi');
+      expect(sent.headers['x-api-resource-id'], 'seed-tts-2.0');
+      expect(jsonDecode(sent.body)['req_params'], {
+        'text': '你好呀',
+        'speaker': 'zh_female_tianmeixiaoyuan_uranus_bigtts',
+        'audio_params': {'format': 'mp3', 'sample_rate': 24000},
+      });
+      expect(audio.bytes.sublist(0, 3), ascii.encode('ID3'));
+      expect(audio.bytes.sublist(3), [1, 2, 3]);
+      expect(audio.ext, 'mp3');
+    });
+
+    test('Ruyi gateway TTS 3.0: voice in the path, model in the body, streamed frames', () async {
+      late http.Request sent;
+      final client = MockClient((request) async {
+        sent = request;
+        return http.Response(
+          '${jsonEncode({'code': 0, 'audio': base64.encode(utf8.encode('ID3'))})}\n'
+          '${jsonEncode({'code': 0, 'audio': 'AQID'})}\n',
+          200,
+        );
+      });
+      const settings = CompanionVoiceSettings(
+        source: CompanionVoiceSource.ruyi,
+        openaiBase: 'https://ai.example/aiserver/v1/volc/api/v3/',
+        openaiKey: 'sk-ruyi',
+        openaiModel: 'doubao-seed-tts-3.0',
+        openaiVoice: 'zh_female_x',
+      );
+      final audio = await fetchCompanionVoice(settings, '你好呀', client);
+      expect(sent.url.toString(), 'https://ai.example/aiserver/v1/volc/api/v3/text-to-speech/zh_female_x/streaming');
+      expect(sent.headers.containsKey('x-api-resource-id'), isFalse);
+      expect(jsonDecode(sent.body)['model_id'], 'doubao-seed-tts-3.0');
+      expect(jsonDecode(sent.body)['text'], '你好呀');
+      expect(audio.bytes.sublist(0, 3), ascii.encode('ID3'));
+      expect(audio.ext, 'mp3');
+    });
+
     test('custom POST: headers per line, the text escaped inside the template', () async {
       late http.Request sent;
       final client = MockClient((request) async {
@@ -410,12 +467,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
           channel.name,
           const StandardMethodCodec().encodeMethodCall(
-            MethodCall('event', {
-              'type': type,
-              'id': id,
-              'start': ?start,
-              'end': ?end,
-            }),
+            MethodCall('event', {'type': type, 'id': id, 'start': ?start, 'end': ?end}),
           ),
           (_) {},
         );
