@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dsh_app/remote/iam/iam_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -26,6 +27,14 @@ void main() {
         prompt: 'none',
       );
       expect(uri.queryParameters['prompt'], 'none');
+    });
+
+    test('model callback uses the scheme registered on each mobile platform', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(iamModelRedirectUriForPlatform, 'ruyiai://iam/callback');
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(iamModelRedirectUriForPlatform, 'dshgo://iam/callback');
+      debugDefaultTargetPlatformOverride = null;
     });
   });
 
