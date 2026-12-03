@@ -8244,6 +8244,175 @@ class L10nEn extends L10n {
       'Stored in memory only (cleared on restart; new captures overwrite old ones). Included only when you manually ask AI to diagnose or export a ZIP; clearing doesn’t remove exported files.';
 
   @override
+  String get directNewChat => 'New chat';
+
+  @override
+  String get directModelSettings => 'Model settings';
+
+  @override
+  String get directStartChat => 'Start chatting';
+
+  @override
+  String get directNoProvider => 'No model provider configured yet';
+
+  @override
+  String get directNoProviderHint => 'Configure your model API key and endpoint — no DSH install needed.';
+
+  @override
+  String get directChatHint => 'Message…';
+
+  @override
+  String get directSend => 'Send';
+
+  @override
+  String get directStop => 'Stop';
+
+  @override
+  String get directModel => 'Model';
+
+  @override
+  String get directProviderName => 'Name';
+
+  @override
+  String get directBaseUrl => 'Base URL';
+
+  @override
+  String get directApiKey => 'API Key';
+
+  @override
+  String get directProtocol => 'Protocol';
+
+  @override
+  String get directProtocolOpenAi => 'OpenAI compatible';
+
+  @override
+  String get directModels => 'Models (comma-separated)';
+
+  @override
+  String get directImageModel => 'Image model (optional)';
+
+  @override
+  String get directImageModelHint => 'When set, images can be generated right in the chat, e.g. gpt-image-1.';
+
+  @override
+  String get directAddProvider => 'Add provider';
+
+  @override
+  String get directNewProvider => 'New provider';
+
+  @override
+  String get directEditProvider => 'Edit provider';
+
+  @override
+  String get directSave => 'Save';
+
+  @override
+  String get directDelete => 'Delete';
+
+  @override
+  String get directActive => 'Active';
+
+  @override
+  String get directActivate => 'Use this';
+
+  @override
+  String get directNoModelError => 'Please configure a model provider and API key first.';
+
+  @override
+  String get directRequestError => 'Request failed';
+
+  @override
+  String get directNetworkError => 'Network error, please check your connection.';
+
+  @override
+  String get directEmpty => 'Start a conversation';
+
+  @override
+  String get directCancel => 'Cancel';
+
+  @override
+  String get directConfirmDelete => 'Delete this provider?';
+
+  @override
+  String get directRealtimeVoice => 'Realtime voice';
+
+  @override
+  String get directRealtimeVoiceSubtitle => 'Doubao Realtime integration pending; falls back to streaming call for now';
+
+  @override
+  String get directVoiceSettings => 'Voice settings';
+
+  @override
+  String get directRealtimeEndpoint => 'Realtime Endpoint';
+
+  @override
+  String get directRealtimeAppId => 'App ID';
+
+  @override
+  String get directRealtimeToken => 'Access Token';
+
+  @override
+  String get directRealtimeModel => 'Voice model';
+
+  @override
+  String get directRealtimeEnable => 'Enable realtime voice (full-duplex)';
+
+  @override
+  String get directClearChat => 'Clear chat';
+
+  @override
+  String get directImageGenerating => 'Generating image…';
+
+  @override
+  String get directConfigureModel => 'Configure model';
+
+  @override
+  String get directConversations => 'Conversations';
+
+  @override
+  String get directUntitled => 'Untitled chat';
+
+  @override
+  String get directVoice => 'Voice';
+
+  @override
+  String get directVoiceRealtime => 'Realtime Voice';
+
+  @override
+  String get directVoiceEnable => 'Enable realtime voice';
+
+  @override
+  String get directVoiceEndpoint => 'Endpoint';
+
+  @override
+  String get directVoiceAppId => 'App ID';
+
+  @override
+  String get directVoiceToken => 'Access Token';
+
+  @override
+  String get directVoiceModel => 'Model';
+
+  @override
+  String get directVoiceSave => 'Save';
+
+  @override
+  String get directVoiceSaved => 'Saved';
+
+  @override
+  String get directVoiceFallback =>
+      'When unconfigured, calls automatically fall back to streaming-turn mode (key-direct ASR / TTS).';
+
+  @override
+  String get directVoiceNotConfigured => 'Realtime voice not configured — calls use streaming-turn fallback';
+
+  @override
+  String get directVoiceConfigured => 'Realtime voice ready';
+
+  @override
+  String get directVoiceStartCall => 'Start voice call';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override
@@ -13544,6 +13713,15 @@ class L10nEn extends L10n {
 
   @override
   String get modeTavernSubtitle => 'Import a character card and start a story';
+
+  @override
+  String get modeDirect => 'Direct';
+
+  @override
+  String get modeDirectSubtitle => 'Connect to your own model, no DSH needed';
+
+  @override
+  String get modeDirectShort => 'Direct';
 
   @override
   String get modeStartup => 'Open on launch';

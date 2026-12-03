@@ -1,0 +1,252 @@
+// 直连聊天页：复用纯展示组件（UserBubble / MarkdownBody），状态来自 direct_chat.dart。
+// 输入条为自建轻量组件，不引入引擎语音 / 附件 / 审批，保持直连模式隔离。
+// 对话内生成的图片直接渲染在 assistant 气泡里，点击可保存 / 分享。
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../../direct/direct_chat.dart';
+import '../../direct/direct_models.dart';
+import '../../l10n/l10n.dart';
+import '../chat/render/markdown_body.dart';
+import '../chat/widgets/image_actions.dart' show showImageActions;
+import '../chat/widgets/user_bubble.dart';
+import 'direct_model_settings_page.dart';
+
+class DirectChatPage extends ConsumerStatefulWidget {
+  const DirectChatPage({super.key});
+
+  @override
+  ConsumerState<DirectChatPage> createState() => _DirectChatPageState();
+}
+
+class _DirectChatPageState extends ConsumerState<DirectChatPage> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _input.text;
+    if (text.trim().isEmpty) return;
+    _input.clear();
+    await ref.read(directChatProvider.notifier).send(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final messages = ref.watch(directChatProvider);
+    final sending = ref.watch(directChatProvider.notifier).sending;
+    final active = ref.watch(directActiveProviderProvider);
+    final selectedModel = ref.watch(directSelectedModelProvider);
+    final models = active == null
+        ? const <String>[]
+        : [
+            ...active.models,
+            if (active.imageModel.isNotEmpty && !active.models.contains(active.imageModel)) active.imageModel,
+          ];
+    ref.listen(directChatProvider, (_, _) => _scrollToBottom());
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(active?.displayName ?? l10n.modeDirect),
+        actions: [
+          if (active != null && models.length > 1)
+            PopupMenuButton<String>(
+              tooltip: l10n.directModel,
+              initialValue: selectedModel ?? models.first,
+              onSelected: (m) => ref.read(directSelectedModelProvider.notifier).set(m),
+              itemBuilder: (_) => [
+                for (final m in models) PopupMenuItem(value: m, child: Text(m)),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(child: Text(selectedModel ?? models.first, style: Theme.of(context).textTheme.titleSmall)),
+              ),
+            ),
+          IconButton(icon: const Icon(Icons.delete_outline), tooltip: l10n.directClearChat, onPressed: () => ref.read(directChatProvider.notifier).clear()),
+          IconButton(icon: const Icon(Icons.settings_outlined), tooltip: l10n.directModelSettings, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage()))),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (active == null)
+            MaterialBanner(
+              content: Text(l10n.directNoModelError),
+              actions: [TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())), child: Text(l10n.directConfigureModel))],
+            ),
+          Expanded(
+            child: messages.isEmpty
+                ? Center(child: Text(l10n.directEmpty, style: Theme.of(context).textTheme.bodyMedium))
+                : ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(12),
+                    itemCount: messages.length,
+                    itemBuilder: (context, i) {
+                      final m = messages[i];
+                      if (m.role == DirectRole.user) {
+                        return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: UserBubble(text: m.text));
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: m.error != null
+                            ? Text('${l10n.directRequestError}: ${m.error}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error))
+                            : _AssistantMessage(message: m, generatingLabel: l10n.directImageGenerating),
+                      );
+                    },
+                  ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      minLines: 1,
+                      maxLines: 6,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
+                      decoration: InputDecoration(hintText: l10n.directChatHint),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: sending ? () => ref.read(directChatProvider.notifier).cancel() : _send,
+                    icon: Icon(sending ? Icons.stop : Icons.send),
+                    tooltip: sending ? l10n.directStop : l10n.directSend,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// assistant 气泡：文本（可流式）+ 对话内生成的图片；出图期间展示生成中提示。
+class _AssistantMessage extends StatelessWidget {
+  const _AssistantMessage({required this.message, required this.generatingLabel});
+
+  final DirectMessage message;
+  final String generatingLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasText = message.text.trim().isNotEmpty;
+    final generating = message.pending && message.images.isEmpty;
+    if (!hasText && !generating && message.images.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasText) MarkdownBody(text: message.text, streaming: message.pending, replyTypography: true),
+        if (generating)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 8),
+                Text(generatingLabel, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        for (final source in message.images)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 420),
+              child: _DirectChatImage(source: source),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 对话内图片：data URL 解码为内存图，http(s) 走网络图；点击可保存 / 分享。
+class _DirectChatImage extends StatefulWidget {
+  const _DirectChatImage({required this.source});
+
+  final String source;
+
+  @override
+  State<_DirectChatImage> createState() => _DirectChatImageState();
+}
+
+class _DirectChatImageState extends State<_DirectChatImage> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _bytes = _decode(widget.source);
+  }
+
+  @override
+  void didUpdateWidget(_DirectChatImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source) _bytes = _decode(widget.source);
+  }
+
+  static Uint8List? _decode(String source) {
+    if (!source.startsWith('data:image/')) return null;
+    final comma = source.indexOf(',');
+    if (comma < 0) return null;
+    try {
+      return base64Decode(source.substring(comma + 1));
+    } on Object {
+      return null;
+    }
+  }
+
+  String get _name => 'direct_${DateTime.now().millisecondsSinceEpoch}';
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes != null) {
+      return GestureDetector(
+        onTap: () => showImageActions(context, image: MemoryImage(bytes), load: () async => bytes, name: _name),
+        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(bytes, fit: BoxFit.contain, width: double.infinity)),
+      );
+    }
+    if (widget.source.startsWith('http')) {
+      return GestureDetector(
+        onTap: () => showImageActions(
+          context,
+          image: NetworkImage(widget.source),
+          load: () async => (await http.get(Uri.parse(widget.source))).bodyBytes,
+          name: _name,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(widget.source, fit: BoxFit.contain, width: double.infinity, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
