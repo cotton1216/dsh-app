@@ -17,6 +17,12 @@
   "iamExchanging": "正在换取账号信息",
   "iamLoadingModels": "正在读取模型列表",
   "iamInjecting": "正在写入本机模型",
+  "iamModelsReadyWaiting": "已获取 {count} 个模型，等待主机连接后自动导入",
+  "@iamModelsReadyWaiting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "iamDone": "已登录 {name}，导入 {count} 个模型",
   "@iamDone": {
     "placeholders": {

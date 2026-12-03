@@ -21603,6 +21603,12 @@ class L10nEn extends L10n {
   String get iamInjecting => 'Writing models to this engine';
 
   @override
+  String iamModelsReadyWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count models', one: '1 model');
+    return '$_temp0 ready; waiting for the host to connect';
+  }
+
+  @override
   String iamDone(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count models', one: '1 model');
     return 'Signed in as $name; imported $_temp0';

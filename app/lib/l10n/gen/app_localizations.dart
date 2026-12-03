@@ -37770,6 +37770,12 @@ abstract class L10n {
   /// **'正在写入本机模型'**
   String get iamInjecting;
 
+  /// No description provided for @iamModelsReadyWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'已获取 {count} 个模型，等待主机连接后自动导入'**
+  String iamModelsReadyWaiting(int count);
+
   /// No description provided for @iamDone.
   ///
   /// In zh, this message translates to:

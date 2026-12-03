@@ -16,6 +16,7 @@ import '../state/connection_state.dart';
 import '../state/settings_state.dart';
 import '../state/voice_settings.dart';
 import 'deepseek_speech.dart';
+import 'ruyi_realtime_asr.dart';
 import 'speech_settings.dart';
 
 abstract class VoiceCloud {
@@ -129,6 +130,9 @@ final voiceCloudProvider = Provider<VoiceCloudResolver>((ref) {
   return (mode) async {
     switch (mode) {
       case VoiceMode.deepseek || VoiceMode.auto:
+        // 如意账号登录后优先走网关的实时 ASR；没有配置时才回到 DeepSeek。
+        final ruyi = await ref.read(ruyiRealtimeAsrProvider)();
+        if (ruyi != null) return ruyi;
         final resolve = ref.read(deepSeekSpeechProvider);
         final speech = await resolve();
         if (speech == null) return null;
@@ -186,6 +190,7 @@ final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
   return () async {
     final mode = await ref.read(voiceSettingsProvider.notifier).ready();
     final cloud = ref.read(voiceCloudProvider);
+    final ruyi = ref.read(ruyiRealtimeAsrProvider);
     Future<VoiceCloud?> engine() async {
       final client = ref.read(activeConnectionProvider).value?.client;
       if (client == null) return null;
@@ -199,9 +204,9 @@ final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
     }
 
     return switch (mode) {
-      VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek),
-      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await engine(),
-      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await engine(),
+      VoiceMode.engine => await ruyi() ?? await engine() ?? await cloud(VoiceMode.deepseek),
+      VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await ruyi() ?? await cloud(VoiceMode.deepseek) ?? await engine(),
+      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await ruyi() ?? await cloud(VoiceMode.deepseek) ?? await engine(),
     };
   };
 });
