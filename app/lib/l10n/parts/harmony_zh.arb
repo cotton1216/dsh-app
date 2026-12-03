@@ -39,7 +39,7 @@
   "harmonyCredentialsUnreadable": "已保存的密钥无法读取",
   "harmonyCredentialsUnreadableHint": "已保存的密钥无法读取。到「设置 → 隐私与分享」清除后再试",
   "harmonyCredentialsClear": "清除已保存的密钥",
-  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
+  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、如意远程登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
   "harmonyCredentialsClearAction": "清除密钥",
   "harmonyCredentialsCleared": "已清除，请重新填写或登录",
   "harmonyCredentialsClearFailed": "没能清除，再试一次",
@@ -115,7 +115,7 @@
   "harmonySafeEnterBody": "以随包默认配置启动，暂不加载自装插件；对话和原配置均不受影响。",
   "harmonySafeReopenNote": "进行中的回复会中断，App 会重新打开。",
   "harmonyRestoredReopening": "已恢复上次正常的配置，App 正在重新打开",
-  "harmonySafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
+  "harmonySafeRepairPrompt": "我的如意AI 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
   "@harmonySafeRepairPrompt": {
     "placeholders": {
       "what": {
