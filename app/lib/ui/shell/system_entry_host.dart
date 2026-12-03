@@ -25,7 +25,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dsh_tavern/dsh_tavern.dart' show isDeepSeekExport;
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,6 +34,7 @@ import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
 import '../../links/launcher_entries.dart';
 import '../../links/share_intake.dart';
+import '../../remote/iam/iam_login_controller.dart';
 import '../../state/android_features.dart';
 import '../../state/attachments.dart';
 import '../../state/compose_inbox.dart';
@@ -60,6 +61,7 @@ class SystemEntryHost extends ConsumerStatefulWidget {
 class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
   StreamSubscription<IncomingShare>? _shares;
   StreamSubscription<LauncherEntry>? _entries;
+  StreamSubscription<Uri>? _debugLinks;
   VoidCallback? _offFiles;
   int _entryGeneration = 0;
 
@@ -68,6 +70,21 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
     super.initState();
     _shares = ref.read(shareIntakeProvider).shares.listen((share) => unawaited(_onShare(share)));
     _entries = ref.read(launcherBridgeProvider).entries.listen((entry) => unawaited(_onEntry(entry)));
+    if (kDebugMode) {
+      _debugLinks = ref.read(appLinksProvider).links.listen((uri) {
+        if (uri.scheme != 'ruyiai' || uri.host != 'debug' || uri.path != '/iam') return;
+        final query = uri.queryParameters;
+        if (query['code'] case final code? when code.isNotEmpty) {
+          unawaited(
+            ref.read(iamLoginProvider.notifier).debugComplete(
+                  code: code,
+                  stateValue: query['state'] ?? '',
+                  verifier: query['verifier'] ?? '',
+                ),
+          );
+        }
+      });
+    }
     _offFiles = ref.read(linkRouterProvider).registerFileFallback(_onFile);
     ref.listenManual(recentShortcutsProvider, (_, recents) {
       if (recents != null) {
@@ -80,6 +97,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
   void dispose() {
     unawaited(_shares?.cancel());
     unawaited(_entries?.cancel());
+    unawaited(_debugLinks?.cancel());
     _offFiles?.call();
     super.dispose();
   }

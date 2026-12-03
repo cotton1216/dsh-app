@@ -6217,6 +6217,7 @@
   "iamExchanging": "Exchanging your account details",
   "iamLoadingModels": "Reading the model list",
   "iamInjecting": "Writing models to this engine",
+  "iamModelsReadyWaiting": "{count, plural, =1{1 model} other{{count} models}} ready; waiting for the host to connect",
   "iamDone": "Signed in as {name}; imported {count, plural, =1{1 model} other{{count} models}}",
   "iamErrNetwork": "Can’t reach the Ruyi account service. Check your network and try again.",
   "iamErrBrowser": "Couldn’t open a browser",

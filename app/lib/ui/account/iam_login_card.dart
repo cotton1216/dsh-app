@@ -26,7 +26,8 @@ class IamLoginCard extends ConsumerStatefulWidget {
 
 class _IamLoginCardState extends ConsumerState<IamLoginCard> {
   Future<void> _signIn() async {
-    if (ref.read(iamLoginProvider).busy) return;
+    final current = ref.read(iamLoginProvider);
+    if (current.busy) return;
     FocusScope.of(context).unfocus();
     // 模型要写进引擎：先把本机引擎拉起来（已连着远程主机时是空操作）。
     try {
@@ -34,9 +35,10 @@ class _IamLoginCardState extends ConsumerState<IamLoginCard> {
     } catch (_) {
       // 引擎起不来时写模型那一步会给出提示。
     }
-    await ref.read(iamLoginProvider.notifier).signIn();
+    await ref.read(iamLoginProvider.notifier).signIn(modelsOnly: current.relaySignedIn);
+    if (!mounted) return;
     final state = ref.read(iamLoginProvider);
-    if (!mounted || !state.signedIn) return;
+    if (!state.signedIn) return;
     if (widget.onboarding) {
       await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(false);
       if (!mounted) return;
@@ -74,10 +76,7 @@ class _IamLoginCardState extends ConsumerState<IamLoginCard> {
                   children: [
                     Text(l10n.iamSignInTitle, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 3),
-                    Text(
-                      l10n.iamSignInHint,
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
-                    ),
+                    Text(l10n.iamSignInHint, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
                   ],
                 ),
               ),
@@ -98,9 +97,7 @@ class _IamLoginCardState extends ConsumerState<IamLoginCard> {
             const SizedBox(height: 8),
             Text(
               status,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: state.signedIn ? colors.success : colors.textTertiary,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: state.signedIn ? colors.success : colors.textTertiary),
             ),
           ],
           if (error != null) ...[
