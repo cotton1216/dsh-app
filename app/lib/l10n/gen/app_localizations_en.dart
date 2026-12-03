@@ -6275,16 +6275,13 @@ class L10nEn extends L10n {
   String get companionVoiceRuyi => 'Ruyi AI voice';
 
   @override
-  String get companionVoiceRuyiHint =>
-      'Uses the voice models in your Ruyi AI account after sign-in';
+  String get companionVoiceRuyiHint => 'Uses the voice models in your Ruyi AI account after sign-in';
 
   @override
-  String get companionVoiceRuyiBaseHelper =>
-      'The Ruyi AI gateway voice endpoint; filled in on sign-in';
+  String get companionVoiceRuyiBaseHelper => 'The Ruyi AI gateway voice endpoint; filled in on sign-in';
 
   @override
-  String get companionVoiceRuyiModelHelper =>
-      'The TTS model picked from the Ruyi AI catalogue; you can change it';
+  String get companionVoiceRuyiModelHelper => 'The TTS model picked from the Ruyi AI catalogue; you can change it';
 
   @override
   String get companionVoiceCustom => 'Custom HTTP';
@@ -12665,10 +12662,10 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => 'Use DSH on your computer or server';
+  String get localEnvRemoteDetail => 'Use Ruyi AI on your computer or server';
 
   @override
-  String get localEnvUnavailable => 'DSH can\'t run on this device yet';
+  String get localEnvUnavailable => 'Ruyi AI can\'t run on this device yet; connect to a computer';
 
   @override
   String get localEnvUnsupported => 'Not supported';
@@ -12769,7 +12766,7 @@ class L10nEn extends L10n {
   String get marketInstallRefused => 'This engine can\'t install market plugins';
 
   @override
-  String get localEnvChooseUseTitle => 'How will you use dsh-Go?';
+  String get localEnvChooseUseTitle => 'How will you use Ruyi AI?';
 
   @override
   String get localEnvTavernTitle => 'Chat with characters';

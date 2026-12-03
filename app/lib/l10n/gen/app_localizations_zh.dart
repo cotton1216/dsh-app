@@ -11987,10 +11987,10 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => '连接电脑或服务器上的 DSH';
+  String get localEnvRemoteDetail => '连接电脑或服务器上的如意AI';
 
   @override
-  String get localEnvUnavailable => '这台设备暂时不能在本机运行 DSH';
+  String get localEnvUnavailable => '这台设备暂时不能在本机运行如意AI，请连接电脑使用';
 
   @override
   String get localEnvUnsupported => '暂不支持';
@@ -12089,7 +12089,7 @@ class L10nZh extends L10n {
   String get marketInstallRefused => '这个引擎不能安装市场插件';
 
   @override
-  String get localEnvChooseUseTitle => '想怎么用 dsh-Go？';
+  String get localEnvChooseUseTitle => '想怎么用如意AI？';
 
   @override
   String get localEnvTavernTitle => '和角色聊天';

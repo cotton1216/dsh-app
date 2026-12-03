@@ -104,6 +104,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     final auth = _auth = IamAuth(relayBase: relayBase);
 
     String? relayAccount;
+    String? relayError;
     var hostCount = 0;
     debugPrint('[iam] signIn start relay=$relayBase modelsOnly=$skipRelay');
     try {
@@ -121,25 +122,35 @@ class IamLoginController extends Notifier<IamLoginState> {
         state = IamLoginState(stage: IamLoginStage.relayExchanging);
 
         state = IamLoginState(stage: IamLoginStage.relayRegistering);
-        final relayUser = await ref
-            .read(relayAccountProvider.notifier)
-            .signInWithIamOidc(
-              code: relayCallback.queryParameters['code'] ?? '',
-              codeVerifier: relayAttempt.verifier,
-              redirectUri: relayAttempt.redirectUri,
-              nonce: relayAttempt.nonce,
-            );
-        relayAccount = relayUser.displayName;
-        final account = ref.read(relayAccountProvider).value;
-        hostCount = account?.hosts.length ?? 0;
-        debugPrint('[iam] relay ok user=$relayAccount hosts=$hostCount');
+        // 中继只负责远程主机和设备注册；它不可用时，模型授权与目录仍是
+        // 独立的 IAM 链路，不能让中继的故障把模型入口一起挡掉。
+        try {
+          final relayUser = await ref
+              .read(relayAccountProvider.notifier)
+              .signInWithIamOidc(
+                code: relayCallback.queryParameters['code'] ?? '',
+                codeVerifier: relayAttempt.verifier,
+                redirectUri: relayAttempt.redirectUri,
+                nonce: relayAttempt.nonce,
+              );
+          relayAccount = relayUser.displayName;
+          final account = ref.read(relayAccountProvider).value;
+          hostCount = account?.hosts.length ?? 0;
+          debugPrint('[iam] relay ok user=$relayAccount hosts=$hostCount');
 
-        // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
-        // 用户解绑过主机或关闭「连接上次使用的主机」后，登录只恢复账号与主机
-        // 列表，必须由用户手动点选，避免解绑后又被自动连回去。
-        final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
-        if (pinned != null && ref.read(remoteAutoConnectProvider)) {
-          ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
+          // 已 pin 的在线 Host 可以无感连上；首次连接仍需用户核对指纹。
+          // 用户解绑过主机或关闭「连接上次使用的主机」后，登录只恢复账号与主机
+          // 列表，必须由用户手动点选，避免解绑后又被自动连回去。
+          final pinned = account?.hosts.where((h) => h.online && h.trust == RelayTrust.pinned).firstOrNull;
+          if (pinned != null && ref.read(remoteAutoConnectProvider)) {
+            ref.read(activeHostProvider.notifier).select(HostRef.relay(pinned.id, name: pinned.name));
+          }
+        } on HostLinkError catch (error) {
+          relayError = error.message;
+          debugPrint('[iam] relay unavailable, continue with models: ${error.detail ?? error.message}');
+        } catch (error) {
+          relayError = appL10n.iamErrGeneric;
+          debugPrint('[iam] relay failed, continue with models: $error');
         }
       }
 
@@ -148,7 +159,8 @@ class IamLoginController extends Notifier<IamLoginState> {
         stage: IamLoginStage.modelWaiting,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
-        relaySignedIn: true,
+        relaySignedIn: relayAccount != null,
+        error: relayError,
       );
       var modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUri);
       var modelCallback = await _authorize(modelAttempt, prompt: 'none');
@@ -167,7 +179,7 @@ class IamLoginController extends Notifier<IamLoginState> {
         stage: IamLoginStage.modelExchanging,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
-        relaySignedIn: true,
+        relaySignedIn: relayAccount != null,
       );
       final result = await auth.finish(modelCallback, modelAttempt);
       debugPrint('[iam] finish ok account=${result.account.label} models=${result.models.length}');
@@ -178,10 +190,12 @@ class IamLoginController extends Notifier<IamLoginState> {
         modelCount: result.models.length,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
-        relaySignedIn: true,
+        relaySignedIn: relayAccount != null,
       );
       final backend = await _waitForBackend();
-      if (backend == null) throw const IamAuthException(IamAuthError.rejected, 'engine');
+      if (backend == null) {
+        throw const IamAuthException(IamAuthError.rejected, 'engine');
+      }
 
       state = IamLoginState(
         stage: IamLoginStage.injecting,
@@ -189,7 +203,7 @@ class IamLoginController extends Notifier<IamLoginState> {
         modelCount: result.models.length,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
-        relaySignedIn: true,
+        relaySignedIn: relayAccount != null,
       );
       final existing = (await backend.read())?.profiles.where(
         (p) => p.baseUrl == iamApiBase || p.route == iamProviderRoute,
@@ -235,7 +249,8 @@ class IamLoginController extends Notifier<IamLoginState> {
         providerId: providerId,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
-        relaySignedIn: true,
+        relaySignedIn: relayAccount != null,
+        error: relayError,
       );
     } on TimeoutException {
       state = IamLoginState(
