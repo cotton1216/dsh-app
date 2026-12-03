@@ -1,5 +1,5 @@
 {
-  "stateDiagnosticsSubject": "DSH Go 诊断包",
+  "stateDiagnosticsSubject": "如意AI诊断包",
   "stateStoragePermission": "没有存储权限，存不进「下载」",
   "stateDiagnosticsStorageFull": "存储空间不足，没能生成诊断包",
   "stateDiagnosticsExportFailed": "没能导出诊断包",
@@ -93,7 +93,7 @@
   "stateArtifactText": "文本",
   "stateArtifactFile": "文件",
   "statePrivateKeyTooLarge": "文件太大，不像是私钥",
-  "stateBotTeamBusy": "另一个 DSH 正在使用这个团队",
+  "stateBotTeamBusy": "另一个如意AI正在使用这个团队",
   "stateBotOperationFailed": "没能完成操作，再试一次",
   "stateBotMissing": "这台主机没有 DS Bot",
   "stateHostAuthFailed": "没能通过主机的验证",
@@ -785,7 +785,7 @@
     }
   },
   "stateProviderTokenCountInvalid": "填写数字，如 128K",
-  "appSlogan": "随时随刻，想go就Go！",
+  "appSlogan": "随时随刻，如意随行。",
   "statePasteEmpty": "剪贴板里没有可粘贴的文字",
   "statePasteDenied": "未获粘贴权限，请再点一次「粘贴」",
   "statePasteBusy": "粘贴弹窗还没关好，请先完成或取消再试",
