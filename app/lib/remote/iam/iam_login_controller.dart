@@ -114,7 +114,7 @@ class IamLoginController extends Notifier<IamLoginState> {
       } else {
         final relayAttempt = newIamAttempt(
           clientId: iamRelayClientId,
-          redirectUri: iamRelayRedirectUri,
+          redirectUri: iamRelayRedirectUriForPlatform,
         );
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');
         debugPrint('[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}');
@@ -299,7 +299,7 @@ class IamLoginController extends Notifier<IamLoginState> {
   Future<Uri> _authorizeWithLinks(Uri authorize) async {
     final callback = Completer<Uri>();
     final subscription = ref.read(appLinksProvider).links.listen((uri) {
-      if (uri.scheme == iamCallbackScheme &&
+      if (uri.scheme == iamCallbackSchemeForPlatform &&
           uri.host == iamCallbackHost &&
           uri.path == iamCallbackPath &&
           !callback.isCompleted) {
