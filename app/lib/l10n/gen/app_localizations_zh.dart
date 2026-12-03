@@ -20351,6 +20351,11 @@ class L10nZh extends L10n {
   String get iamInjecting => '正在写入本机模型';
 
   @override
+  String iamModelsReadyWaiting(int count) {
+    return '已获取 $count 个模型，等待主机连接后自动导入';
+  }
+
+  @override
   String iamDone(String name, int count) {
     return '已登录 $name，导入 $count 个模型';
   }

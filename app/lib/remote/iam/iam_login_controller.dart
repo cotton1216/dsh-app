@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:dsh_client/dsh_client.dart' show providerRoutePattern;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
+import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/providers_state.dart';
@@ -23,6 +28,7 @@ enum IamLoginStage {
   modelWaiting,
   modelExchanging,
   loadingModels,
+  modelsReady,
   injecting,
   done,
 }
@@ -57,6 +63,7 @@ class IamLoginState {
     IamLoginStage.modelWaiting ||
     IamLoginStage.modelExchanging ||
     IamLoginStage.loadingModels ||
+    IamLoginStage.modelsReady ||
     IamLoginStage.injecting => true,
     _ => false,
   };
@@ -72,6 +79,7 @@ class IamLoginState {
     IamLoginStage.modelWaiting => appL10n.iamModelWaiting,
     IamLoginStage.modelExchanging => appL10n.iamModelExchanging,
     IamLoginStage.loadingModels => appL10n.iamLoadingModels,
+    IamLoginStage.modelsReady => appL10n.iamModelsReadyWaiting(modelCount),
     IamLoginStage.injecting => appL10n.iamInjecting,
     IamLoginStage.done => appL10n.iamDone(accountName ?? '', modelCount),
   };
@@ -82,6 +90,11 @@ class IamLoginState {
 class IamLoginController extends Notifier<IamLoginState> {
   IamAuth? _auth;
   StreamSubscription<Uri>? _links;
+  IamSignIn? _pending;
+  String? _pendingRelayAccount;
+  int _pendingRelayHosts = 0;
+  String? _pendingRelayError;
+  bool _importing = false;
 
   @override
   IamLoginState build() {
@@ -89,15 +102,85 @@ class IamLoginController extends Notifier<IamLoginState> {
       unawaited(_links?.cancel());
       _auth?.close();
     });
+    // 引擎/远程主机随时可能连上；模型目录已经拿到时，不等登录流程，
+    // 一旦后端可用就自动写入，避免“连接失败”和“模型导入失败”互相拖累。
+    ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
+      if (next != null) unawaited(_drainPending(next));
+    });
     return const IamLoginState();
   }
 
   void reset() => state = const IamLoginState();
 
+  /// 仅调试：从 App 沙盒 Documents/iam_debug.json 读取授权码并完成导入，
+  /// 供模拟器无法点击系统“打开”确认框时使用。
+  Future<void> debugFromFile() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/iam_debug.json');
+    debugPrint('[iam] debug file ${file.path} exists=${await file.exists()}');
+    if (!await file.exists()) return;
+    try {
+      final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
+      await file.delete();
+      await debugComplete(
+        code: '${json['code']}',
+        stateValue: '${json['state']}',
+        verifier: '${json['verifier']}',
+      );
+    } catch (error) {
+      debugPrint('[iam] debug file failed $error');
+    }
+  }
+
+  /// 仅调试：把外部已经换到的授权码直接送进同一条 finish/导入链路，
+  /// 用于 UI 自动化不可用时验证模型与语音落库。不进正式入口。
+  Future<void> debugComplete({required String code, required String stateValue, required String verifier}) async {
+    final attempt = IamAttempt(
+      state: stateValue,
+      verifier: verifier,
+      clientId: iamModelClientId,
+      redirectUri: iamModelRedirectUriForPlatform,
+      nonce: 'debug',
+    );
+    final auth = _auth = IamAuth(relayBase: ref.read(relayServerProvider) ?? defaultRelayServer);
+    final callback = Uri.parse(attempt.redirectUri).replace(queryParameters: {'code': code, 'state': stateValue});
+    try {
+      final result = await auth.finish(callback, attempt);
+      _pending = result;
+      state = IamLoginState(
+        stage: IamLoginStage.modelsReady,
+        accountName: result.account.label,
+        modelCount: result.models.length,
+      );
+      var backend = ref.read(providerBackendProvider);
+      for (var i = 0; backend == null && i < 60; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        backend = ref.read(providerBackendProvider);
+      }
+      if (backend != null) {
+        debugPrint('[iam] debug importing ${result.models.length} models');
+        await _importPending(backend);
+        debugPrint('[iam] debug imported stage=${state.stage} error=${state.error}');
+      } else {
+        debugPrint('[iam] debug models ready=${result.models.length}; waiting for backend');
+      }
+    } catch (error) {
+      debugPrint('[iam] debug failed $error');
+      rethrow;
+    }
+  }
+
   Future<void> signIn({bool modelsOnly = false}) async {
     if (state.busy) return;
-    final skipRelay = modelsOnly && state.relaySignedIn;
-    state = const IamLoginState(stage: IamLoginStage.relayWaiting);
+    // 先取旧状态：下面会重置 stage，若再从 state 读中继账号会丢。
+    final previous = state;
+    final skipRelay = modelsOnly && previous.relaySignedIn;
+    state = IamLoginState(
+      stage: IamLoginStage.relayWaiting,
+      relayAccountName: previous.relayAccountName,
+      relayHostCount: previous.relayHostCount,
+      relaySignedIn: previous.relaySignedIn,
+    );
 
     _auth?.close();
     final relayBase = ref.read(relayServerProvider) ?? defaultRelayServer;
@@ -111,8 +194,8 @@ class IamLoginController extends Notifier<IamLoginState> {
       // ① 中继登录：IAM code → 中继账号 → 设备注册。
       // 中继已经登录时只补模型侧，避免再让用户输一次密码。
       if (skipRelay) {
-        relayAccount = state.relayAccountName;
-        hostCount = state.relayHostCount;
+        relayAccount = previous.relayAccountName;
+        hostCount = previous.relayHostCount;
       } else {
         final relayAttempt = newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform);
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');
@@ -184,74 +267,38 @@ class IamLoginController extends Notifier<IamLoginState> {
       final result = await auth.finish(modelCallback, modelAttempt);
       debugPrint('[iam] finish ok account=${result.account.label} models=${result.models.length}');
 
+      _pending = result;
+      _pendingRelayAccount = relayAccount;
+      _pendingRelayHosts = hostCount;
+      _pendingRelayError = relayError;
       state = IamLoginState(
-        stage: IamLoginStage.loadingModels,
+        stage: IamLoginStage.modelsReady,
         accountName: result.account.label,
         modelCount: result.models.length,
-        relayAccountName: relayAccount,
-        relayHostCount: hostCount,
-        relaySignedIn: relayAccount != null,
-      );
-      final backend = await _waitForBackend();
-      if (backend == null) {
-        throw const IamAuthException(IamAuthError.rejected, 'engine');
-      }
-
-      state = IamLoginState(
-        stage: IamLoginStage.injecting,
-        accountName: result.account.label,
-        modelCount: result.models.length,
-        relayAccountName: relayAccount,
-        relayHostCount: hostCount,
-        relaySignedIn: relayAccount != null,
-      );
-      final existing = (await backend.read())?.profiles.where(
-        (p) => p.baseUrl == iamApiBase || p.route == iamProviderRoute,
-      );
-      final profile = existing == null || existing.isEmpty ? null : existing.first;
-      final providerId = await ref
-          .read(providerActionsProvider)
-          .save(
-            ProviderDraft(
-              name: appL10n.iamProviderName,
-              api: ProviderApi.openaiCompletions,
-              baseUrl: iamApiBase,
-              apiKey: result.key.value,
-              models: [
-                for (final model in result.models)
-                  ProviderModelSpec(
-                    id: model.id,
-                    name: model.name,
-                    contextWindow: model.contextWindow,
-                    maxTokens: model.maxTokens,
-                    input: model.input,
-                  ),
-              ],
-            ),
-            existing: profile == null ? null : CustomProvider.fromProfile(profile),
-          );
-
-      // 登录本身就是“已经有模型可用”：哪怕引擎没把 Key 记到手机侧，
-      // 也不要再让引导页卡在输入 Key。
-      if (!ref.read(settingsProvider).hasModelAccess) {
-        await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
-      }
-      // 语音目录单独配置到“朗读 / 她的声音”；不覆盖用户自己选的服务。
-      await ref.read(ruyiVoiceAutoConfigProvider).apply(key: result.key.value, models: result.voiceModels);
-      debugPrint(
-        '[iam] voice models tts=${result.voiceModels.where((m) => m.kind == 'tts').length} '
-        'asr=${result.voiceModels.where((m) => m.kind == 'asr').length}',
-      );
-      state = IamLoginState(
-        stage: IamLoginStage.done,
-        accountName: result.account.label,
-        modelCount: result.models.length,
-        providerId: providerId,
         relayAccountName: relayAccount,
         relayHostCount: hostCount,
         relaySignedIn: relayAccount != null,
         error: relayError,
       );
+      // 浏览器授权会把 App 压到后台；回来时底层 socket 可能已经断了。
+      // 主动踢一次连接，而不是把“模型导入”当成登录失败。
+      final host = ref.read(activeHostProvider);
+      if (!host.isLocal) {
+        try {
+          ref.read(remoteConnectionProvider(host).notifier).retry();
+        } catch (error) {
+          debugPrint('[iam] reconnect kick skipped: $error');
+        }
+      }
+
+      // 目录已经拿到；后端不可用不算登录失败。主机/引擎稍后连上时，
+      // build 里的 providerBackendProvider 监听会继续写入模型。
+      final backend = ref.read(providerBackendProvider);
+      if (backend != null) {
+        await _importPending(backend);
+      } else {
+        debugPrint('[iam] models ready=${result.models.length}; waiting for backend');
+      }
     } on TimeoutException {
       state = IamLoginState(
         stage: IamLoginStage.idle,
@@ -290,6 +337,106 @@ class IamLoginController extends Notifier<IamLoginState> {
     } finally {
       await _links?.cancel();
       _links = null;
+    }
+  }
+
+  Future<void> _drainPending(ProviderBackend backend) async {
+    if (_importing || _pending == null || state.stage == IamLoginStage.done) return;
+    await _importPending(backend);
+  }
+
+  /// 把已拿到的模型目录写进当前引擎；失败只影响导入，不改写中继登录状态。
+  Future<void> _importPending(ProviderBackend backend) async {
+    final result = _pending;
+    if (result == null || _importing) return;
+    _importing = true;
+    final relayAccount = _pendingRelayAccount;
+    final relayHosts = _pendingRelayHosts;
+    final relayError = _pendingRelayError;
+    state = IamLoginState(
+      stage: IamLoginStage.injecting,
+      accountName: result.account.label,
+      modelCount: result.models.length,
+      relayAccountName: relayAccount,
+      relayHostCount: relayHosts,
+      relaySignedIn: relayAccount != null,
+    );
+    try {
+      final existing = (await backend.read())?.profiles.where(
+        (p) => (p.baseUrl == iamApiBase || p.route == iamProviderRoute) && providerRoutePattern.hasMatch(p.route),
+      );
+      final profile = existing == null || existing.isEmpty ? null : existing.first;
+      final providerId = await ref
+          .read(providerActionsProvider)
+          .save(
+            ProviderDraft(
+              name: appL10n.iamProviderName,
+              api: ProviderApi.openaiCompletions,
+              baseUrl: iamApiBase,
+              apiKey: result.key.value,
+              models: [
+                for (final model in result.models)
+                  ProviderModelSpec(
+                    id: model.id,
+                    name: model.name,
+                    contextWindow: model.contextWindow,
+                    maxTokens: model.maxTokens,
+                    input: model.input,
+                  ),
+              ],
+            ),
+            existing: profile == null ? null : CustomProvider.fromProfile(profile),
+          );
+
+      if (!ref.read(settingsProvider).hasModelAccess) {
+        await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true);
+      }
+      // 语音目录是附加能力：失败只留日志，不能把已经写好的模型判成登录失败。
+      try {
+        await ref.read(ruyiVoiceAutoConfigProvider).apply(key: result.key.value, models: result.voiceModels);
+        debugPrint(
+          '[iam] voice models tts=${result.voiceModels.where((m) => m.kind == 'tts').length} '
+          'asr=${result.voiceModels.where((m) => m.kind == 'asr').length}',
+        );
+      } catch (error) {
+        debugPrint('[iam] voice config skipped: $error');
+      }
+      _pending = null;
+      state = IamLoginState(
+        stage: IamLoginStage.done,
+        accountName: result.account.label,
+        modelCount: result.models.length,
+        providerId: providerId,
+        relayAccountName: relayAccount,
+        relayHostCount: relayHosts,
+        relaySignedIn: relayAccount != null,
+        error: relayError,
+      );
+    } on ProviderFailure catch (error) {
+      debugPrint('[iam] import failed ProviderFailure ${error.message}');
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        accountName: result.account.label,
+        modelCount: result.models.length,
+        relayAccountName: relayAccount,
+        relayHostCount: relayHosts,
+        relaySignedIn: relayAccount != null,
+        error: error.message,
+      );
+    } catch (error, stack) {
+      debugPrint('[iam] import failed ${error.runtimeType} $error');
+      debugPrint('[iam] import stack ${stack.toString().split('\n').take(4).join(' | ')}');
+      state = IamLoginState(
+        stage: IamLoginStage.idle,
+        accountName: result.account.label,
+        modelCount: result.models.length,
+        relayAccountName: relayAccount,
+        relayHostCount: relayHosts,
+        relaySignedIn: relayAccount != null,
+        error: appL10n.iamErrGeneric,
+      );
+    } finally {
+      _importing = false;
     }
   }
 
@@ -338,19 +485,10 @@ class IamLoginController extends Notifier<IamLoginState> {
   static bool _needsInteraction(Uri callback) {
     final error = callback.queryParameters['error'];
     if (error == null || error.isEmpty) return false;
-    // `prompt=none` must never show UI. Anything except an explicit user
-    // denial or a temporary outage means the session needs a visible login.
-    return error != 'access_denied' && error != 'temporarily_unavailable';
-  }
-
-  /// 等当前引擎连上（登录前可能刚开始启动）。最多 45 秒。
-  Future<ProviderBackend?> _waitForBackend() async {
-    for (var i = 0; i < 90; i++) {
-      final backend = ref.read(providerBackendProvider);
-      if (backend != null) return backend;
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    }
-    return null;
+    // `prompt=none` must never show UI. Any error other than a temporary
+    // outage means the next step needs an explicit login, including
+    // `login_required` (no SSO session) and `access_denied` (no consent yet).
+    return error != 'temporarily_unavailable';
   }
 
   String _message(IamAuthException error) => switch (error.error) {

@@ -309,9 +309,15 @@ class RelayTransport implements LeaseAwareTransport {
       _fail(RemoteTransportClosed('RECOVERY_REJECTED', 'Recovery authorization rejected.', closeCode: code));
       return;
     }
-    if (_lease != null &&
-        !_controlReady &&
-        (code == 4002 || (code == 4001 && (reason == 'AUTH_INVALID' || reason == 'TOKEN_EXPIRED')))) {
+    // A token rotation can invalidate the live control socket: device
+    // registration issues a fresh token and the Server closes the old socket
+    // with 4001/AUTH_INVALID even while the control lease is established.
+    // Recover with refreshed credentials instead of surfacing a dead link.
+    if (_lease != null && code == 4001 && (reason == 'AUTH_INVALID' || reason == 'TOKEN_EXPIRED')) {
+      _recoverAuthentication();
+      return;
+    }
+    if (_lease != null && !_controlReady && code == 4002) {
       _recoverAuthentication();
       return;
     }

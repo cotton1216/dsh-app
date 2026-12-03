@@ -13,6 +13,7 @@ import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../account/account_widgets.dart' show AccountAvatar;
+import '../account/iam_login_card.dart';
 import '../common/app_dialog.dart';
 import '../common/ask_ai.dart';
 import '../common/overview_card.dart';
@@ -246,6 +247,28 @@ class _AccountCard extends ConsumerWidget {
       // Known before the stored sign-in has been read.
       final available = ref.watch(relayBackendProvider).available;
       final server = account.server;
+      // 官方中继支持 IAM：登录、设备注册、模型授权都走同一个如意账号。
+      // 自建旧服务器仍保留原来的邮箱/浏览器登录入口。
+      if (available && (server.isEmpty || server == defaultRelayHost)) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const IamLoginCard(),
+              const SizedBox(height: 2),
+              Center(
+                child: TextButton(
+                  onPressed: () => showSelfHostedLogin(context),
+                  child: Text(l10n.remoteSelfHostedEmailSignIn),
+                ),
+              ),
+              const SizedBox(height: 2),
+              RelayCredit(server: null),
+            ],
+          ),
+        );
+      }
       return SettingsSection(
         title: 'DSH Remote',
         // The credit's link takes taps in the margin below it, so it carries it.
