@@ -162,13 +162,13 @@ class IamLoginController extends Notifier<IamLoginState> {
         relaySignedIn: relayAccount != null,
         error: relayError,
       );
-      var modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUri);
+      var modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUriForPlatform);
       var modelCallback = await _authorize(modelAttempt, prompt: 'none');
       debugPrint(
         '[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
       );
       if (_needsInteraction(modelCallback)) {
-        modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUri);
+        modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUriForPlatform);
         modelCallback = await _authorize(modelAttempt, prompt: 'login');
         debugPrint(
           '[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
@@ -301,7 +301,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     try {
       return await browser.authorize(authorize, callbackUri: attempt.redirectUri).timeout(const Duration(minutes: 5));
     } on MissingPluginException {
-      return _authorizeWithLinks(authorize);
+      return _authorizeWithLinks(authorize, Uri.parse(attempt.redirectUri));
     } on PlatformException catch (error) {
       if (error.code == 'CANCELED') {
         throw const IamAuthException(IamAuthError.cancelled, 'browser');
@@ -313,12 +313,12 @@ class IamLoginController extends Notifier<IamLoginState> {
     }
   }
 
-  Future<Uri> _authorizeWithLinks(Uri authorize) async {
+  Future<Uri> _authorizeWithLinks(Uri authorize, Uri expectedCallback) async {
     final callback = Completer<Uri>();
     final subscription = ref.read(appLinksProvider).links.listen((uri) {
-      if (uri.scheme == iamCallbackSchemeForPlatform &&
-          uri.host == iamCallbackHost &&
-          uri.path == iamCallbackPath &&
+      if (uri.scheme == expectedCallback.scheme &&
+          uri.host == expectedCallback.host &&
+          uri.path == expectedCallback.path &&
           !callback.isCompleted) {
         callback.complete(uri);
       }

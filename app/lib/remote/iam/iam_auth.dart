@@ -30,24 +30,22 @@ const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', def
 const iamRelayRedirectUriIos = 'ruyiai://auth/callback';
 
 /// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
-/// 复用 Mika 已登记的 `ruyi-android`，回调是它在 IAM 登记的原生地址。
+/// 复用 Mika 已登记的 `ruyi-android`，回调按平台走 App 已注册的 scheme。
 const iamModelClientId = String.fromEnvironment('IAM_MODEL_CLIENT_ID', defaultValue: 'ruyi-android');
-const iamModelRedirectUri = String.fromEnvironment(
-  'IAM_MODEL_REDIRECT_URI',
-  defaultValue: 'com.zl.ruyiai.yuan://iam/callback',
-);
+const iamModelRedirectUriDefault = 'com.zl.ruyiai.yuan://iam/callback';
+const iamModelRedirectUri = String.fromEnvironment('IAM_MODEL_REDIRECT_URI', defaultValue: iamModelRedirectUriDefault);
+const iamModelRedirectUriIos = 'ruyiai://iam/callback';
+const iamModelRedirectUriAndroid = 'dshgo://iam/callback';
 
-/// 系统回退：iOS 用如意 AI 的 ruyiai 回调，Android 继续用已登记的 dshgo。
-const iamCallbackScheme = 'dshgo';
-const iamCallbackSchemeIos = 'ruyiai';
-String get iamCallbackSchemeForPlatform =>
-    defaultTargetPlatform == TargetPlatform.iOS ? iamCallbackSchemeIos : iamCallbackScheme;
+/// iOS 用如意 AI 已注册的 `ruyiai` scheme；Android 复用已注册的 `dshgo`。
+/// 环境变量可覆盖两端，覆盖后不再按平台切换。
 String get iamRelayRedirectUriForPlatform =>
     defaultTargetPlatform == TargetPlatform.iOS && iamRelayRedirectUri == iamRelayRedirectUriDefault
     ? iamRelayRedirectUriIos
     : iamRelayRedirectUri;
-const iamCallbackHost = 'auth';
-const iamCallbackPath = '/callback';
+String get iamModelRedirectUriForPlatform => iamModelRedirectUri == iamModelRedirectUriDefault
+    ? (defaultTargetPlatform == TargetPlatform.iOS ? iamModelRedirectUriIos : iamModelRedirectUriAndroid)
+    : iamModelRedirectUri;
 
 /// 换到的 Key 调用的 OpenAI 兼容接口根。
 const iamApiBase = '$aiServerOrigin/v1';
