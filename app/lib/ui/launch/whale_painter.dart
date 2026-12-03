@@ -137,7 +137,42 @@ class WhalePainter extends CustomPainter {
     // Over everything: the splashes, and the mark in the air (and the water it sheds).
     _splash(canvas, t, _W.plop, _W.cx, _W.plopDrops);
     _splash(canvas, t, _W.breach, _W.leapX + 8, _W.breachDrops);
+    _landing(canvas, t, below);
     _markInAir(canvas, t, above);
+  }
+
+  /// Its arrival on the stage: the water parts around it and sends a ring out, and a soft halo
+  /// blooms behind it, so the moment it settles is not an empty frame.
+  void _landing(Canvas canvas, double t, Path below) {
+    _ripple(canvas, t, _W.land, _W.cx, 54, 760, 0.5);
+    _ripple(canvas, t, _W.land + 150, _W.cx, 84, 900, 0.22);
+    // Its reflection in the water: squashed under the surface, fading as the lockup lifts away.
+    final rp = span(t, (_W.land, _W.letters));
+    if (rp > 0 && rp < 1) {
+      final a = 0.30 * math.pow(1 - rp, 1.5).toDouble() * smooth(span(t, (_W.land, _W.land + 320)));
+      canvas
+        ..save()
+        ..clipPath(below)
+        ..translate(_W.cx, _W.waterY)
+        ..scale(0.94, -0.62)
+        ..translate(-_W.cx, -_W.cy);
+      _glyph(canvas, _W.k, a * 0.95);
+      canvas.restore();
+    }
+    final p = (t - _W.land) / 900;
+    if (p <= 0 || p >= 1) return;
+    final a = math.pow(math.sin(math.pi * p), 1.15).toDouble();
+    final r = 64 + 34 * easeOutCubic(p);
+    final centre = Offset(_W.cx, _W.cy + 26);
+    canvas.drawCircle(
+      centre,
+      r,
+      Paint()
+        ..shader = ui.Gradient.radial(centre, r, [
+          _c.glowInner.withValues(alpha: 0.22 * a),
+          _c.glowInner.withValues(alpha: 0),
+        ]),
+    );
   }
 
   // ── The icon: the system's, with its plate, gives way to the plain mark, which hops in ──
@@ -254,9 +289,16 @@ class WhalePainter extends CustomPainter {
 
   void _waterline(Canvas canvas, double t, WaterState w, ({double y, double half, double alpha}) line) {
     if (line.alpha <= 0 || line.half <= 0.5) return;
+    // Once the mark has landed the line parts around it, so it reads as water either side of the
+    // mark rather than a puddle spread underneath it.
+    final gap = 30 * smooth(span(t, (_W.land, _W.land + 260))) * (1 - _W.settled(t));
     final path = Path();
     var first = true;
     for (var x = _W.cx - line.half; x <= _W.cx + line.half; x += 2.5) {
+      if ((x - _W.cx).abs() < gap) {
+        first = true;
+        continue;
+      }
       final y = _W.surfaceY(x, t, w.amp, line.y);
       first ? path.moveTo(x, y) : path.lineTo(x, y);
       first = false;
@@ -272,7 +314,7 @@ class WhalePainter extends CustomPainter {
           Offset(_W.cx - line.half, 0),
           Offset(_W.cx + line.half, 0),
           [c.withValues(alpha: 0), c, c, c.withValues(alpha: 0)],
-          const [0, 1 / 3, 2 / 3, 1],
+          const [0, 0.3, 0.7, 1],
         ),
     );
   }
@@ -480,6 +522,7 @@ class WhalePainter extends CustomPainter {
     // The shadow: the mark's silhouette alone, mirrored under the surface as it crosses to the
     // breach, blurred.
     final sh = _W.shadowAt(t);
+    final shadowAlpha = 0.42 * math.pow(math.sin(math.pi * un), 0.8).toDouble();
     canvas
       ..save()
       ..translate(sh.at.dx, sh.at.dy)
@@ -490,8 +533,8 @@ class WhalePainter extends CustomPainter {
         RuyiMark.ink,
         Paint()
           ..shader = _linear(0, 24, 0, 84, [_c.back[1], _c.back[2], _c.back[1]])
-          ..color = Color.fromRGBO(0, 0, 0, 0.25 * math.pow(math.sin(math.pi * un), 0.85).toDouble())
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+          ..color = Color.fromRGBO(0, 0, 0, shadowAlpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.7),
       )
       ..restore();
     for (final b in _W.underBubbles) {
