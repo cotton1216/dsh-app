@@ -7,10 +7,11 @@ import UniformTypeIdentifiers
 // dsh/launch, after ohos/.../LaunchPlugin.ets, and dsh/launch_clip, after
 // android/.../launch/LaunchClipPlugin.kt. See lib/launch/launch_state.dart.
 //
-// iOS's own launch screen is a fixed storyboard: here a blank page in the system's background
-// colour (LaunchImage is one transparent pixel), which can't play or change anything. What
-// moves is Dart's launch screen, whose first frame paints that same page. So `systemIcon` is
-// false, Dart brings the icon in with its motion, and there is no system splash to hand over.
+// iOS's own launch screen is a fixed storyboard: 如意AI's page (LaunchBackground) with the mark
+// (LaunchIconRuyi) centred, so the seconds before Flutter's first frame already look like the
+// app rather than a white page. It can't play or change anything, so what moves is Dart's launch
+// screen, whose first frame paints that same page (describe() gives it the same colour). `systemIcon`
+// is false, Dart brings its picture in with the motion, and there is no system splash to hand over.
 
 final class LaunchChannel {
   /// The icon's square: Android's 160 dp, in points.
@@ -51,8 +52,8 @@ final class LaunchChannel {
     let dark = (scene?.traitCollection ?? UITraitCollection.current).userInterfaceStyle == .dark
     let scale = scene?.screen.scale ?? UIScreen.main.scale
     let side = Int((iconPoints * scale).rounded())
-    // systemBackgroundColor at the launch screen's level.
-    let page = dark ? 0xFF00_0000 : 0xFFFF_FFFF
+    // LaunchScreen.storyboard's LaunchBackground, so the first Dart frame doesn't jump colour.
+    let page = dark ? 0xFF1D_222C : 0xFFEB_F1FE
     var reply: [String: Any] = [
       "active": true,
       "sdk": ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
