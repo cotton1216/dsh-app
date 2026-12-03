@@ -276,11 +276,13 @@ abstract final class WhaleMotion {
     );
   }
 
+  /// It surfaces under the mark and holds there for most of the run, then slides left to the
+  /// breach point late, rather than drifting off to the left the moment it appears.
   static const underPath = [
-    Offset(cx + 6, waterY + 18),
-    Offset(cx - 28, waterY + 48),
-    Offset(leapX + 40, waterY + 52),
-    Offset(leapX - 4, waterY + 26),
+    Offset(cx + 4, waterY + 20),
+    Offset(cx - 11, waterY + 48),
+    Offset(cx - 23, waterY + 54),
+    Offset(leapX + 4, waterY + 28),
   ];
 
   // ── Particles, from fixed seeds: the same splash every launch ──
