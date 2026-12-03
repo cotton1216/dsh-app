@@ -11134,7 +11134,7 @@ class L10nZh extends L10n {
   String get hubAbout => '关于如意AI';
 
   @override
-  String get hubAboutAuthor => '上游 DSH Go 作者';
+  String get hubAboutAuthor => '开发者';
 
   @override
   String get hubAboutBilibili => 'B站主页';
@@ -11144,6 +11144,12 @@ class L10nZh extends L10n {
 
   @override
   String get hubAboutGithub => 'GitHub 主页';
+
+  @override
+  String get hubAboutUpstream => '开源项目';
+
+  @override
+  String get hubAboutUpstreamName => 'DSH Go 项目（上游）';
 
   @override
   String get hubAboutNewVersion => '有新版本';
@@ -19785,6 +19791,9 @@ class L10nZh extends L10n {
   String get searchKwStar => 'GitHub,星标,点赞';
 
   @override
+  String get searchKwUpstream => '上游,开源项目,DSH Go,GitHub,源代码';
+
+  @override
   String get searchKwLicenses => '许可证,开源,License';
 
   @override
@@ -21953,7 +21962,7 @@ class L10nZh extends L10n {
   String get stateIconInk => '墨';
 
   @override
-  String get stateAppDisclaimer => '基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用';
+  String get stateAppDisclaimer => '如意AI 基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用';
 
   @override
   String get stateWallpaper => '壁纸';

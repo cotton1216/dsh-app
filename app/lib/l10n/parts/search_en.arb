@@ -54,6 +54,7 @@
   "searchKwHelp": "help,guide,ask ai,how to",
   "searchKwCommunity": "group,forum,feedback,chat group",
   "searchKwStar": "github,star",
+  "searchKwUpstream": "upstream,open source,DSH Go,github,source",
   "searchKwLicenses": "license,open source",
   "searchKwDarkMode": "dark,light,dark mode,night,theme,system,appearance",
   "searchKwAccent": "color,colour,accent,palette,wallpaper",

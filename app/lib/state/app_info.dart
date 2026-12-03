@@ -26,16 +26,15 @@ abstract final class AppInfo {
   /// Shown on the About and licence pages.
   static String get disclaimer => appL10n.stateAppDisclaimer;
 
-  /// The line under the brand mark (welcome page, 关于 dsh-go).
+  /// The line under the brand mark (welcome page, About).
   static String get slogan => appL10n.appSlogan;
 
-  /// The original DSH Go author and their personal profiles, not project pages.
-  static const author = 'ccch1mneyyy';
-  static const authorBilibiliName = 'ccchimneyyy';
-  static const authorBilibiliUrl = 'https://b23.tv/9WBns6Y';
-  static const authorXHandle = '@cccch1mneyyyy';
-  static const authorXUrl = 'https://x.com/cccch1mneyyyy';
-  static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
+  /// The company that publishes this build.
+  static const company = 'Xianxingtong Intelli. Chain Tech Shanghai Co., Ltd.';
+
+  /// The upstream DSH Go project this app is built from, credited in About.
+  static const upstreamProject = 'ccch1mneyyy/dsh-go';
+  static const upstreamProjectUrl = 'https://github.com/$upstreamProject';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
   static const remoteConsole = 'https://ai-relay.thchengtay.com/app';

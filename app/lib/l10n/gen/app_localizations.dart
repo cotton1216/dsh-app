@@ -20655,7 +20655,7 @@ abstract class L10n {
   /// No description provided for @hubAboutAuthor.
   ///
   /// In zh, this message translates to:
-  /// **'上游 DSH Go 作者'**
+  /// **'开发者'**
   String get hubAboutAuthor;
 
   /// No description provided for @hubAboutBilibili.
@@ -20675,6 +20675,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'GitHub 主页'**
   String get hubAboutGithub;
+
+  /// No description provided for @hubAboutUpstream.
+  ///
+  /// In zh, this message translates to:
+  /// **'开源项目'**
+  String get hubAboutUpstream;
+
+  /// No description provided for @hubAboutUpstreamName.
+  ///
+  /// In zh, this message translates to:
+  /// **'DSH Go 项目（上游）'**
+  String get hubAboutUpstreamName;
 
   /// No description provided for @hubAboutNewVersion.
   ///
@@ -36348,6 +36360,12 @@ abstract class L10n {
   /// **'GitHub,星标,点赞'**
   String get searchKwStar;
 
+  /// No description provided for @searchKwUpstream.
+  ///
+  /// In zh, this message translates to:
+  /// **'上游,开源项目,DSH Go,GitHub,源代码'**
+  String get searchKwUpstream;
+
   /// No description provided for @searchKwLicenses.
   ///
   /// In zh, this message translates to:
@@ -40389,7 +40407,7 @@ abstract class L10n {
   /// No description provided for @stateAppDisclaimer.
   ///
   /// In zh, this message translates to:
-  /// **'基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用'**
+  /// **'如意AI 基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用'**
   String get stateAppDisclaimer;
 
   /// No description provided for @stateWallpaper.
