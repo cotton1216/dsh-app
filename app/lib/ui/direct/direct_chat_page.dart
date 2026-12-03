@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../direct/direct_chat.dart';
+import '../../direct/direct_markdown.dart';
 import '../../direct/direct_models.dart';
 import '../../l10n/l10n.dart';
 import '../chat/render/markdown_body.dart';
@@ -160,7 +161,7 @@ class _AssistantMessage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hasText) MarkdownBody(text: message.text, streaming: message.pending, replyTypography: true),
+        if (hasText) MarkdownBody(text: renderSvgAsImage(message.text), streaming: message.pending, replyTypography: true),
         if (generating)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
