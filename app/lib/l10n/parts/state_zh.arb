@@ -188,7 +188,7 @@
   "stateLoading": "加载中",
   "stateInventoryWaiting": "等待依赖",
   "stateInventoryConditional": "条件启用",
-  "stateBundleBuiltIn": "DSH 内置",
+  "stateBundleBuiltIn": "内置",
   "stateBundleHeadless": "无界面运行",
   "stateConfigFile": "配置文件",
   "stateGoalEmpty": "目标不能为空",
@@ -212,10 +212,10 @@
   "stateRegistryDefault": "默认安装源",
   "stateRegistryNpm": "npm 官方源",
   "stateRegistryMirror": "npmmirror 镜像",
-  "statePluginIncompatible": "这个插件不支持当前的 DSH 版本。",
+  "statePluginIncompatible": "这个插件不支持当前的 引擎版本。",
   "statePluginInstallCancelled": "已取消安装",
   "statePluginNoChanges": "没有改动任何东西",
-  "statePluginIncompatibleTitle": "和当前 DSH 不兼容",
+  "statePluginIncompatibleTitle": "和当前如意AI 不兼容",
   "statePluginNetworkFailed": "网络连不上",
   "statePluginSourceUnreachable": "连不上插件源码所在的网站",
   "statePluginDownloadTimeout": "下载超时",
@@ -238,7 +238,7 @@
   "statePluginBuildApproval": "构建脚本等待允许",
   "statePluginAlreadyInstalled": "已经装过了",
   "statePluginUninstallFirst": "换版本需先卸载",
-  "statePluginInvalid": "这不是 DSH 插件",
+  "statePluginInvalid": "这不是 插件",
   "statePluginNoEntry": "这个包没有插件入口，已撤销安装",
   "statePluginInUse": "插件正在被使用",
   "statePluginHasDependents": "有其他插件依赖它",
@@ -602,7 +602,7 @@
       }
     }
   },
-  "statePluginRuntimeIncompatible": "这个插件不支持当前的 DSH 版本（{version}）。",
+  "statePluginRuntimeIncompatible": "这个插件不支持当前的 引擎版本（{version}）。",
   "@statePluginRuntimeIncompatible": {
     "placeholders": {
       "version": {
@@ -610,7 +610,7 @@
       }
     }
   },
-  "statePluginRequiredVersion": "这个插件要求 DSH {wanted}，当前是 {current}。",
+  "statePluginRequiredVersion": "这个插件要求引擎 {wanted}，当前是 {current}。",
   "@statePluginRequiredVersion": {
     "placeholders": {
       "wanted": {
@@ -699,7 +699,7 @@
     }
   },
   "stateListSeparator": "、",
-  "stateSafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
+  "stateSafeRepairPrompt": "我的如意AI 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
   "@stateSafeRepairPrompt": {
     "placeholders": {
       "what": {

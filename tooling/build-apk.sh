@@ -137,12 +137,15 @@ for f in "${flavors[@]}"; do
   [[ -n $target ]] && cmd+=(-t "$target")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")
   ((star_on)) && cmd+=("--dart-define-from-file=../tooling/star-prompt-on.json")
+  # 如意AI side builds never consult the upstream feed: its APK installs as the
+  # released DSH Go app, not over this one (see lib/update/update_config.dart).
+  ((side)) && cmd+=("--dart-define=RUYI_UPDATES_OFF=true")
   cmd+=("${extra[@]}")
   commands+=("$(printf '%q ' "${cmd[@]}")")
 done
 
-# Side builds: own package (app/android/app/build.gradle.kts). Their in-app updater still
-# fetches the released APK, which installs as the released app, not over this one.
+# Side builds: own package (app/android/app/build.gradle.kts) and no update feed
+# (RUYI_UPDATES_OFF), so they install beside the released app and never offer it.
 if ((side)); then
   [[ $mode == release ]] || die "--side is for release builds"
   export DSH_SIDE_BUILD=1

@@ -19,6 +19,12 @@ library;
 /// GitHub repository the releases live in.
 const updateRepo = 'ccch1mneyyy/dsh-go';
 
+/// 如意AI builds ship without an update channel: the feed above belongs to the
+/// upstream DSH Go project and its package cannot replace this app. Set with
+/// `--dart-define=RUYI_UPDATES_OFF=true` (the side build in
+/// `tooling/build-apk.sh` does this) so no check ever offers an upstream APK.
+const updatesDisabled = bool.fromEnvironment('RUYI_UPDATES_OFF');
+
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
 final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');

@@ -503,7 +503,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedTap.
   ///
   /// In zh, this message translates to:
-  /// **'在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定'**
+  /// **'在无障碍里点一下「如意AI 手机操控」，出现「受限制的设置」时点确定'**
   String get accessRestrictedTap;
 
   /// No description provided for @accessRestrictedMenu.
@@ -521,7 +521,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedBack.
   ///
   /// In zh, this message translates to:
-  /// **'回到无障碍，打开「DSH 手机操控」'**
+  /// **'回到无障碍，打开「如意AI 手机操控」'**
   String get accessRestrictedBack;
 
   /// No description provided for @accessRestrictedHelp.
@@ -3191,13 +3191,13 @@ abstract class L10n {
   /// No description provided for @activityTipWebMode.
   ///
   /// In zh, this message translates to:
-  /// **'可随时切到完整 DSH 网页模式'**
+  /// **'可随时切到完整如意AI 网页模式'**
   String get activityTipWebMode;
 
   /// No description provided for @activityTipRemoteHosts.
   ///
   /// In zh, this message translates to:
-  /// **'能连电脑 DSH Remote 或 SSH'**
+  /// **'能连电脑 如意远程或 SSH'**
   String get activityTipRemoteHosts;
 
   /// No description provided for @activityTipAllFeatures.
@@ -5873,7 +5873,7 @@ abstract class L10n {
   /// No description provided for @botsPetCodexOneShot.
   ///
   /// In zh, this message translates to:
-  /// **'只播一次的动作，播完回到哪里由 DSH 决定'**
+  /// **'只播一次的动作，播完回到哪里由如意AI 决定'**
   String get botsPetCodexOneShot;
 
   /// No description provided for @botsPetCodexMissingAuthor.
@@ -7007,7 +7007,7 @@ abstract class L10n {
   /// No description provided for @catalogWebSummary.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 官方界面'**
+  /// **'上游官方界面'**
   String get catalogWebSummary;
 
   /// No description provided for @catalogPluginPanel.
@@ -10349,7 +10349,7 @@ abstract class L10n {
   /// No description provided for @companionMemoryUnsupportedHint.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Remote 中继暂不支持，或这台主机的 dsh-go 桥接太旧。'**
+  /// **'如意远程中继暂不支持，或这台主机的 dsh-go 桥接太旧。'**
   String get companionMemoryUnsupportedHint;
 
   /// No description provided for @companionMemoryLoadFailed.
@@ -14829,7 +14829,7 @@ abstract class L10n {
   /// No description provided for @engineAccountBrowserFact.
   ///
   /// In zh, this message translates to:
-  /// **'在浏览器中登录，密码不经过 DSH'**
+  /// **'在浏览器中登录，密码不经过如意AI'**
   String get engineAccountBrowserFact;
 
   /// No description provided for @engineAccountCredentialsFact.
@@ -15009,7 +15009,7 @@ abstract class L10n {
   /// No description provided for @engineSettingsVersionRequired.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH 0.2.1 或更新版本'**
+  /// **'需要 引擎 0.2.1 或更新版本'**
   String get engineSettingsVersionRequired;
 
   /// No description provided for @engineGeneralWebDisplay.
@@ -16719,7 +16719,7 @@ abstract class L10n {
   /// No description provided for @featuresCordisRemoteUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'经 DSH Remote 中转时不可用'**
+  /// **'经 如意远程中转时不可用'**
   String get featuresCordisRemoteUnavailable;
 
   /// No description provided for @featuresCordisReadFailed.
@@ -17103,7 +17103,7 @@ abstract class L10n {
   /// No description provided for @featuresJobOutputSubject.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 任务输出'**
+  /// **'任务输出'**
   String get featuresJobOutputSubject;
 
   /// No description provided for @featuresJobOutputReadFailed.
@@ -18705,7 +18705,7 @@ abstract class L10n {
   /// No description provided for @featuresExportRemoteHint.
   ///
   /// In zh, this message translates to:
-  /// **'经 DSH Remote 中转时拿不到日志，可以在电脑上的网页版导出'**
+  /// **'经 如意远程中转时拿不到日志，可以在电脑上的网页版导出'**
   String get featuresExportRemoteHint;
 
   /// No description provided for @featuresExportShareHint.
@@ -19275,7 +19275,7 @@ abstract class L10n {
   /// No description provided for @harmonyCredentialsClearBody.
   ///
   /// In zh, this message translates to:
-  /// **'重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。'**
+  /// **'重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、如意远程登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。'**
   String get harmonyCredentialsClearBody;
 
   /// No description provided for @harmonyCredentialsClearAction.
@@ -19731,7 +19731,7 @@ abstract class L10n {
   /// No description provided for @harmonySafeRepairPrompt.
   ///
   /// In zh, this message translates to:
-  /// **'我的 DSH 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。'**
+  /// **'我的如意AI 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。'**
   String harmonySafeRepairPrompt(String what);
 
   /// No description provided for @harmonyRemindersTitle.
@@ -20283,7 +20283,7 @@ abstract class L10n {
   /// No description provided for @hubPluginRequiresDsh.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH'**
+  /// **'需要引擎'**
   String get hubPluginRequiresDsh;
 
   /// No description provided for @hubPluginPackageName.
@@ -20355,7 +20355,7 @@ abstract class L10n {
   /// No description provided for @hubPluginOfficial.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 官方'**
+  /// **'上游官方'**
   String get hubPluginOfficial;
 
   /// No description provided for @hubPluginNotLoaded.
@@ -20613,7 +20613,7 @@ abstract class L10n {
   /// No description provided for @hubInterfaceWebHint.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 官方网页版'**
+  /// **'上游官方网页版'**
   String get hubInterfaceWebHint;
 
   /// No description provided for @hubInterfaceOpenWeb.
@@ -20883,13 +20883,13 @@ abstract class L10n {
   /// No description provided for @iosPluginsPermissionLocalThirdParty.
   ///
   /// In zh, this message translates to:
-  /// **'插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。'**
+  /// **'插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 上游官方审核。'**
   String get iosPluginsPermissionLocalThirdParty;
 
   /// No description provided for @iosPluginsPermissionLocalTrusted.
   ///
   /// In zh, this message translates to:
-  /// **'插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。'**
+  /// **'插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。'**
   String get iosPluginsPermissionLocalTrusted;
 
   /// No description provided for @iosIconChanged.
@@ -21357,7 +21357,7 @@ abstract class L10n {
   /// No description provided for @iosSpeechCallEndNoRecognizerSignedIn.
   ///
   /// In zh, this message translates to:
-  /// **'当前连接无法用已登录账号识别录音（如经 DSH Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。'**
+  /// **'当前连接无法用已登录账号识别录音（如经 如意远程中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。'**
   String get iosSpeechCallEndNoRecognizerSignedIn;
 
   /// No description provided for @iosPhoneLinkErrorPairingRejected.
@@ -22329,7 +22329,7 @@ abstract class L10n {
   /// No description provided for @localEnvInstallMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在这台手机上运行 DSH'**
+  /// **'在这台手机上运行如意AI'**
   String get localEnvInstallMessage;
 
   /// No description provided for @localEnvFactStorage.
@@ -24513,7 +24513,7 @@ abstract class L10n {
   /// No description provided for @phoneLogShareTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 引擎日志'**
+  /// **'引擎日志'**
   String get phoneLogShareTitle;
 
   /// No description provided for @phoneLogCopyAll.
@@ -24693,7 +24693,7 @@ abstract class L10n {
   /// No description provided for @phoneActionLogEmptyHint.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 在手机上的每一步都会记在这里'**
+  /// **'如意AI 在手机上的每一步都会记在这里'**
   String get phoneActionLogEmptyHint;
 
   /// No description provided for @phoneAppRuleDeny.
@@ -24831,7 +24831,7 @@ abstract class L10n {
   /// No description provided for @phoneAlwaysAllowWarning.
   ///
   /// In zh, this message translates to:
-  /// **'开启后，DSH 会跳过确认直接向这些应用发送内容，且发出无法撤回。'**
+  /// **'开启后，如意AI 会跳过确认直接向这些应用发送内容，且发出无法撤回。'**
   String get phoneAlwaysAllowWarning;
 
   /// No description provided for @phoneAlwaysAllowConfirm.
@@ -25215,7 +25215,7 @@ abstract class L10n {
   /// No description provided for @phoneDndStartPairingStep.
   ///
   /// In zh, this message translates to:
-  /// **'回到这里点「开始配对」，DSH 会发一条通知。'**
+  /// **'回到这里点「开始配对」，如意AI 会发一条通知。'**
   String get phoneDndStartPairingStep;
 
   /// No description provided for @phoneDndGetPairingCodeStep.
@@ -25227,7 +25227,7 @@ abstract class L10n {
   /// No description provided for @phoneDndEnterPairingCodeStep.
   ///
   /// In zh, this message translates to:
-  /// **'下拉通知栏把配对码填进 DSH 通知，配对后点「连接」。'**
+  /// **'下拉通知栏把配对码填进如意AI 通知，配对后点「连接」。'**
   String get phoneDndEnterPairingCodeStep;
 
   /// No description provided for @phoneDndStartPairing.
@@ -25383,7 +25383,7 @@ abstract class L10n {
   /// No description provided for @phoneOpenAccessibilityFailed.
   ///
   /// In zh, this message translates to:
-  /// **'打不开系统设置，请到「设置 → 无障碍」里找到 DSH'**
+  /// **'打不开系统设置，请到「设置 → 无障碍」里找到如意AI'**
   String get phoneOpenAccessibilityFailed;
 
   /// No description provided for @phoneOpenAppInfoFailed.
@@ -25617,7 +25617,7 @@ abstract class L10n {
   /// No description provided for @phoneControlReadScreenHint.
   ///
   /// In zh, this message translates to:
-  /// **'看看 DSH 读到了什么，不发给模型'**
+  /// **'看看如意AI 读到了什么，不发给模型'**
   String get phoneControlReadScreenHint;
 
   /// No description provided for @phoneControlEnableAccessibilityFirst.
@@ -25791,7 +25791,7 @@ abstract class L10n {
   /// No description provided for @phoneDisclosureIntro.
   ///
   /// In zh, this message translates to:
-  /// **'开启后，DSH 能看屏幕、帮你点按办事，先了解这几点：'**
+  /// **'开启后，如意AI 能看屏幕、帮你点按办事，先了解这几点：'**
   String get phoneDisclosureIntro;
 
   /// No description provided for @phoneDisclosureRestartNote.
@@ -25863,7 +25863,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedTryAccessibility.
   ///
   /// In zh, this message translates to:
-  /// **'先在「无障碍」里点一次 DSH 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。'**
+  /// **'先在「无障碍」里点一次如意AI 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。'**
   String get phoneRestrictedTryAccessibility;
 
   /// No description provided for @phoneRestrictedOpenInfoStep.
@@ -25875,7 +25875,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedBackAccessibility.
   ///
   /// In zh, this message translates to:
-  /// **'回到「无障碍」，打开 DSH。'**
+  /// **'回到「无障碍」，打开如意AI。'**
   String get phoneRestrictedBackAccessibility;
 
   /// No description provided for @phoneRestrictedMenuStep.
@@ -25905,7 +25905,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedHuaweiAccessibility.
   ///
   /// In zh, this message translates to:
-  /// **'华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启 DSH 即可。'**
+  /// **'华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启如意AI 即可。'**
   String get phoneRestrictedHuaweiAccessibility;
 
   /// No description provided for @phoneRestrictedVivoNote.
@@ -25923,7 +25923,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedOppoNote.
   ///
   /// In zh, this message translates to:
-  /// **'ColorOS 若找不到该选项，请用自带「文件管理」找到 DSH 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。'**
+  /// **'ColorOS 若找不到该选项，请用自带「文件管理」找到如意AI 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。'**
   String get phoneRestrictedOppoNote;
 
   /// No description provided for @phoneRestrictedHuaweiNote.
@@ -26139,19 +26139,19 @@ abstract class L10n {
   /// No description provided for @phoneFailureStartup.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 启动失败'**
+  /// **'如意AI 启动失败'**
   String get phoneFailureStartup;
 
   /// No description provided for @phoneFailureCrashedEarly.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 启动后很快崩溃了'**
+  /// **'如意AI 启动后很快崩溃了'**
   String get phoneFailureCrashedEarly;
 
   /// No description provided for @phoneFailureCrashedLate.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 运行中崩溃了'**
+  /// **'如意AI 运行中崩溃了'**
   String get phoneFailureCrashedLate;
 
   /// No description provided for @phoneFailureFatal.
@@ -26271,7 +26271,7 @@ abstract class L10n {
   /// No description provided for @phoneSafeRestoreIntro.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 会回到上次正常运行时的配置：'**
+  /// **'如意AI 会回到上次正常运行时的配置：'**
   String get phoneSafeRestoreIntro;
 
   /// No description provided for @phoneSafeRestoreSettings.
@@ -26493,7 +26493,7 @@ abstract class L10n {
   /// No description provided for @phoneAppRulesLoosenTitle.
   ///
   /// In zh, this message translates to:
-  /// **'让 DSH 操作「{app}」？'**
+  /// **'让如意AI 操作「{app}」？'**
   String phoneAppRulesLoosenTitle(String app);
 
   /// No description provided for @phoneAppRulesSkipStepsTitle.
@@ -26583,7 +26583,7 @@ abstract class L10n {
   /// No description provided for @phoneSafeRestoreAt.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 会回到 {when} 正常运行时的配置：'**
+  /// **'如意AI 会回到 {when} 正常运行时的配置：'**
   String phoneSafeRestoreAt(String when);
 
   /// No description provided for @phoneSafeRestoreDisable.
@@ -26643,7 +26643,7 @@ abstract class L10n {
   /// No description provided for @phoneAppRulesLoosenBody.
   ///
   /// In zh, this message translates to:
-  /// **'银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。'**
+  /// **'银行、支付类 App 可能检测自动操作并限制登录或冻结账号；如意AI 默认不输密码、不付款。'**
   String get phoneAppRulesLoosenBody;
 
   /// No description provided for @phoneAppRulesSkipStepsBody.
@@ -27849,7 +27849,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillsEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'还没有学会的技能。手机操控办成一件事后，DSH 会起草一份，等你收下。'**
+  /// **'还没有学会的技能。手机操控办成一件事后，如意AI 会起草一份，等你收下。'**
   String get phoneSkillsEmpty;
 
   /// No description provided for @phoneSkillsDraftsEmpty.
@@ -27861,7 +27861,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillsFootnote.
   ///
   /// In zh, this message translates to:
-  /// **'技能是给 DSH 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。'**
+  /// **'技能是给如意AI 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。'**
   String get phoneSkillsFootnote;
 
   /// No description provided for @phoneSkillStateActive.
@@ -27891,7 +27891,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillSourceWritten.
   ///
   /// In zh, this message translates to:
-  /// **'你让 DSH 写的'**
+  /// **'你让如意AI 写的'**
   String get phoneSkillSourceWritten;
 
   /// No description provided for @phoneSkillUse.
@@ -27903,13 +27903,13 @@ abstract class L10n {
   /// No description provided for @phoneSkillLearnedTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 学会了一个新做法'**
+  /// **'如意AI 学会了一个新做法'**
   String get phoneSkillLearnedTitle;
 
   /// No description provided for @phoneSkillUpdateTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 想改进「{name}」'**
+  /// **'如意AI 想改进「{name}」'**
   String phoneSkillUpdateTitle(String name);
 
   /// No description provided for @phoneSkillAccept.
@@ -27963,7 +27963,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillLegacyHint.
   ///
   /// In zh, this message translates to:
-  /// **'旧版存下的模板，DSH 不会用它们，可以删掉'**
+  /// **'旧版存下的模板，如意AI 不会用它们，可以删掉'**
   String get phoneSkillLegacyHint;
 
   /// No description provided for @phoneSkillDelete.
@@ -27981,7 +27981,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillDeleteBody.
   ///
   /// In zh, this message translates to:
-  /// **'删了以后 DSH 不再用它做事。'**
+  /// **'删了以后如意AI 不再用它做事。'**
   String get phoneSkillDeleteBody;
 
   /// No description provided for @phoneSkillRestore.
@@ -28059,7 +28059,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillEditHint.
   ///
   /// In zh, this message translates to:
-  /// **'具体的人名、号码、内容写成 <参数>，DSH 做事时会按这次的要求填进去。'**
+  /// **'具体的人名、号码、内容写成 <参数>，如意AI 做事时会按这次的要求填进去。'**
   String get phoneSkillEditHint;
 
   /// No description provided for @phoneSkillRecent.
@@ -29871,7 +29871,7 @@ abstract class L10n {
   /// No description provided for @pluginsDshOfficial.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 官方'**
+  /// **'上游官方'**
   String get pluginsDshOfficial;
 
   /// No description provided for @pluginsOfficialToggleOnly.
@@ -29895,7 +29895,7 @@ abstract class L10n {
   /// No description provided for @pluginsPluginsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'插件能给 DSH 加工具、记忆和模型'**
+  /// **'插件能给如意AI 加工具、记忆和模型'**
   String get pluginsPluginsDescription;
 
   /// No description provided for @pluginsBrowseMarket.
@@ -30057,7 +30057,7 @@ abstract class L10n {
   /// No description provided for @pluginsBuildScriptWarning.
   ///
   /// In zh, this message translates to:
-  /// **'脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。'**
+  /// **'脚本将以 应用权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。'**
   String pluginsBuildScriptWarning(String host);
 
   /// No description provided for @pluginsThisDevice.
@@ -30321,19 +30321,19 @@ abstract class L10n {
   /// No description provided for @pluginsNotDshPlugin.
   ///
   /// In zh, this message translates to:
-  /// **'不是 DSH 插件，无法加载'**
+  /// **'不是 插件，无法加载'**
   String get pluginsNotDshPlugin;
 
   /// No description provided for @pluginsIncompatible.
   ///
   /// In zh, this message translates to:
-  /// **'与当前 DSH 版本不兼容，未加载'**
+  /// **'与当前 引擎版本不兼容，未加载'**
   String get pluginsIncompatible;
 
   /// No description provided for @pluginsRequiresDshVersion.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH {requiredVersion}，当前 {currentVersion}，未加载'**
+  /// **'需要引擎 {requiredVersion}，当前 {currentVersion}，未加载'**
   String pluginsRequiresDshVersion(String requiredVersion, String currentVersion);
 
   /// No description provided for @pluginsLoadFailure.
@@ -31425,31 +31425,31 @@ abstract class L10n {
   /// No description provided for @pluginsRelayCommandInstruction.
   ///
   /// In zh, this message translates to:
-  /// **'经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：'**
+  /// **'经 如意远程中转时仅支持开关插件，请在{host}终端运行：'**
   String pluginsRelayCommandInstruction(String host);
 
   /// No description provided for @pluginsPermissionLocalThirdParty.
   ///
   /// In zh, this message translates to:
-  /// **'插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。'**
+  /// **'插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，上游官方未审核。'**
   String get pluginsPermissionLocalThirdParty;
 
   /// No description provided for @pluginsPermissionLocalTrusted.
   ///
   /// In zh, this message translates to:
-  /// **'插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。'**
+  /// **'插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。'**
   String get pluginsPermissionLocalTrusted;
 
   /// No description provided for @pluginsPermissionRemoteThirdParty.
   ///
   /// In zh, this message translates to:
-  /// **'插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。'**
+  /// **'插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，上游官方未审核。'**
   String get pluginsPermissionRemoteThirdParty;
 
   /// No description provided for @pluginsPermissionRemoteTrusted.
   ///
   /// In zh, this message translates to:
-  /// **'插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。'**
+  /// **'插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。'**
   String get pluginsPermissionRemoteTrusted;
 
   /// No description provided for @pluginsSelectedQrCount.
@@ -32649,7 +32649,7 @@ abstract class L10n {
   /// No description provided for @remoteAttachOnlyHelp.
   ///
   /// In zh, this message translates to:
-  /// **'仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。'**
+  /// **'仅转发到远端 127.0.0.1 指定端口，不启停或重启如意AI。'**
   String get remoteAttachOnlyHelp;
 
   /// No description provided for @remoteDshPort.
@@ -32661,7 +32661,7 @@ abstract class L10n {
   /// No description provided for @remoteDshToken.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 登录令牌'**
+  /// **'如意AI 登录令牌'**
   String get remoteDshToken;
 
   /// No description provided for @remoteDshTokenHelp.
@@ -32673,7 +32673,7 @@ abstract class L10n {
   /// No description provided for @remoteAttachWorkingDirectoryHelp.
   ///
   /// In zh, this message translates to:
-  /// **'既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。'**
+  /// **'既有实例不自动探测目录；请填远端绝对路径，留空则用如意AI 默认目录。'**
   String get remoteAttachWorkingDirectoryHelp;
 
   /// No description provided for @remoteSshCompression.
@@ -32715,7 +32715,7 @@ abstract class L10n {
   /// No description provided for @remoteDshAttached.
   ///
   /// In zh, this message translates to:
-  /// **'已连接既有 DSH'**
+  /// **'已连接既有如意AI'**
   String get remoteDshAttached;
 
   /// No description provided for @remoteConnectionSettings.
@@ -32775,7 +32775,7 @@ abstract class L10n {
   /// No description provided for @remoteStepStartDsh.
   ///
   /// In zh, this message translates to:
-  /// **'启动 DSH'**
+  /// **'启动如意AI'**
   String get remoteStepStartDsh;
 
   /// No description provided for @remoteStepTunnel.
@@ -32841,13 +32841,13 @@ abstract class L10n {
   /// No description provided for @remoteErrHostRemoved.
   ///
   /// In zh, this message translates to:
-  /// **'{name} 已不在你的 DSH Remote 账号下'**
+  /// **'{name} 已不在你的 如意远程账号下'**
   String remoteErrHostRemoved(String name);
 
   /// No description provided for @remoteErrRelaySignInExpired.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Remote 登录已失效'**
+  /// **'如意远程登录已失效'**
   String get remoteErrRelaySignInExpired;
 
   /// No description provided for @remoteErrIdentityKeyChanged.
@@ -32877,7 +32877,7 @@ abstract class L10n {
   /// No description provided for @remoteErrHostNotOwned.
   ///
   /// In zh, this message translates to:
-  /// **'主机不在你的 DSH Remote 账号下'**
+  /// **'主机不在你的 如意远程账号下'**
   String get remoteErrHostNotOwned;
 
   /// No description provided for @remoteErrUpdateNeeded.
@@ -32961,13 +32961,13 @@ abstract class L10n {
   /// No description provided for @remoteBootstrapReusePort.
   ///
   /// In zh, this message translates to:
-  /// **'复用已在运行的 DSH（端口 {port}）'**
+  /// **'复用已在运行的如意AI（端口 {port}）'**
   String remoteBootstrapReusePort(int port);
 
   /// No description provided for @remoteBootstrapStarting.
   ///
   /// In zh, this message translates to:
-  /// **'正在远端启动 DSH…'**
+  /// **'正在远端启动如意AI…'**
   String get remoteBootstrapStarting;
 
   /// No description provided for @remoteErrCommandNotFound.
@@ -33003,7 +33003,7 @@ abstract class L10n {
   /// No description provided for @remoteErrDshStart.
   ///
   /// In zh, this message translates to:
-  /// **'没能在远端启动 DSH'**
+  /// **'没能在远端启动如意AI'**
   String get remoteErrDshStart;
 
   /// No description provided for @remoteExitCode.
@@ -33039,7 +33039,7 @@ abstract class L10n {
   /// No description provided for @remoteCheckingDsh.
   ///
   /// In zh, this message translates to:
-  /// **'检查远端的 DSH…'**
+  /// **'检查远端的如意AI…'**
   String get remoteCheckingDsh;
 
   /// No description provided for @remoteErrDshPort.
@@ -33051,13 +33051,13 @@ abstract class L10n {
   /// No description provided for @remoteDshReused.
   ///
   /// In zh, this message translates to:
-  /// **'复用了远端已在运行的 DSH'**
+  /// **'复用了远端已在运行的如意AI'**
   String get remoteDshReused;
 
   /// No description provided for @remoteDshStarted.
   ///
   /// In zh, this message translates to:
-  /// **'已在远端启动 DSH'**
+  /// **'已在远端启动如意AI'**
   String get remoteDshStarted;
 
   /// No description provided for @remoteErrDshTokenRejected.
@@ -33075,7 +33075,7 @@ abstract class L10n {
   /// No description provided for @remoteErrDshTunnel.
   ///
   /// In zh, this message translates to:
-  /// **'没能通过隧道连接 DSH'**
+  /// **'没能通过隧道连接如意AI'**
   String get remoteErrDshTunnel;
 
   /// No description provided for @remoteErrDshSignInExpired.
@@ -34041,7 +34041,7 @@ abstract class L10n {
   /// No description provided for @remoteThisPhoneDsh.
   ///
   /// In zh, this message translates to:
-  /// **'这台手机上的 DSH'**
+  /// **'这台手机上的如意AI'**
   String get remoteThisPhoneDsh;
 
   /// No description provided for @remoteRemoteLabel.
@@ -34059,7 +34059,7 @@ abstract class L10n {
   /// No description provided for @remoteRelaySwitchWarning.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Remote 一次只连一台主机，切换会断开上一台'**
+  /// **'如意远程一次只连一台主机，切换会断开上一台'**
   String get remoteRelaySwitchWarning;
 
   /// No description provided for @remoteConnectComputer.
@@ -34077,7 +34077,7 @@ abstract class L10n {
   /// No description provided for @remoteConnectionMethods.
   ///
   /// In zh, this message translates to:
-  /// **'通过 SSH 或 DSH Remote'**
+  /// **'通过 SSH 或 如意远程'**
   String get remoteConnectionMethods;
 
   /// No description provided for @remoteRelayLoginRequired.
@@ -34155,7 +34155,7 @@ abstract class L10n {
   /// No description provided for @remoteSshRequirements.
   ///
   /// In zh, this message translates to:
-  /// **'需要那台主机开着 SSH，并装好 DSH'**
+  /// **'需要那台主机开着 SSH，并装好如意AI'**
   String get remoteSshRequirements;
 
   /// No description provided for @remoteAddSshHost.
@@ -34275,7 +34275,7 @@ abstract class L10n {
   /// No description provided for @remoteHostOfflineHint.
   ///
   /// In zh, this message translates to:
-  /// **'「{name}」离线中，请在电脑上启动 DSH 后重试'**
+  /// **'「{name}」离线中，请在电脑上启动如意AI 后重试'**
   String remoteHostOfflineHint(String name);
 
   /// No description provided for @remoteRefreshHosts.
@@ -34305,13 +34305,13 @@ abstract class L10n {
   /// No description provided for @remoteRelaySetupHelp.
   ///
   /// In zh, this message translates to:
-  /// **'在主机的 DSH 里装好远程插件并登录'**
+  /// **'在主机的如意AI 里装好远程插件并登录'**
   String get remoteRelaySetupHelp;
 
   /// No description provided for @remoteRelaySignOutTitle.
   ///
   /// In zh, this message translates to:
-  /// **'退出 DSH Remote？'**
+  /// **'退出 如意远程？'**
   String get remoteRelaySignOutTitle;
 
   /// No description provided for @remoteRelaySignOutBody.
@@ -34323,7 +34323,7 @@ abstract class L10n {
   /// No description provided for @remoteRelaySignInTitle.
   ///
   /// In zh, this message translates to:
-  /// **'登录 DSH Remote'**
+  /// **'登录 如意远程'**
   String get remoteRelaySignInTitle;
 
   /// No description provided for @remoteRelaySignInHelp.
@@ -35127,10 +35127,10 @@ abstract class L10n {
   /// No description provided for @remoteSshInstallCommand.
   ///
   /// In zh, this message translates to:
-  /// **'还没装 DSH？在主机上运行 {command}'**
+  /// **'还没装如意AI？在主机上运行 {command}'**
   String remoteSshInstallCommand(String command);
 
-  /// Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
+  /// Under the 如意远程card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
   ///
   /// In zh, this message translates to:
   /// **'服务由 {project} 提供'**
@@ -35757,19 +35757,19 @@ abstract class L10n {
   /// No description provided for @remoteWebTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Web'**
+  /// **'网页版'**
   String get remoteWebTitle;
 
   /// No description provided for @remoteWebOpening.
   ///
   /// In zh, this message translates to:
-  /// **'正在打开 DSH Web…'**
+  /// **'正在打开 网页版…'**
   String get remoteWebOpening;
 
   /// No description provided for @remoteWebFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没能打开 DSH Web'**
+  /// **'没能打开 网页版'**
   String get remoteWebFailed;
 
   /// No description provided for @remoteWebRefresh.
@@ -35793,7 +35793,7 @@ abstract class L10n {
   /// No description provided for @remoteWebHostNotReady.
   ///
   /// In zh, this message translates to:
-  /// **'主机网页版尚未就绪。请启动 DSH Web，并将 Remote 插件更新到 0.6.6 或更新版本。'**
+  /// **'主机网页版尚未就绪。请启动 网页版，并将 Remote 插件更新到 0.6.6 或更新版本。'**
   String get remoteWebHostNotReady;
 
   /// No description provided for @remoteWebReconnect.
@@ -36171,7 +36171,7 @@ abstract class L10n {
   /// No description provided for @searchKwEngine.
   ///
   /// In zh, this message translates to:
-  /// **'引擎,运行环境,启动,停止,重启,DSH'**
+  /// **'引擎,运行环境,启动,停止,重启,如意AI'**
   String get searchKwEngine;
 
   /// No description provided for @searchKwBackground.
@@ -36261,7 +36261,7 @@ abstract class L10n {
   /// No description provided for @searchKwRemote.
   ///
   /// In zh, this message translates to:
-  /// **'远程,SSH,电脑,服务器,DSH Remote,连接电脑'**
+  /// **'远程,SSH,电脑,服务器,如意远程,连接电脑'**
   String get searchKwRemote;
 
   /// No description provided for @searchKwPermission.
@@ -38775,7 +38775,7 @@ abstract class L10n {
   /// No description provided for @shellConfigUnknownSlot.
   ///
   /// In zh, this message translates to:
-  /// **'当前 DSH 没有这个 slot，先保留'**
+  /// **'当前引擎没有这个 slot，先保留'**
   String get shellConfigUnknownSlot;
 
   /// No description provided for @shellConfigUnseatableSlot.
@@ -39579,7 +39579,7 @@ abstract class L10n {
   /// No description provided for @speechCallEndNoRecognizerSignedIn.
   ///
   /// In zh, this message translates to:
-  /// **'无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。'**
+  /// **'无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（引擎版本较旧或正走 如意远程）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。'**
   String get speechCallEndNoRecognizerSignedIn;
 
   /// No description provided for @speechCallEndNoRecognizer.
@@ -41103,7 +41103,7 @@ abstract class L10n {
   /// No description provided for @stateBundleBuiltIn.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 内置'**
+  /// **'内置'**
   String get stateBundleBuiltIn;
 
   /// No description provided for @stateBundleHeadless.
@@ -41247,7 +41247,7 @@ abstract class L10n {
   /// No description provided for @statePluginIncompatible.
   ///
   /// In zh, this message translates to:
-  /// **'这个插件不支持当前的 DSH 版本。'**
+  /// **'这个插件不支持当前的 引擎版本。'**
   String get statePluginIncompatible;
 
   /// No description provided for @statePluginInstallCancelled.
@@ -41265,7 +41265,7 @@ abstract class L10n {
   /// No description provided for @statePluginIncompatibleTitle.
   ///
   /// In zh, this message translates to:
-  /// **'和当前 DSH 不兼容'**
+  /// **'和当前如意AI 不兼容'**
   String get statePluginIncompatibleTitle;
 
   /// No description provided for @statePluginNetworkFailed.
@@ -41403,7 +41403,7 @@ abstract class L10n {
   /// No description provided for @statePluginInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'这不是 DSH 插件'**
+  /// **'这不是 插件'**
   String get statePluginInvalid;
 
   /// No description provided for @statePluginNoEntry.
@@ -42087,13 +42087,13 @@ abstract class L10n {
   /// No description provided for @statePluginRuntimeIncompatible.
   ///
   /// In zh, this message translates to:
-  /// **'这个插件不支持当前的 DSH 版本（{version}）。'**
+  /// **'这个插件不支持当前的 引擎版本（{version}）。'**
   String statePluginRuntimeIncompatible(String version);
 
   /// No description provided for @statePluginRequiredVersion.
   ///
   /// In zh, this message translates to:
-  /// **'这个插件要求 DSH {wanted}，当前是 {current}。'**
+  /// **'这个插件要求引擎 {wanted}，当前是 {current}。'**
   String statePluginRequiredVersion(String wanted, String current);
 
   /// No description provided for @statePluginRegistryUnreachable.
@@ -42159,7 +42159,7 @@ abstract class L10n {
   /// No description provided for @stateSafeRepairPrompt.
   ///
   /// In zh, this message translates to:
-  /// **'我的 DSH 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。'**
+  /// **'我的如意AI 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。'**
   String stateSafeRepairPrompt(String what);
 
   /// No description provided for @stateScheduleCreatePrompt.
@@ -49815,7 +49815,7 @@ abstract class L10n {
   /// No description provided for @updateWrongPackage.
   ///
   /// In zh, this message translates to:
-  /// **'不是 DSH 的安装包'**
+  /// **'不是如意AI 的安装包'**
   String get updateWrongPackage;
 
   /// No description provided for @updateWrongPackageMessage.
@@ -49833,7 +49833,7 @@ abstract class L10n {
   /// No description provided for @updateDowngradeBlockedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'手机上的 DSH 比这个安装包还新。'**
+  /// **'手机上的如意AI 比这个安装包还新。'**
   String get updateDowngradeBlockedMessage;
 
   /// No description provided for @updateIncompatible.
@@ -52017,13 +52017,13 @@ abstract class L10n {
   /// No description provided for @viewShareBrandLine.
   ///
   /// In zh, this message translates to:
-  /// **'手机上的 DSH · 扫码获取'**
+  /// **'手机上的如意AI · 扫码获取'**
   String get viewShareBrandLine;
 
   /// No description provided for @viewShareBrandLineNoQr.
   ///
   /// In zh, this message translates to:
-  /// **'手机上的 DSH'**
+  /// **'手机上的如意AI'**
   String get viewShareBrandLineNoQr;
 
   /// No description provided for @viewShareSteps.
@@ -52101,7 +52101,7 @@ abstract class L10n {
   /// No description provided for @viewSharePluginTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 插件「{value}」'**
+  /// **'插件「{value}」'**
   String viewSharePluginTitle(String value);
 
   /// No description provided for @viewShareInstallCommand.
@@ -53373,7 +53373,7 @@ abstract class L10n {
   /// No description provided for @webTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 网页版'**
+  /// **'如意AI 网页版'**
   String get webTitle;
 
   /// No description provided for @webSshAppOnly.
@@ -53385,7 +53385,7 @@ abstract class L10n {
   /// No description provided for @webRelayUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'经 DSH Remote 中转时打不开网页版，请在那台电脑上打开'**
+  /// **'经 如意远程中转时打不开网页版，请在那台电脑上打开'**
   String get webRelayUnavailable;
 
   /// No description provided for @webSshHost.

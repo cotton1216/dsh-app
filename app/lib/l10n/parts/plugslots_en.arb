@@ -214,7 +214,7 @@
     }
   },
   "plugslotsPickerFailed": "Could not share the files with this plugin. Try again",
-  "plugslotsWebPlacesTitle": "In DSH Web",
+  "plugslotsWebPlacesTitle": "In Web",
   "plugslotsPlaceBesideComposer": "Beside the composer",
   "plugslotsPlaceHeader": "Conversation header",
   "plugslotsPlaceMessages": "In messages",

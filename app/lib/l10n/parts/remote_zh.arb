@@ -3,18 +3,18 @@
   "remoteManaged": "托管启动",
   "remoteAttachOnly": "只连接",
   "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
-  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
+  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启如意AI。",
   "remoteDshPort": "远端 DSH 端口",
-  "remoteDshToken": "DSH 登录令牌",
+  "remoteDshToken": "如意AI 登录令牌",
   "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
-  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。",
+  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用如意AI 默认目录。",
   "remoteSshCompression": "SSH 压缩",
   "remoteSshCompressionHelp": "默认开启；认证后协商压缩，服务器不支持时自动回退无压缩。",
   "remoteRestartManaged": "重启托管 DSH",
   "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 DSH，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
   "remoteErrSharedInstance": "远端托管 DSH 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 DSH」。",
   "remoteErrAttachSettings": "请填写有效的远端 DSH 端口和登录令牌",
-  "remoteDshAttached": "已连接既有 DSH",
+  "remoteDshAttached": "已连接既有如意AI",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
   "remoteAutoConnectOnStartupHint": "关闭后从本机开始",
@@ -24,7 +24,7 @@
   "remoteUnbind": "解绑",
   "remoteStepConnect": "连接服务器",
   "remoteStepVerifyHostKey": "验证主机指纹",
-  "remoteStepStartDsh": "启动 DSH",
+  "remoteStepStartDsh": "启动如意AI",
   "remoteStepTunnel": "建立隧道",
   "remoteConnecting": "正在连接",
   "remoteConnected": "已连接",
@@ -42,7 +42,7 @@
   "remoteErrHostNotInAccount": "账号下找不到这台主机",
   "remoteHostFallback": "这台主机",
   "remoteErrHostOffline": "主机现在不在线",
-  "remoteErrHostRemoved": "{name} 已不在你的 DSH Remote 账号下",
+  "remoteErrHostRemoved": "{name} 已不在你的 如意远程账号下",
   "@remoteErrHostRemoved": {
     "placeholders": {
       "name": {
@@ -50,12 +50,12 @@
       }
     }
   },
-  "remoteErrRelaySignInExpired": "DSH Remote 登录已失效",
+  "remoteErrRelaySignInExpired": "如意远程登录已失效",
   "remoteErrIdentityKeyChanged": "主机身份密钥和上次不一致",
   "remoteErrIdentityUnconfirmed": "还没有确认主机身份指纹",
   "remoteErrConnectionReplaced": "远程连接已被替换",
   "remoteErrHostRejected": "主机拒绝了连接",
-  "remoteErrHostNotOwned": "主机不在你的 DSH Remote 账号下",
+  "remoteErrHostNotOwned": "主机不在你的 如意远程账号下",
   "remoteErrUpdateNeeded": "版本不匹配，请更新如意AI和主机上的远程插件",
   "remoteErrVersionIncompatible": "主机上的 DSH 或远程插件需要更新",
   "remoteErrSignInTimeout": "登录超时",
@@ -69,7 +69,7 @@
   "remoteUnavailable": "暂不可用",
   "remoteErrHostNotFound": "找不到这台主机",
   "remoteConnectionStopped": "远程连接已停止",
-  "remoteBootstrapReusePort": "复用已在运行的 DSH（端口 {port}）",
+  "remoteBootstrapReusePort": "复用已在运行的如意AI（端口 {port}）",
   "@remoteBootstrapReusePort": {
     "placeholders": {
       "port": {
@@ -77,7 +77,7 @@
       }
     }
   },
-  "remoteBootstrapStarting": "正在远端启动 DSH…",
+  "remoteBootstrapStarting": "正在远端启动如意AI…",
   "remoteErrCommandNotFound": "远端找不到「{command}」",
   "@remoteErrCommandNotFound": {
     "placeholders": {
@@ -90,7 +90,7 @@
   "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
   "remoteErrDshStartTimeout": "远端 DSH 启动超时",
   "remoteErrDshExited": "远端 DSH 启动后立即退出",
-  "remoteErrDshStart": "没能在远端启动 DSH",
+  "remoteErrDshStart": "没能在远端启动如意AI",
   "remoteExitCode": "退出码 {code}",
   "@remoteExitCode": {
     "placeholders": {
@@ -103,13 +103,13 @@
   "remoteErrFingerprintChanged": "主机指纹和上次不一致，已断开",
   "remoteErrFingerprintUnconfirmed": "还没有确认主机指纹",
   "remoteHostTrustCancelled": "已取消信任主机",
-  "remoteCheckingDsh": "检查远端的 DSH…",
+  "remoteCheckingDsh": "检查远端的如意AI…",
   "remoteErrDshPort": "远端 DSH 端口连不上",
-  "remoteDshReused": "复用了远端已在运行的 DSH",
-  "remoteDshStarted": "已在远端启动 DSH",
+  "remoteDshReused": "复用了远端已在运行的如意AI",
+  "remoteDshStarted": "已在远端启动如意AI",
   "remoteErrDshTokenRejected": "远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
   "remoteErrDshSignIn": "没能登录远端 DSH",
-  "remoteErrDshTunnel": "没能通过隧道连接 DSH",
+  "remoteErrDshTunnel": "没能通过隧道连接如意AI",
   "remoteErrDshSignInExpired": "远端 DSH 登录已失效",
   "remoteErrDshStopped": "远端 DSH 已停止运行",
   "remoteErrSshDisconnected": "SSH 连接已断开",
@@ -571,7 +571,7 @@
     }
   },
   "remoteSwitchHost": "切换主机",
-  "remoteThisPhoneDsh": "这台手机上的 DSH",
+  "remoteThisPhoneDsh": "这台手机上的如意AI",
   "remoteRemoteLabel": "远程",
   "remoteRemotePlatform": "远程 · {platform}",
   "@remoteRemotePlatform": {
@@ -581,10 +581,10 @@
       }
     }
   },
-  "remoteRelaySwitchWarning": "DSH Remote 一次只连一台主机，切换会断开上一台",
+  "remoteRelaySwitchWarning": "如意远程一次只连一台主机，切换会断开上一台",
   "remoteConnectComputer": "连接电脑或服务器",
   "remoteManageHosts": "管理远程主机",
-  "remoteConnectionMethods": "通过 SSH 或 DSH Remote",
+  "remoteConnectionMethods": "通过 SSH 或 如意远程",
   "remoteRelayLoginRequired": "填写服务器地址、邮箱和密码",
   "remoteErrSignIn": "没能登录",
   "remoteSelfHostedServer": "自建服务器",
@@ -597,7 +597,7 @@
   "remoteConsole": "远程控制台",
   "remoteHostsIntro": "在手机上接着用电脑或服务器上的 DSH",
   "remoteSshHosts": "SSH 主机",
-  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 DSH",
+  "remoteSshRequirements": "需要那台主机开着 SSH，并装好如意AI",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteSshDirect": "不经过第三方服务器",
   "remoteWebConsole": "网页版远程控制台",
@@ -645,7 +645,7 @@
   },
   "remoteErrRefreshHosts": "没能刷新主机列表",
   "remoteSwitchWarning": "一次只连一台主机，切换会断开上一台",
-  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 DSH 后重试",
+  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动如意AI 后重试",
   "@remoteHostOfflineHint": {
     "placeholders": {
       "name": {
@@ -657,10 +657,10 @@
   "remoteSignOut": "退出",
   "remoteErrHostsRetry": "没能获取主机列表 · 轻点重试",
   "remoteNoHosts": "还没有主机",
-  "remoteRelaySetupHelp": "在主机的 DSH 里装好远程插件并登录",
-  "remoteRelaySignOutTitle": "退出 DSH Remote？",
+  "remoteRelaySetupHelp": "在主机的如意AI 里装好远程插件并登录",
+  "remoteRelaySignOutTitle": "退出 如意远程？",
   "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。",
-  "remoteRelaySignInTitle": "登录 DSH Remote",
+  "remoteRelaySignInTitle": "登录 如意远程",
   "remoteRelaySignInHelp": "无需配置网络，连接端到端加密",
   "remoteBrowserSignIn": "在浏览器中登录",
   "remoteSignInWithProvider": "使用 {provider} 登录",
@@ -985,7 +985,7 @@
       }
     }
   },
-  "remoteSshInstallCommand": "还没装 DSH？在主机上运行 {command}",
+  "remoteSshInstallCommand": "还没装如意AI？在主机上运行 {command}",
   "@remoteSshInstallCommand": {
     "placeholders": {
       "command": {
@@ -995,7 +995,7 @@
   },
   "remoteRelayProvider": "服务由 {project} 提供",
   "@remoteRelayProvider": {
-    "description": "Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
+    "description": "Under the 如意远程card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
     "placeholders": {
       "project": {
         "type": "String"

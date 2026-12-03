@@ -228,7 +228,7 @@ class L10nZh extends L10n {
   String get accessRestrictedTitle => '先允许受限制的设置';
 
   @override
-  String get accessRestrictedTap => '在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定';
+  String get accessRestrictedTap => '在无障碍里点一下「如意AI 手机操控」，出现「受限制的设置」时点确定';
 
   @override
   String get accessRestrictedMenu => '在应用信息里点右上角的三个点，选「允许受限制的设置」';
@@ -237,7 +237,7 @@ class L10nZh extends L10n {
   String get accessRestrictedAdvanced => '在应用信息的「高级设置」里打开「允许受限制的设置」';
 
   @override
-  String get accessRestrictedBack => '回到无障碍，打开「DSH 手机操控」';
+  String get accessRestrictedBack => '回到无障碍，打开「如意AI 手机操控」';
 
   @override
   String get accessRestrictedHelp => '看图示';
@@ -1682,10 +1682,10 @@ class L10nZh extends L10n {
   String get activityTipArchiveRestore => '已归档对话能在搜索里找回';
 
   @override
-  String get activityTipWebMode => '可随时切到完整 DSH 网页模式';
+  String get activityTipWebMode => '可随时切到完整如意AI 网页模式';
 
   @override
-  String get activityTipRemoteHosts => '能连电脑 DSH Remote 或 SSH';
+  String get activityTipRemoteHosts => '能连电脑 如意远程或 SSH';
 
   @override
   String get activityTipAllFeatures => '对话列表底部圆键直达全部功能';
@@ -3149,7 +3149,7 @@ class L10nZh extends L10n {
   String get botsPetCodexFps => '帧率换算成毫秒时取了整';
 
   @override
-  String get botsPetCodexOneShot => '只播一次的动作，播完回到哪里由 DSH 决定';
+  String get botsPetCodexOneShot => '只播一次的动作，播完回到哪里由如意AI 决定';
 
   @override
   String get botsPetCodexMissingAuthor => '包里没写作者';
@@ -3766,7 +3766,7 @@ class L10nZh extends L10n {
   String get catalogDiagnosticsSummary => '导出诊断包';
 
   @override
-  String get catalogWebSummary => 'DSH 官方界面';
+  String get catalogWebSummary => '上游官方界面';
 
   @override
   String get catalogPluginPanel => '插件面板';
@@ -5577,7 +5577,7 @@ class L10nZh extends L10n {
   String get companionMemoryUnsupported => '这台主机还不能保存她的记忆';
 
   @override
-  String get companionMemoryUnsupportedHint => 'DSH Remote 中继暂不支持，或这台主机的 dsh-go 桥接太旧。';
+  String get companionMemoryUnsupportedHint => '如意远程中继暂不支持，或这台主机的 dsh-go 桥接太旧。';
 
   @override
   String get companionMemoryLoadFailed => '没读到';
@@ -7946,7 +7946,7 @@ class L10nZh extends L10n {
   String get engineAccountUsageFact => '用量从账号余额中扣除';
 
   @override
-  String get engineAccountBrowserFact => '在浏览器中登录，密码不经过 DSH';
+  String get engineAccountBrowserFact => '在浏览器中登录，密码不经过如意AI';
 
   @override
   String get engineAccountCredentialsFact => '登录凭据只保存在本机';
@@ -8036,7 +8036,7 @@ class L10nZh extends L10n {
   String get engineGeneralMissing => '这台主机没有通用设置';
 
   @override
-  String get engineSettingsVersionRequired => '需要 DSH 0.2.1 或更新版本';
+  String get engineSettingsVersionRequired => '需要 引擎 0.2.1 或更新版本';
 
   @override
   String get engineGeneralWebDisplay => '网页版显示';
@@ -8989,7 +8989,7 @@ class L10nZh extends L10n {
   String get featuresCordisUnavailable => '这个连接看不到 Cordis';
 
   @override
-  String get featuresCordisRemoteUnavailable => '经 DSH Remote 中转时不可用';
+  String get featuresCordisRemoteUnavailable => '经 如意远程中转时不可用';
 
   @override
   String get featuresCordisReadFailed => '没能读取插件';
@@ -9207,7 +9207,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get featuresJobOutputSubject => 'DSH 任务输出';
+  String get featuresJobOutputSubject => '任务输出';
 
   @override
   String get featuresJobOutputReadFailed => '没能读取输出';
@@ -10064,7 +10064,7 @@ class L10nZh extends L10n {
   String get featuresExportUnavailable => '这个连接导不了';
 
   @override
-  String get featuresExportRemoteHint => '经 DSH Remote 中转时拿不到日志，可以在电脑上的网页版导出';
+  String get featuresExportRemoteHint => '经 如意远程中转时拿不到日志，可以在电脑上的网页版导出';
 
   @override
   String get featuresExportShareHint => '附在问题反馈里，或发给自己';
@@ -10402,7 +10402,7 @@ class L10nZh extends L10n {
 
   @override
   String get harmonyCredentialsClearBody =>
-      '重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。';
+      '重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、如意远程登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。';
 
   @override
   String get harmonyCredentialsClearAction => '清除密钥';
@@ -10631,7 +10631,7 @@ class L10nZh extends L10n {
 
   @override
   String harmonySafeRepairPrompt(String what) {
-    return '我的 DSH 正常模式出了问题（$what）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。';
+    return '我的如意AI 正常模式出了问题（$what）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。';
   }
 
   @override
@@ -10908,7 +10908,7 @@ class L10nZh extends L10n {
   String get hubPluginInstalledVersion => '已装版本';
 
   @override
-  String get hubPluginRequiresDsh => '需要 DSH';
+  String get hubPluginRequiresDsh => '需要引擎';
 
   @override
   String get hubPluginPackageName => '包名';
@@ -10944,7 +10944,7 @@ class L10nZh extends L10n {
   String get hubPluginRetryInstall => '重试安装';
 
   @override
-  String get hubPluginOfficial => 'DSH 官方';
+  String get hubPluginOfficial => '上游官方';
 
   @override
   String get hubPluginNotLoaded => '没有正常加载';
@@ -11113,7 +11113,7 @@ class L10nZh extends L10n {
   String get hubInterfaceHome => '首页';
 
   @override
-  String get hubInterfaceWebHint => 'DSH 官方网页版';
+  String get hubInterfaceWebHint => '上游官方网页版';
 
   @override
   String get hubInterfaceOpenWeb => '打开网页版';
@@ -11252,10 +11252,10 @@ class L10nZh extends L10n {
   String get iosVoiceAllowSystem => '请在系统设置里允许语音识别';
 
   @override
-  String get iosPluginsPermissionLocalThirdParty => '插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。';
+  String get iosPluginsPermissionLocalThirdParty => '插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 上游官方审核。';
 
   @override
-  String get iosPluginsPermissionLocalTrusted => '插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。';
+  String get iosPluginsPermissionLocalTrusted => '插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。';
 
   @override
   String get iosIconChanged => '桌面图标已更换';
@@ -11494,7 +11494,7 @@ class L10nZh extends L10n {
 
   @override
   String get iosSpeechCallEndNoRecognizerSignedIn =>
-      '当前连接无法用已登录账号识别录音（如经 DSH Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。';
+      '当前连接无法用已登录账号识别录音（如经 如意远程中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。';
 
   @override
   String get iosPhoneLinkErrorPairingRejected => '手机不认这份配对凭据。重新生成一份再导入。';
@@ -12002,7 +12002,7 @@ class L10nZh extends L10n {
   String get localEnvInstallTitle => '安装本机运行环境';
 
   @override
-  String get localEnvInstallMessage => '在这台手机上运行 DSH';
+  String get localEnvInstallMessage => '在这台手机上运行如意AI';
 
   @override
   String localEnvFactStorage(int storage) {
@@ -13157,7 +13157,7 @@ class L10nZh extends L10n {
   String get phoneLogEmpty => '还没有日志';
 
   @override
-  String get phoneLogShareTitle => 'DSH 引擎日志';
+  String get phoneLogShareTitle => '引擎日志';
 
   @override
   String get phoneLogCopyAll => '复制全部';
@@ -13247,7 +13247,7 @@ class L10nZh extends L10n {
   String get phoneActionLogEmpty => '还没有记录';
 
   @override
-  String get phoneActionLogEmptyHint => 'DSH 在手机上的每一步都会记在这里';
+  String get phoneActionLogEmptyHint => '如意AI 在手机上的每一步都会记在这里';
 
   @override
   String get phoneAppRuleDeny => '不碰';
@@ -13318,7 +13318,7 @@ class L10nZh extends L10n {
   String get phoneAlwaysAllowSwitchHint => '不再询问就把内容发到你选的应用';
 
   @override
-  String get phoneAlwaysAllowWarning => '开启后，DSH 会跳过确认直接向这些应用发送内容，且发出无法撤回。';
+  String get phoneAlwaysAllowWarning => '开启后，如意AI 会跳过确认直接向这些应用发送内容，且发出无法撤回。';
 
   @override
   String get phoneAlwaysAllowConfirm => '确认开启';
@@ -13510,13 +13510,13 @@ class L10nZh extends L10n {
   String get phoneDndWirelessDebuggingStep => '连上 Wi‑Fi，在开发者选项（多在「系统」或「其他设置」里）开启「无线调试」。';
 
   @override
-  String get phoneDndStartPairingStep => '回到这里点「开始配对」，DSH 会发一条通知。';
+  String get phoneDndStartPairingStep => '回到这里点「开始配对」，如意AI 会发一条通知。';
 
   @override
   String get phoneDndGetPairingCodeStep => '在「无线调试」点「使用配对码配对设备」，记下 6 位配对码。';
 
   @override
-  String get phoneDndEnterPairingCodeStep => '下拉通知栏把配对码填进 DSH 通知，配对后点「连接」。';
+  String get phoneDndEnterPairingCodeStep => '下拉通知栏把配对码填进如意AI 通知，配对后点「连接」。';
 
   @override
   String get phoneDndStartPairing => '开始配对';
@@ -13594,7 +13594,7 @@ class L10nZh extends L10n {
   String get phoneDisabled => '已关闭';
 
   @override
-  String get phoneOpenAccessibilityFailed => '打不开系统设置，请到「设置 → 无障碍」里找到 DSH';
+  String get phoneOpenAccessibilityFailed => '打不开系统设置，请到「设置 → 无障碍」里找到如意AI';
 
   @override
   String get phoneOpenAppInfoFailed => '打不开应用信息，请到「设置 → 应用」里找到如意AI';
@@ -13711,7 +13711,7 @@ class L10nZh extends L10n {
   String get phoneControlReadScreen => '读一下当前屏幕';
 
   @override
-  String get phoneControlReadScreenHint => '看看 DSH 读到了什么，不发给模型';
+  String get phoneControlReadScreenHint => '看看如意AI 读到了什么，不发给模型';
 
   @override
   String get phoneControlEnableAccessibilityFirst => '先打开无障碍服务';
@@ -13798,7 +13798,7 @@ class L10nZh extends L10n {
   String get phoneDisclosureTitle => '开启手机操控前';
 
   @override
-  String get phoneDisclosureIntro => '开启后，DSH 能看屏幕、帮你点按办事，先了解这几点：';
+  String get phoneDisclosureIntro => '开启后，如意AI 能看屏幕、帮你点按办事，先了解这几点：';
 
   @override
   String get phoneDisclosureRestartNote => '开启后引擎会重启一次，进行中的回复会中断';
@@ -13834,13 +13834,13 @@ class L10nZh extends L10n {
   String get phoneRestrictedOpenOverlay => '去开悬浮窗';
 
   @override
-  String get phoneRestrictedTryAccessibility => '先在「无障碍」里点一次 DSH 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。';
+  String get phoneRestrictedTryAccessibility => '先在「无障碍」里点一次如意AI 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。';
 
   @override
   String get phoneRestrictedOpenInfoStep => '回到这里，点「打开应用信息」。';
 
   @override
-  String get phoneRestrictedBackAccessibility => '回到「无障碍」，打开 DSH。';
+  String get phoneRestrictedBackAccessibility => '回到「无障碍」，打开如意AI。';
 
   @override
   String get phoneRestrictedMenuStep => '点右上角三个点，选「允许受限制的设置」并验证锁屏密码。';
@@ -13855,7 +13855,7 @@ class L10nZh extends L10n {
   String get phoneRestrictedHuaweiOverlay => '华为 HarmonyOS 4 及更早版本通常无需此步，直接去「悬浮窗」开启如意AI即可。';
 
   @override
-  String get phoneRestrictedHuaweiAccessibility => '华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启 DSH 即可。';
+  String get phoneRestrictedHuaweiAccessibility => '华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启如意AI 即可。';
 
   @override
   String get phoneRestrictedVivoNote => 'OriginOS 各版本位置可能不同；右上角没有三个点时，把应用信息页滑到底找找。';
@@ -13864,7 +13864,7 @@ class L10nZh extends L10n {
   String get phoneRestrictedAdvancedStep => '在「高级设置」里找到「允许受限制的设置」，打开它。';
 
   @override
-  String get phoneRestrictedOppoNote => 'ColorOS 若找不到该选项，请用自带「文件管理」找到 DSH 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。';
+  String get phoneRestrictedOppoNote => 'ColorOS 若找不到该选项，请用自带「文件管理」找到如意AI 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。';
 
   @override
   String get phoneRestrictedHuaweiNote => '如果在无障碍里看到「受限制的设置」提示，按「原生 / 其他」的步骤做。';
@@ -13972,13 +13972,13 @@ class L10nZh extends L10n {
   String get phoneFailureNoSpaceHint => '清理一些空间后重试';
 
   @override
-  String get phoneFailureStartup => 'DSH 启动失败';
+  String get phoneFailureStartup => '如意AI 启动失败';
 
   @override
-  String get phoneFailureCrashedEarly => 'DSH 启动后很快崩溃了';
+  String get phoneFailureCrashedEarly => '如意AI 启动后很快崩溃了';
 
   @override
-  String get phoneFailureCrashedLate => 'DSH 运行中崩溃了';
+  String get phoneFailureCrashedLate => '如意AI 运行中崩溃了';
 
   @override
   String get phoneFailureFatal => '引擎报告了致命错误';
@@ -14038,7 +14038,7 @@ class L10nZh extends L10n {
   String get phoneSafeRestartIncomplete => '配置已生效，但引擎尚未停止，暂未重启。请等它停稳后再启动。';
 
   @override
-  String get phoneSafeRestoreIntro => 'DSH 会回到上次正常运行时的配置：';
+  String get phoneSafeRestoreIntro => '如意AI 会回到上次正常运行时的配置：';
 
   @override
   String get phoneSafeRestoreSettings => '• 设置恢复到当时的版本（现在的另存为备份）';
@@ -14160,7 +14160,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneAppRulesLoosenTitle(String app) {
-    return '让 DSH 操作「$app」？';
+    return '让如意AI 操作「$app」？';
   }
 
   @override
@@ -14249,7 +14249,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneSafeRestoreAt(String when) {
-    return 'DSH 会回到 $when 正常运行时的配置：';
+    return '如意AI 会回到 $when 正常运行时的配置：';
   }
 
   @override
@@ -14294,7 +14294,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get phoneAppRulesLoosenBody => '银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。';
+  String get phoneAppRulesLoosenBody => '银行、支付类 App 可能检测自动操作并限制登录或冻结账号；如意AI 默认不输密码、不付款。';
 
   @override
   String get phoneAppRulesSkipStepsBody => '微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。';
@@ -15036,13 +15036,13 @@ class L10nZh extends L10n {
   String get phoneSkillsTabDraftsNone => '待确认';
 
   @override
-  String get phoneSkillsEmpty => '还没有学会的技能。手机操控办成一件事后，DSH 会起草一份，等你收下。';
+  String get phoneSkillsEmpty => '还没有学会的技能。手机操控办成一件事后，如意AI 会起草一份，等你收下。';
 
   @override
   String get phoneSkillsDraftsEmpty => '没有要确认的草稿';
 
   @override
-  String get phoneSkillsFootnote => '技能是给 DSH 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。';
+  String get phoneSkillsFootnote => '技能是给如意AI 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。';
 
   @override
   String phoneSkillStateActive(int uses) {
@@ -15059,17 +15059,17 @@ class L10nZh extends L10n {
   String get phoneSkillStateSuspendedMisses => '已停用 · 最近不灵';
 
   @override
-  String get phoneSkillSourceWritten => '你让 DSH 写的';
+  String get phoneSkillSourceWritten => '你让如意AI 写的';
 
   @override
   String get phoneSkillUse => '使用这项技能';
 
   @override
-  String get phoneSkillLearnedTitle => 'DSH 学会了一个新做法';
+  String get phoneSkillLearnedTitle => '如意AI 学会了一个新做法';
 
   @override
   String phoneSkillUpdateTitle(String name) {
-    return 'DSH 想改进「$name」';
+    return '如意AI 想改进「$name」';
   }
 
   @override
@@ -15099,7 +15099,7 @@ class L10nZh extends L10n {
   String get phoneSkillLegacyTitle => '早期存下的';
 
   @override
-  String get phoneSkillLegacyHint => '旧版存下的模板，DSH 不会用它们，可以删掉';
+  String get phoneSkillLegacyHint => '旧版存下的模板，如意AI 不会用它们，可以删掉';
 
   @override
   String get phoneSkillDelete => '删除技能';
@@ -15110,7 +15110,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get phoneSkillDeleteBody => '删了以后 DSH 不再用它做事。';
+  String get phoneSkillDeleteBody => '删了以后如意AI 不再用它做事。';
 
   @override
   String get phoneSkillRestore => '恢复上一版';
@@ -15149,7 +15149,7 @@ class L10nZh extends L10n {
   String get phoneSkillFieldWhen => '什么时候用';
 
   @override
-  String get phoneSkillEditHint => '具体的人名、号码、内容写成 <参数>，DSH 做事时会按这次的要求填进去。';
+  String get phoneSkillEditHint => '具体的人名、号码、内容写成 <参数>，如意AI 做事时会按这次的要求填进去。';
 
   @override
   String get phoneSkillRecent => '最近几次';
@@ -16142,7 +16142,7 @@ class L10nZh extends L10n {
   String get pluginsReadingPlugins => '正在读取插件…';
 
   @override
-  String get pluginsDshOfficial => 'DSH 官方';
+  String get pluginsDshOfficial => '上游官方';
 
   @override
   String get pluginsOfficialToggleOnly => '官方组件只能开关、不能卸载，对这台主机所有对话生效';
@@ -16154,7 +16154,7 @@ class L10nZh extends L10n {
   String get pluginsNoThirdParty => '还没装第三方插件';
 
   @override
-  String get pluginsPluginsDescription => '插件能给 DSH 加工具、记忆和模型';
+  String get pluginsPluginsDescription => '插件能给如意AI 加工具、记忆和模型';
 
   @override
   String get pluginsBrowseMarket => '逛逛插件市场';
@@ -16254,7 +16254,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsBuildScriptWarning(String host) {
-    return '脚本将以 DSH 权限在$host运行，可读写文件和联网。\n\n仅在你信任此插件时允许。';
+    return '脚本将以 应用权限在$host运行，可读写文件和联网。\n\n仅在你信任此插件时允许。';
   }
 
   @override
@@ -16407,14 +16407,14 @@ class L10nZh extends L10n {
   String get pluginsMissingFiles => '插件文件缺失，重新安装可修复';
 
   @override
-  String get pluginsNotDshPlugin => '不是 DSH 插件，无法加载';
+  String get pluginsNotDshPlugin => '不是 插件，无法加载';
 
   @override
-  String get pluginsIncompatible => '与当前 DSH 版本不兼容，未加载';
+  String get pluginsIncompatible => '与当前 引擎版本不兼容，未加载';
 
   @override
   String pluginsRequiresDshVersion(String requiredVersion, String currentVersion) {
-    return '需要 DSH $requiredVersion，当前 $currentVersion，未加载';
+    return '需要引擎 $requiredVersion，当前 $currentVersion，未加载';
   }
 
   @override
@@ -17024,21 +17024,21 @@ class L10nZh extends L10n {
 
   @override
   String pluginsRelayCommandInstruction(String host) {
-    return '经 DSH Remote 中转时仅支持开关插件，请在$host终端运行：';
+    return '经 如意远程中转时仅支持开关插件，请在$host终端运行：';
   }
 
   @override
   String get pluginsPermissionLocalThirdParty =>
-      '插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。';
+      '插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，上游官方未审核。';
 
   @override
-  String get pluginsPermissionLocalTrusted => '插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。';
+  String get pluginsPermissionLocalTrusted => '插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。';
 
   @override
-  String get pluginsPermissionRemoteThirdParty => '插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。';
+  String get pluginsPermissionRemoteThirdParty => '插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，上游官方未审核。';
 
   @override
-  String get pluginsPermissionRemoteTrusted => '插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。';
+  String get pluginsPermissionRemoteTrusted => '插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。';
 
   @override
   String pluginsSelectedQrCount(int count) {
@@ -17753,19 +17753,19 @@ class L10nZh extends L10n {
   String get remoteManagedHelp => '自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。';
 
   @override
-  String get remoteAttachOnlyHelp => '仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。';
+  String get remoteAttachOnlyHelp => '仅转发到远端 127.0.0.1 指定端口，不启停或重启如意AI。';
 
   @override
   String get remoteDshPort => '远端 DSH 端口';
 
   @override
-  String get remoteDshToken => 'DSH 登录令牌';
+  String get remoteDshToken => '如意AI 登录令牌';
 
   @override
   String get remoteDshTokenHelp => '填入既有实例启动链接中的 token，仅存于本机安全存储。';
 
   @override
-  String get remoteAttachWorkingDirectoryHelp => '既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。';
+  String get remoteAttachWorkingDirectoryHelp => '既有实例不自动探测目录；请填远端绝对路径，留空则用如意AI 默认目录。';
 
   @override
   String get remoteSshCompression => 'SSH 压缩';
@@ -17787,7 +17787,7 @@ class L10nZh extends L10n {
   String get remoteErrAttachSettings => '请填写有效的远端 DSH 端口和登录令牌';
 
   @override
-  String get remoteDshAttached => '已连接既有 DSH';
+  String get remoteDshAttached => '已连接既有如意AI';
 
   @override
   String get remoteConnectionSettings => '连接设置';
@@ -17817,7 +17817,7 @@ class L10nZh extends L10n {
   String get remoteStepVerifyHostKey => '验证主机指纹';
 
   @override
-  String get remoteStepStartDsh => '启动 DSH';
+  String get remoteStepStartDsh => '启动如意AI';
 
   @override
   String get remoteStepTunnel => '建立隧道';
@@ -17853,11 +17853,11 @@ class L10nZh extends L10n {
 
   @override
   String remoteErrHostRemoved(String name) {
-    return '$name 已不在你的 DSH Remote 账号下';
+    return '$name 已不在你的 如意远程账号下';
   }
 
   @override
-  String get remoteErrRelaySignInExpired => 'DSH Remote 登录已失效';
+  String get remoteErrRelaySignInExpired => '如意远程登录已失效';
 
   @override
   String get remoteErrIdentityKeyChanged => '主机身份密钥和上次不一致';
@@ -17872,7 +17872,7 @@ class L10nZh extends L10n {
   String get remoteErrHostRejected => '主机拒绝了连接';
 
   @override
-  String get remoteErrHostNotOwned => '主机不在你的 DSH Remote 账号下';
+  String get remoteErrHostNotOwned => '主机不在你的 如意远程账号下';
 
   @override
   String get remoteErrUpdateNeeded => '版本不匹配，请更新如意AI和主机上的远程插件';
@@ -17915,11 +17915,11 @@ class L10nZh extends L10n {
 
   @override
   String remoteBootstrapReusePort(int port) {
-    return '复用已在运行的 DSH（端口 $port）';
+    return '复用已在运行的如意AI（端口 $port）';
   }
 
   @override
-  String get remoteBootstrapStarting => '正在远端启动 DSH…';
+  String get remoteBootstrapStarting => '正在远端启动如意AI…';
 
   @override
   String remoteErrCommandNotFound(String command) {
@@ -17939,7 +17939,7 @@ class L10nZh extends L10n {
   String get remoteErrDshExited => '远端 DSH 启动后立即退出';
 
   @override
-  String get remoteErrDshStart => '没能在远端启动 DSH';
+  String get remoteErrDshStart => '没能在远端启动如意AI';
 
   @override
   String remoteExitCode(int code) {
@@ -17959,16 +17959,16 @@ class L10nZh extends L10n {
   String get remoteHostTrustCancelled => '已取消信任主机';
 
   @override
-  String get remoteCheckingDsh => '检查远端的 DSH…';
+  String get remoteCheckingDsh => '检查远端的如意AI…';
 
   @override
   String get remoteErrDshPort => '远端 DSH 端口连不上';
 
   @override
-  String get remoteDshReused => '复用了远端已在运行的 DSH';
+  String get remoteDshReused => '复用了远端已在运行的如意AI';
 
   @override
-  String get remoteDshStarted => '已在远端启动 DSH';
+  String get remoteDshStarted => '已在远端启动如意AI';
 
   @override
   String get remoteErrDshTokenRejected => '远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例';
@@ -17977,7 +17977,7 @@ class L10nZh extends L10n {
   String get remoteErrDshSignIn => '没能登录远端 DSH';
 
   @override
-  String get remoteErrDshTunnel => '没能通过隧道连接 DSH';
+  String get remoteErrDshTunnel => '没能通过隧道连接如意AI';
 
   @override
   String get remoteErrDshSignInExpired => '远端 DSH 登录已失效';
@@ -18540,7 +18540,7 @@ class L10nZh extends L10n {
   String get remoteSwitchHost => '切换主机';
 
   @override
-  String get remoteThisPhoneDsh => '这台手机上的 DSH';
+  String get remoteThisPhoneDsh => '这台手机上的如意AI';
 
   @override
   String get remoteRemoteLabel => '远程';
@@ -18551,7 +18551,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get remoteRelaySwitchWarning => 'DSH Remote 一次只连一台主机，切换会断开上一台';
+  String get remoteRelaySwitchWarning => '如意远程一次只连一台主机，切换会断开上一台';
 
   @override
   String get remoteConnectComputer => '连接电脑或服务器';
@@ -18560,7 +18560,7 @@ class L10nZh extends L10n {
   String get remoteManageHosts => '管理远程主机';
 
   @override
-  String get remoteConnectionMethods => '通过 SSH 或 DSH Remote';
+  String get remoteConnectionMethods => '通过 SSH 或 如意远程';
 
   @override
   String get remoteRelayLoginRequired => '填写服务器地址、邮箱和密码';
@@ -18599,7 +18599,7 @@ class L10nZh extends L10n {
   String get remoteSshHosts => 'SSH 主机';
 
   @override
-  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好 DSH';
+  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好如意AI';
 
   @override
   String get remoteAddSshHost => '添加 SSH 主机';
@@ -18668,7 +18668,7 @@ class L10nZh extends L10n {
 
   @override
   String remoteHostOfflineHint(String name) {
-    return '「$name」离线中，请在电脑上启动 DSH 后重试';
+    return '「$name」离线中，请在电脑上启动如意AI 后重试';
   }
 
   @override
@@ -18684,16 +18684,16 @@ class L10nZh extends L10n {
   String get remoteNoHosts => '还没有主机';
 
   @override
-  String get remoteRelaySetupHelp => '在主机的 DSH 里装好远程插件并登录';
+  String get remoteRelaySetupHelp => '在主机的如意AI 里装好远程插件并登录';
 
   @override
-  String get remoteRelaySignOutTitle => '退出 DSH Remote？';
+  String get remoteRelaySignOutTitle => '退出 如意远程？';
 
   @override
   String get remoteRelaySignOutBody => '将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。';
 
   @override
-  String get remoteRelaySignInTitle => '登录 DSH Remote';
+  String get remoteRelaySignInTitle => '登录 如意远程';
 
   @override
   String get remoteRelaySignInHelp => '无需配置网络，连接端到端加密';
@@ -19144,7 +19144,7 @@ class L10nZh extends L10n {
 
   @override
   String remoteSshInstallCommand(String command) {
-    return '还没装 DSH？在主机上运行 $command';
+    return '还没装如意AI？在主机上运行 $command';
   }
 
   @override
@@ -19480,13 +19480,13 @@ class L10nZh extends L10n {
   String get stateRemoteUploadTooLarge => '文件超过远程上传协议的大小上限';
 
   @override
-  String get remoteWebTitle => 'DSH Web';
+  String get remoteWebTitle => '网页版';
 
   @override
-  String get remoteWebOpening => '正在打开 DSH Web…';
+  String get remoteWebOpening => '正在打开 网页版…';
 
   @override
-  String get remoteWebFailed => '没能打开 DSH Web';
+  String get remoteWebFailed => '没能打开 网页版';
 
   @override
   String get remoteWebRefresh => '刷新首页';
@@ -19498,7 +19498,7 @@ class L10nZh extends L10n {
   String get remoteWebPairingRequired => '连接授权失效，请重新连接或配对主机。';
 
   @override
-  String get remoteWebHostNotReady => '主机网页版尚未就绪。请启动 DSH Web，并将 Remote 插件更新到 0.6.6 或更新版本。';
+  String get remoteWebHostNotReady => '主机网页版尚未就绪。请启动 网页版，并将 Remote 插件更新到 0.6.6 或更新版本。';
 
   @override
   String get remoteWebReconnect => '连接已断开，请重新连接主机后再打开。';
@@ -19695,7 +19695,7 @@ class L10nZh extends L10n {
   String get searchKwDnd => '免打扰,Shizuku,Sui,root,ADB,后台操作';
 
   @override
-  String get searchKwEngine => '引擎,运行环境,启动,停止,重启,DSH';
+  String get searchKwEngine => '引擎,运行环境,启动,停止,重启,如意AI';
 
   @override
   String get searchKwBackground => '后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电';
@@ -19740,7 +19740,7 @@ class L10nZh extends L10n {
   String get searchKwAccount => '账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek';
 
   @override
-  String get searchKwRemote => '远程,SSH,电脑,服务器,DSH Remote,连接电脑';
+  String get searchKwRemote => '远程,SSH,电脑,服务器,如意远程,连接电脑';
 
   @override
   String get searchKwPermission => '权限,别问我,确认,审批,自动允许,只读,完全权限,自动执行命令';
@@ -21096,7 +21096,7 @@ class L10nZh extends L10n {
   String get shellConfigSlotName => 'slot 名格式不对';
 
   @override
-  String get shellConfigUnknownSlot => '当前 DSH 没有这个 slot，先保留';
+  String get shellConfigUnknownSlot => '当前引擎没有这个 slot，先保留';
 
   @override
   String get shellConfigUnseatableSlot => '这个位置不放插件';
@@ -21537,7 +21537,7 @@ class L10nZh extends L10n {
 
   @override
   String get speechCallEndNoRecognizerSignedIn =>
-      '无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。';
+      '无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（引擎版本较旧或正走 如意远程）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。';
 
   @override
   String get speechCallEndNoRecognizer => '通话需要语音识别：登录 DeepSeek 账号、填 API Key 或下载语音模型。';
@@ -22310,7 +22310,7 @@ class L10nZh extends L10n {
   String get stateInventoryConditional => '条件启用';
 
   @override
-  String get stateBundleBuiltIn => 'DSH 内置';
+  String get stateBundleBuiltIn => '内置';
 
   @override
   String get stateBundleHeadless => '无界面运行';
@@ -22382,7 +22382,7 @@ class L10nZh extends L10n {
   String get stateRegistryMirror => 'npmmirror 镜像';
 
   @override
-  String get statePluginIncompatible => '这个插件不支持当前的 DSH 版本。';
+  String get statePluginIncompatible => '这个插件不支持当前的 引擎版本。';
 
   @override
   String get statePluginInstallCancelled => '已取消安装';
@@ -22391,7 +22391,7 @@ class L10nZh extends L10n {
   String get statePluginNoChanges => '没有改动任何东西';
 
   @override
-  String get statePluginIncompatibleTitle => '和当前 DSH 不兼容';
+  String get statePluginIncompatibleTitle => '和当前如意AI 不兼容';
 
   @override
   String get statePluginNetworkFailed => '网络连不上';
@@ -22460,7 +22460,7 @@ class L10nZh extends L10n {
   String get statePluginUninstallFirst => '换版本需先卸载';
 
   @override
-  String get statePluginInvalid => '这不是 DSH 插件';
+  String get statePluginInvalid => '这不是 插件';
 
   @override
   String get statePluginNoEntry => '这个包没有插件入口，已撤销安装';
@@ -22871,12 +22871,12 @@ class L10nZh extends L10n {
 
   @override
   String statePluginRuntimeIncompatible(String version) {
-    return '这个插件不支持当前的 DSH 版本（$version）。';
+    return '这个插件不支持当前的 引擎版本（$version）。';
   }
 
   @override
   String statePluginRequiredVersion(String wanted, String current) {
-    return '这个插件要求 DSH $wanted，当前是 $current。';
+    return '这个插件要求引擎 $wanted，当前是 $current。';
   }
 
   @override
@@ -22927,7 +22927,7 @@ class L10nZh extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return '我的 DSH 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。';
+    return '我的如意AI 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。';
   }
 
   @override
@@ -27148,7 +27148,7 @@ class L10nZh extends L10n {
   String get updateSignatureMismatchMessage => '当前已装版本签名不同（多为测试包），需先卸载旧版再装新版。\n\n注意：卸载会清空所有对话、Linux 环境和设置。';
 
   @override
-  String get updateWrongPackage => '不是 DSH 的安装包';
+  String get updateWrongPackage => '不是如意AI 的安装包';
 
   @override
   String get updateWrongPackageMessage => '下载到的文件不对，已删除，请稍后重试。';
@@ -27157,7 +27157,7 @@ class L10nZh extends L10n {
   String get updateDowngradeBlocked => '不能降级安装';
 
   @override
-  String get updateDowngradeBlockedMessage => '手机上的 DSH 比这个安装包还新。';
+  String get updateDowngradeBlockedMessage => '手机上的如意AI 比这个安装包还新。';
 
   @override
   String get updateIncompatible => '和这台手机不兼容';
@@ -28450,10 +28450,10 @@ class L10nZh extends L10n {
   String get viewShareProjectQr => '项目主页二维码';
 
   @override
-  String get viewShareBrandLine => '手机上的 DSH · 扫码获取';
+  String get viewShareBrandLine => '手机上的如意AI · 扫码获取';
 
   @override
-  String get viewShareBrandLineNoQr => '手机上的 DSH';
+  String get viewShareBrandLineNoQr => '手机上的如意AI';
 
   @override
   String viewShareSteps(int count) {
@@ -28495,7 +28495,7 @@ class L10nZh extends L10n {
 
   @override
   String viewSharePluginTitle(String value) {
-    return 'DSH 插件「$value」';
+    return '插件「$value」';
   }
 
   @override
@@ -29228,13 +29228,13 @@ class L10nZh extends L10n {
   String get searchKwWallpaper => '背景,背景图,聊天背景,自定义背景,换背景,模糊,壁纸图片,动图,动态壁纸,GIF,视频壁纸,MP4,壁纸声音';
 
   @override
-  String get webTitle => 'DSH 网页版';
+  String get webTitle => '如意AI 网页版';
 
   @override
   String get webSshAppOnly => '经 SSH 隧道的地址只能在 App 内打开';
 
   @override
-  String get webRelayUnavailable => '经 DSH Remote 中转时打不开网页版，请在那台电脑上打开';
+  String get webRelayUnavailable => '经 如意远程中转时打不开网页版，请在那台电脑上打开';
 
   @override
   String get webSshHost => 'SSH 主机';

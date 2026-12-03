@@ -557,6 +557,19 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       // A device-facts failure does not disable checking the configured feed.
     }
     if (!ref.mounted) return;
+    if (updatesDisabled) {
+      // 如意AI builds ship without an update channel: the default feed is the
+      // upstream DSH Go repository, and its package cannot replace this app.
+      // Keep the installed version readable, but make every check a no-op.
+      state = state.copyWith(
+        loaded: true,
+        installable: false,
+        noticeOnly: false,
+        autoCheck: false,
+        check: UpdateCheckPhase.idle,
+      );
+      return;
+    }
     _prefs = prefs;
     ReleaseInfo? cached;
     try {

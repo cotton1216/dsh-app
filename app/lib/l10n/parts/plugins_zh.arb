@@ -133,11 +133,11 @@
   "pluginsGistReadFailed": "没能读取 Gist",
   "pluginsListReadFailed": "没能读取插件列表",
   "pluginsReadingPlugins": "正在读取插件…",
-  "pluginsDshOfficial": "DSH 官方",
+  "pluginsDshOfficial": "上游官方",
   "pluginsOfficialToggleOnly": "官方组件只能开关、不能卸载，对这台主机所有对话生效",
   "pluginsOfficial": "官方",
   "pluginsNoThirdParty": "还没装第三方插件",
-  "pluginsPluginsDescription": "插件能给 DSH 加工具、记忆和模型",
+  "pluginsPluginsDescription": "插件能给如意AI 加工具、记忆和模型",
   "pluginsBrowseMarket": "逛逛插件市场",
   "pluginsLoading": "正在加载",
   "pluginsIslandClosed": "插件界面已关闭",
@@ -233,7 +233,7 @@
   "pluginsRestartEngine": "重启引擎",
   "pluginsAllowBuildScripts": "允许构建脚本？",
   "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
-  "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
+  "pluginsBuildScriptWarning": "脚本将以 应用权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -354,9 +354,9 @@
   "pluginsCopyCommand": "复制命令",
   "pluginsCommandCopied": "命令已复制",
   "pluginsMissingFiles": "插件文件缺失，重新安装可修复",
-  "pluginsNotDshPlugin": "不是 DSH 插件，无法加载",
-  "pluginsIncompatible": "与当前 DSH 版本不兼容，未加载",
-  "pluginsRequiresDshVersion": "需要 DSH {requiredVersion}，当前 {currentVersion}，未加载",
+  "pluginsNotDshPlugin": "不是 插件，无法加载",
+  "pluginsIncompatible": "与当前 引擎版本不兼容，未加载",
+  "pluginsRequiresDshVersion": "需要引擎 {requiredVersion}，当前 {currentVersion}，未加载",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -771,7 +771,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：",
+  "pluginsRelayCommandInstruction": "经 如意远程中转时仅支持开关插件，请在{host}终端运行：",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -779,10 +779,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionLocalTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
-  "pluginsPermissionRemoteThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionRemoteTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
+  "pluginsPermissionLocalThirdParty": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，上游官方未审核。",
+  "pluginsPermissionLocalTrusted": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
+  "pluginsPermissionRemoteThirdParty": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，上游官方未审核。",
+  "pluginsPermissionRemoteTrusted": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
   "pluginsSelectedQrCount": "已选 {count} 项 · 可生成二维码",
   "@pluginsSelectedQrCount": {
     "placeholders": {

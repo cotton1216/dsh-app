@@ -2,24 +2,24 @@
 <!-- Strings of the phone-control accessibility service (phone/a11y). Own file so other
      modules' string edits never collide with it. -->
 <resources>
-    <string name="phone_a11y_label">DSH 手机操控</string>
-    <string name="phone_a11y_description">只在你让 DSH 做手机上的事时工作：读取当前屏幕上的文字（必要时截图），并按你的要求点击、输入、滑动。屏幕内容会发送给你在 DSH 里选择的 DeepSeek 模型。操作时屏幕上方有悬浮条，可以随时暂停、停止或插话；发送、付款、删除这类动作会先问你。DSH 不会代填密码和验证码，不会替你付款，也不会改系统设置和权限。</string>
+    <string name="phone_a11y_label">如意AI 手机操控</string>
+    <string name="phone_a11y_description">只在你让 如意AI 做手机上的事时工作：读取当前屏幕上的文字（必要时截图），并按你的要求点击、输入、滑动。屏幕内容会发送给你在 如意AI 里选择的 DeepSeek 模型。操作时屏幕上方有悬浮条，可以随时暂停、停止或插话；发送、付款、删除这类动作会先问你。如意AI 不会代填密码和验证码，不会替你付款，也不会改系统设置和权限。</string>
     <!-- 悬浮条的小球、胶囊和卡片（phone/a11y/OverlayBall.kt、OverlayCapsule.kt），见 docs/design/phone-overlay.md。 -->
-    <string name="overlay_ball_running">DSH 正在操作手机，点按展开，按住停止</string>
+    <string name="overlay_ball_running">如意AI 正在操作手机，点按展开，按住停止</string>
     <string name="overlay_ball_paused">已暂停，点按展开，按住停止</string>
-    <string name="overlay_ball_waiting">DSH 在等你确认，点按展开</string>
+    <string name="overlay_ball_waiting">如意AI 在等你确认，点按展开</string>
     <string name="overlay_ball_stopped">已停止</string>
     <string name="overlay_collapse">收起详情</string>
     <string name="overlay_expand">展开详情</string>
     <string name="overlay_fold">收成小球</string>
     <string name="overlay_fold_row">收成小球</string>
     <string name="overlay_hold_hint">按住暂停键或小球 1 秒可直接停止</string>
-    <string name="overlay_thought">DSH 的想法</string>
-    <string name="overlay_stop_description">停止 DSH 的操作</string>
+    <string name="overlay_thought">如意AI 的想法</string>
+    <string name="overlay_stop_description">停止 如意AI 的操作</string>
     <string name="overlay_back_description">回到 如意AI</string>
     <string name="overlay_stop_row">停止</string>
     <string name="overlay_step">第 %1$d 步</string>
-    <string name="overlay_dsh_working">DSH 正在操作</string>
+    <string name="overlay_dsh_working">如意AI 正在操作</string>
     <string name="overlay_screen_view">后台屏画面，仅供查看。点按切换大小</string>
     <string name="overlay_screen_minimize">最小化后台屏画面</string>
     <string name="overlay_screen_restore">后台屏画面已最小化。点按展开</string>

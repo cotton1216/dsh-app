@@ -120,10 +120,10 @@
   "accessOverlayWhy": "宠物才能出现在别的 App 上",
   "accessOverlayGreyed": "开关是灰的？",
   "accessRestrictedTitle": "先允许受限制的设置",
-  "accessRestrictedTap": "在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定",
+  "accessRestrictedTap": "在无障碍里点一下「如意AI 手机操控」，出现「受限制的设置」时点确定",
   "accessRestrictedMenu": "在应用信息里点右上角的三个点，选「允许受限制的设置」",
   "accessRestrictedAdvanced": "在应用信息的「高级设置」里打开「允许受限制的设置」",
-  "accessRestrictedBack": "回到无障碍，打开「DSH 手机操控」",
+  "accessRestrictedBack": "回到无障碍，打开「如意AI 手机操控」",
   "accessRestrictedHelp": "看图示",
   "accessOpenA11y": "去无障碍",
   "accessOpenAppInfo": "去应用信息",
@@ -998,8 +998,8 @@
   "activityTipReadAloud": "回复下方点朗读，边听边忙活",
   "activityTipShareReplay": "分享的对话链接可回放并续聊",
   "activityTipArchiveRestore": "已归档对话能在搜索里找回",
-  "activityTipWebMode": "可随时切到完整 DSH 网页模式",
-  "activityTipRemoteHosts": "能连电脑 DSH Remote 或 SSH",
+  "activityTipWebMode": "可随时切到完整如意AI 网页模式",
+  "activityTipRemoteHosts": "能连电脑 如意远程或 SSH",
   "activityTipAllFeatures": "对话列表底部圆键直达全部功能",
   "activityTipPetDrag": "宠物能左右拖动，长按可换宠",
   "activityTipCompanionPat": "去伙伴小屋摸头互动，不花 token",
@@ -1904,7 +1904,7 @@
   "botsPetCodexWebp": "WebP 图转成了 PNG",
   "botsPetCodexCustomTracks": "自定义的动作行没接到任何状态上",
   "botsPetCodexFps": "帧率换算成毫秒时取了整",
-  "botsPetCodexOneShot": "只播一次的动作，播完回到哪里由 DSH 决定",
+  "botsPetCodexOneShot": "只播一次的动作，播完回到哪里由如意AI 决定",
   "botsPetCodexMissingAuthor": "包里没写作者",
   "botsPetCodexMissingLicense": "包里没写授权",
   "botsPetCodexMissingSource": "包里没写来源",
@@ -2277,7 +2277,7 @@
   "catalogEngineSummary": "本机引擎状态与日志",
   "catalogDiagnostics": "诊断",
   "catalogDiagnosticsSummary": "导出诊断包",
-  "catalogWebSummary": "DSH 官方界面",
+  "catalogWebSummary": "上游官方界面",
   "catalogPluginPanel": "插件面板",
   "catalogHostPluginMissing": "这台主机没有这个插件",
   "catalogAllFeatures": "全部功能",
@@ -3387,7 +3387,7 @@
   "companionMemoryEmpty": "还没有记下什么",
   "companionMemoryEmptyHint": "聊过的事她会慢慢记住；想让她特别记牢的，直接写在这里就行。",
   "companionMemoryUnsupported": "这台主机还不能保存她的记忆",
-  "companionMemoryUnsupportedHint": "DSH Remote 中继暂不支持，或这台主机的 dsh-go 桥接太旧。",
+  "companionMemoryUnsupportedHint": "如意远程中继暂不支持，或这台主机的 dsh-go 桥接太旧。",
   "companionMemoryLoadFailed": "没读到",
   "companionMemoryRetry": "重试",
   "companionMemoryConflict": "刚才另一处改过了，已经刷新",
@@ -4626,7 +4626,7 @@
   "engineAccountSigningIn": "登录中",
   "engineAccountSignedOut": "未登录",
   "engineAccountUsageFact": "用量从账号余额中扣除",
-  "engineAccountBrowserFact": "在浏览器中登录，密码不经过 DSH",
+  "engineAccountBrowserFact": "在浏览器中登录，密码不经过如意AI",
   "engineAccountCredentialsFact": "登录凭据只保存在本机",
   "engineSubagentTitle": "子代理",
   "engineAgentLoopTitle": "Agent 循环",
@@ -4656,7 +4656,7 @@
   "engineFieldNew": "新建",
   "engineFieldRequired": "必填",
   "engineGeneralMissing": "这台主机没有通用设置",
-  "engineSettingsVersionRequired": "需要 DSH 0.2.1 或更新版本",
+  "engineSettingsVersionRequired": "需要 引擎 0.2.1 或更新版本",
   "engineGeneralWebDisplay": "网页版显示",
   "engineGeneralWebSending": "网页版发送",
   "engineGeneralWebOnlyHint": "仅影响当前主机网页版，不影响原生聊天",
@@ -5293,7 +5293,7 @@
   },
   "featuresCordisSubtitle": "动态插件 · 引擎重启后清空",
   "featuresCordisUnavailable": "这个连接看不到 Cordis",
-  "featuresCordisRemoteUnavailable": "经 DSH Remote 中转时不可用",
+  "featuresCordisRemoteUnavailable": "经 如意远程中转时不可用",
   "featuresCordisReadFailed": "没能读取插件",
   "featuresCordisEmpty": "还没有动态插件",
   "featuresCordisEmptyHint": "插件创建后会出现在这里",
@@ -5451,7 +5451,7 @@
       }
     }
   },
-  "featuresJobOutputSubject": "DSH 任务输出",
+  "featuresJobOutputSubject": "任务输出",
   "featuresJobOutputReadFailed": "没能读取输出",
   "featuresJobOutputWaiting": "等待输出…",
   "featuresJobOutputEmpty": "没有输出",
@@ -5950,7 +5950,7 @@
   "featuresExportTitle": "导出对话日志",
   "featuresExportSubtitle": "打包成一个 ZIP，用于反馈或备份",
   "featuresExportUnavailable": "这个连接导不了",
-  "featuresExportRemoteHint": "经 DSH Remote 中转时拿不到日志，可以在电脑上的网页版导出",
+  "featuresExportRemoteHint": "经 如意远程中转时拿不到日志，可以在电脑上的网页版导出",
   "featuresExportShareHint": "附在问题反馈里，或发给自己",
   "featuresExportSaveDownloads": "存到「下载」",
   "featuresExportDownloadsHint": "存进 下载/DSH-Go",
@@ -6272,7 +6272,7 @@
   "harmonyCredentialsUnreadable": "已保存的密钥无法读取",
   "harmonyCredentialsUnreadableHint": "已保存的密钥无法读取。到「设置 → 隐私与分享」清除后再试",
   "harmonyCredentialsClear": "清除已保存的密钥",
-  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
+  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、如意远程登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
   "harmonyCredentialsClearAction": "清除密钥",
   "harmonyCredentialsCleared": "已清除，请重新填写或登录",
   "harmonyCredentialsClearFailed": "没能清除，再试一次",
@@ -6348,7 +6348,7 @@
   "harmonySafeEnterBody": "以随包默认配置启动，暂不加载自装插件；对话和原配置均不受影响。",
   "harmonySafeReopenNote": "进行中的回复会中断，App 会重新打开。",
   "harmonyRestoredReopening": "已恢复上次正常的配置，App 正在重新打开",
-  "harmonySafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
+  "harmonySafeRepairPrompt": "我的如意AI 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
   "@harmonySafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -6447,7 +6447,7 @@
   "hubPluginStars": "星标",
   "hubPluginSource": "来源",
   "hubPluginInstalledVersion": "已装版本",
-  "hubPluginRequiresDsh": "需要 DSH",
+  "hubPluginRequiresDsh": "需要引擎",
   "hubPluginPackageName": "包名",
   "hubPluginHomepage": "主页",
   "hubPluginRepository": "代码仓库",
@@ -6459,7 +6459,7 @@
   "hubPluginInstalling": "安装中…",
   "hubPluginAllowBuilds": "允许构建脚本并重试",
   "hubPluginRetryInstall": "重试安装",
-  "hubPluginOfficial": "DSH 官方",
+  "hubPluginOfficial": "上游官方",
   "hubPluginNotLoaded": "没有正常加载",
   "hubPluginComponents": "组件",
   "hubPluginSafeModeRemove": "安全模式下不能卸载",
@@ -6657,7 +6657,7 @@
   "hubPrivacy": "隐私与分享",
   "hubPrivacySharing": "分享",
   "hubInterfaceHome": "首页",
-  "hubInterfaceWebHint": "DSH 官方网页版",
+  "hubInterfaceWebHint": "上游官方网页版",
   "hubInterfaceOpenWeb": "打开网页版",
   "hubInterfacePhoneLayout": "手机布局",
   "hubTableTint": "表格底色",
@@ -6716,8 +6716,8 @@
   "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 →如意AI→ 通知」里开启",
   "iosVoiceSystemHint": "使用系统的语音识别",
   "iosVoiceAllowSystem": "请在系统设置里允许语音识别",
-  "iosPluginsPermissionLocalThirdParty": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。",
-  "iosPluginsPermissionLocalTrusted": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。",
+  "iosPluginsPermissionLocalThirdParty": "插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 上游官方审核。",
+  "iosPluginsPermissionLocalTrusted": "插件与应用同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。",
   "iosIconChanged": "桌面图标已更换",
   "iosPhotosDenied": "没有相册权限，未能保存",
   "iosRelocationOriginUnavailable": "检测到旧对话，但原路径已找不到。数据完好，这些对话暂无法继续。",
@@ -6805,7 +6805,7 @@
   "iosPhoneLinkErrorPairingRequired": "先导入配对凭据。",
   "iosPhoneLinkErrorTunnel": "连不上本机服务。请确认 LocalDevVPN 已接通且开发者模式已开启，再重新检查。",
   "iosSpeechCallEndNoRecognizer": "尚无可用的语音识别方式：请登录 DeepSeek 账号、填 API Key 或配置其他云端识别。\n\niOS 暂不支持下载本地语音模型。",
-  "iosSpeechCallEndNoRecognizerSignedIn": "当前连接无法用已登录账号识别录音（如经 DSH Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。",
+  "iosSpeechCallEndNoRecognizerSignedIn": "当前连接无法用已登录账号识别录音（如经 如意远程中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。",
   "iosPhoneLinkErrorPairingRejected": "手机不认这份配对凭据。重新生成一份再导入。",
   "iosPhoneLinkErrorDdiNeeded": "需要先准备开发者镜像。",
   "iosPhoneLinkErrorDdiDownload": "镜像下载没成功。检查网络后再试。",
@@ -7040,7 +7040,7 @@
   "localEnvUnsupported": "暂不支持",
   "localEnvRecommended": "推荐",
   "localEnvInstallTitle": "安装本机运行环境",
-  "localEnvInstallMessage": "在这台手机上运行 DSH",
+  "localEnvInstallMessage": "在这台手机上运行如意AI",
   "localEnvFactStorage": "约 {storage} MB 存储空间",
   "@localEnvFactStorage": {
     "placeholders": {
@@ -7633,7 +7633,7 @@
   "phoneEngineSafeUnsupported": "这个版本的运行环境不支持安全模式，请更新 App",
   "phoneEngineRuntimeIncomplete": "App 内的运行环境包不完整，请重新安装 App",
   "phoneLogEmpty": "还没有日志",
-  "phoneLogShareTitle": "DSH 引擎日志",
+  "phoneLogShareTitle": "引擎日志",
   "phoneLogCopyAll": "复制全部",
   "phoneBackgroundAllow": "去放行",
   "phoneToolScreen": "看屏幕",
@@ -7663,7 +7663,7 @@
   "phoneActionLogSubtitle": "只记做了什么，不记屏幕内容",
   "phoneActionLogRefresh": "刷新",
   "phoneActionLogEmpty": "还没有记录",
-  "phoneActionLogEmptyHint": "DSH 在手机上的每一步都会记在这里",
+  "phoneActionLogEmptyHint": "如意AI 在手机上的每一步都会记在这里",
   "phoneAppRuleDeny": "不碰",
   "phoneAppRuleConfirm": "每一步都确认",
   "phoneAppRuleNormal": "照常",
@@ -7693,7 +7693,7 @@
     }
   },
   "phoneAlwaysAllowSwitchHint": "不再询问就把内容发到你选的应用",
-  "phoneAlwaysAllowWarning": "开启后，DSH 会跳过确认直接向这些应用发送内容，且发出无法撤回。",
+  "phoneAlwaysAllowWarning": "开启后，如意AI 会跳过确认直接向这些应用发送内容，且发出无法撤回。",
   "phoneAlwaysAllowConfirm": "确认开启",
   "phoneAlwaysAllowAdd": "添加应用",
   "phoneAlwaysAllowEmpty": "还没有允许的应用",
@@ -7757,9 +7757,9 @@
   "phoneDndConnected": "已连接",
   "phoneDndDeveloperOptionsStep": "开启开发者选项：在「关于手机」连点「版本号」7 次。\n\n小米在「我的设备 → 全部参数与信息」点「OS 版本」，vivo 点「软件版本号」。",
   "phoneDndWirelessDebuggingStep": "连上 Wi‑Fi，在开发者选项（多在「系统」或「其他设置」里）开启「无线调试」。",
-  "phoneDndStartPairingStep": "回到这里点「开始配对」，DSH 会发一条通知。",
+  "phoneDndStartPairingStep": "回到这里点「开始配对」，如意AI 会发一条通知。",
   "phoneDndGetPairingCodeStep": "在「无线调试」点「使用配对码配对设备」，记下 6 位配对码。",
-  "phoneDndEnterPairingCodeStep": "下拉通知栏把配对码填进 DSH 通知，配对后点「连接」。",
+  "phoneDndEnterPairingCodeStep": "下拉通知栏把配对码填进如意AI 通知，配对后点「连接」。",
   "phoneDndStartPairing": "开始配对",
   "phoneDndPairingNotificationSent": "通知已发出，去「无线调试」里拿配对码",
   "phoneDndManualEntry": "手动填写",
@@ -7785,7 +7785,7 @@
   "phoneDisableFailed": "没能关闭，稍后再试",
   "phoneEnabled": "已开启",
   "phoneDisabled": "已关闭",
-  "phoneOpenAccessibilityFailed": "打不开系统设置，请到「设置 → 无障碍」里找到 DSH",
+  "phoneOpenAccessibilityFailed": "打不开系统设置，请到「设置 → 无障碍」里找到如意AI",
   "phoneOpenAppInfoFailed": "打不开应用信息，请到「设置 → 应用」里找到如意AI",
   "phoneStopFailed": "没能停止，可以点悬浮条或通知上的「停止」",
   "phoneControlTitle": "手机操控",
@@ -7824,7 +7824,7 @@
   "phoneControlAllowed": "已允许",
   "phoneControlTry": "试一下",
   "phoneControlReadScreen": "读一下当前屏幕",
-  "phoneControlReadScreenHint": "看看 DSH 读到了什么，不发给模型",
+  "phoneControlReadScreenHint": "看看如意AI 读到了什么，不发给模型",
   "phoneControlEnableAccessibilityFirst": "先打开无障碍服务",
   "phoneControlLoading": "读取中",
   "phoneControlRules": "规则",
@@ -7853,7 +7853,7 @@
   "phoneDisclosureStopTitle": "你随时能停",
   "phoneDisclosureStopBody": "可通过悬浮条随时暂停、停止或插话；操作时手机需保持亮屏解锁。",
   "phoneDisclosureTitle": "开启手机操控前",
-  "phoneDisclosureIntro": "开启后，DSH 能看屏幕、帮你点按办事，先了解这几点：",
+  "phoneDisclosureIntro": "开启后，如意AI 能看屏幕、帮你点按办事，先了解这几点：",
   "phoneDisclosureRestartNote": "开启后引擎会重启一次，进行中的回复会中断",
   "phoneDisclosureNotNow": "先不开",
   "phoneDisclosureAgreeEnable": "同意并开启",
@@ -7865,17 +7865,17 @@
   "phoneRestrictedOpenAccessibility": "去开无障碍",
   "phoneRestrictedOverlay": "悬浮窗",
   "phoneRestrictedOpenOverlay": "去开悬浮窗",
-  "phoneRestrictedTryAccessibility": "先在「无障碍」里点一次 DSH 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
+  "phoneRestrictedTryAccessibility": "先在「无障碍」里点一次如意AI 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
   "phoneRestrictedOpenInfoStep": "回到这里，点「打开应用信息」。",
-  "phoneRestrictedBackAccessibility": "回到「无障碍」，打开 DSH。",
+  "phoneRestrictedBackAccessibility": "回到「无障碍」，打开如意AI。",
   "phoneRestrictedMenuStep": "点右上角三个点，选「允许受限制的设置」并验证锁屏密码。",
   "phoneRestrictedTryOverlay": "先在「悬浮窗」里点一次如意AI开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
   "phoneRestrictedBackOverlay": "回到「悬浮窗」设置，打开如意AI。",
   "phoneRestrictedHuaweiOverlay": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「悬浮窗」开启如意AI即可。",
-  "phoneRestrictedHuaweiAccessibility": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启 DSH 即可。",
+  "phoneRestrictedHuaweiAccessibility": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启如意AI 即可。",
   "phoneRestrictedVivoNote": "OriginOS 各版本位置可能不同；右上角没有三个点时，把应用信息页滑到底找找。",
   "phoneRestrictedAdvancedStep": "在「高级设置」里找到「允许受限制的设置」，打开它。",
-  "phoneRestrictedOppoNote": "ColorOS 若找不到该选项，请用自带「文件管理」找到 DSH 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。",
+  "phoneRestrictedOppoNote": "ColorOS 若找不到该选项，请用自带「文件管理」找到如意AI 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。",
   "phoneRestrictedHuaweiNote": "如果在无障碍里看到「受限制的设置」提示，按「原生 / 其他」的步骤做。",
   "phoneRestrictedTitle": "允许受限制的设置",
   "phoneRestrictedSteps": "步骤",
@@ -7911,9 +7911,9 @@
   "phoneFailureTawcHint": "PRoot 启动本机引擎失败，可改用 tawcroot 启动，原有运行环境和数据不受影响。",
   "phoneFailureRetryWithTawcroot": "用 tawcroot 启动",
   "phoneFailureNoSpaceHint": "清理一些空间后重试",
-  "phoneFailureStartup": "DSH 启动失败",
-  "phoneFailureCrashedEarly": "DSH 启动后很快崩溃了",
-  "phoneFailureCrashedLate": "DSH 运行中崩溃了",
+  "phoneFailureStartup": "如意AI 启动失败",
+  "phoneFailureCrashedEarly": "如意AI 启动后很快崩溃了",
+  "phoneFailureCrashedLate": "如意AI 运行中崩溃了",
   "phoneFailureFatal": "引擎报告了致命错误",
   "phoneFailureRestore": "恢复配置",
   "phoneFailureEnterSafe": "进入安全模式",
@@ -7933,7 +7933,7 @@
   "phoneSafeRestoreFailed": "没能恢复",
   "phoneSafeStopIncomplete": "未能确认引擎已停止，配置未改。请查看日志后重试。",
   "phoneSafeRestartIncomplete": "配置已生效，但引擎尚未停止，暂未重启。请等它停稳后再启动。",
-  "phoneSafeRestoreIntro": "DSH 会回到上次正常运行时的配置：",
+  "phoneSafeRestoreIntro": "如意AI 会回到上次正常运行时的配置：",
   "phoneSafeRestoreSettings": "• 设置恢复到当时的版本（现在的另存为备份）",
   "phoneSafeRestoreNote": "不卸载插件、无需联网，停用的插件随时可再开。",
   "phoneSafeLeaveTitle": "恢复正常模式？",
@@ -8008,7 +8008,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenTitle": "让 DSH 操作「{app}」？",
+  "phoneAppRulesLoosenTitle": "让如意AI 操作「{app}」？",
   "@phoneAppRulesLoosenTitle": {
     "placeholders": {
       "app": {
@@ -8134,7 +8134,7 @@
       }
     }
   },
-  "phoneSafeRestoreAt": "DSH 会回到 {when} 正常运行时的配置：",
+  "phoneSafeRestoreAt": "如意AI 会回到 {when} 正常运行时的配置：",
   "@phoneSafeRestoreAt": {
     "placeholders": {
       "when": {
@@ -8200,7 +8200,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。",
+  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；如意AI 默认不输密码、不付款。",
   "phoneAppRulesSkipStepsBody": "微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。",
   "phoneResetDeletesChatsWorkspaces": "对话和工作区",
   "phoneResetBodyChatsWorkspaces": "会删除对话和工作区，然后重新安装运行环境。",
@@ -8587,9 +8587,9 @@
     }
   },
   "phoneSkillsTabDraftsNone": "待确认",
-  "phoneSkillsEmpty": "还没有学会的技能。手机操控办成一件事后，DSH 会起草一份，等你收下。",
+  "phoneSkillsEmpty": "还没有学会的技能。手机操控办成一件事后，如意AI 会起草一份，等你收下。",
   "phoneSkillsDraftsEmpty": "没有要确认的草稿",
-  "phoneSkillsFootnote": "技能是给 DSH 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。",
+  "phoneSkillsFootnote": "技能是给如意AI 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。",
   "phoneSkillStateActive": "常用 · 用了 {uses} 次",
   "@phoneSkillStateActive": {
     "placeholders": {
@@ -8601,10 +8601,10 @@
   "phoneSkillStateTrial": "试用中 · 还没用它办成过事",
   "phoneSkillStateSuspended": "已停用",
   "phoneSkillStateSuspendedMisses": "已停用 · 最近不灵",
-  "phoneSkillSourceWritten": "你让 DSH 写的",
+  "phoneSkillSourceWritten": "你让如意AI 写的",
   "phoneSkillUse": "使用这项技能",
-  "phoneSkillLearnedTitle": "DSH 学会了一个新做法",
-  "phoneSkillUpdateTitle": "DSH 想改进「{name}」",
+  "phoneSkillLearnedTitle": "如意AI 学会了一个新做法",
+  "phoneSkillUpdateTitle": "如意AI 想改进「{name}」",
   "@phoneSkillUpdateTitle": {
     "placeholders": {
       "name": {
@@ -8627,7 +8627,7 @@
   },
   "phoneSkillOpenSource": "看那次对话",
   "phoneSkillLegacyTitle": "早期存下的",
-  "phoneSkillLegacyHint": "旧版存下的模板，DSH 不会用它们，可以删掉",
+  "phoneSkillLegacyHint": "旧版存下的模板，如意AI 不会用它们，可以删掉",
   "phoneSkillDelete": "删除技能",
   "phoneSkillDeleteTitle": "删除「{name}」？",
   "@phoneSkillDeleteTitle": {
@@ -8637,7 +8637,7 @@
       }
     }
   },
-  "phoneSkillDeleteBody": "删了以后 DSH 不再用它做事。",
+  "phoneSkillDeleteBody": "删了以后如意AI 不再用它做事。",
   "phoneSkillRestore": "恢复上一版",
   "phoneSkillRestored": "已恢复上一版",
   "phoneSkillUseInChat": "在对话里用",
@@ -8650,7 +8650,7 @@
   "phoneSkillFieldName": "名字",
   "phoneSkillFieldDescription": "做什么",
   "phoneSkillFieldWhen": "什么时候用",
-  "phoneSkillEditHint": "具体的人名、号码、内容写成 <参数>，DSH 做事时会按这次的要求填进去。",
+  "phoneSkillEditHint": "具体的人名、号码、内容写成 <参数>，如意AI 做事时会按这次的要求填进去。",
   "phoneSkillRecent": "最近几次",
   "phoneSkillRecentNone": "还没用过",
   "phoneSkillRecentOk": "办成",
@@ -9289,11 +9289,11 @@
   "pluginsGistReadFailed": "没能读取 Gist",
   "pluginsListReadFailed": "没能读取插件列表",
   "pluginsReadingPlugins": "正在读取插件…",
-  "pluginsDshOfficial": "DSH 官方",
+  "pluginsDshOfficial": "上游官方",
   "pluginsOfficialToggleOnly": "官方组件只能开关、不能卸载，对这台主机所有对话生效",
   "pluginsOfficial": "官方",
   "pluginsNoThirdParty": "还没装第三方插件",
-  "pluginsPluginsDescription": "插件能给 DSH 加工具、记忆和模型",
+  "pluginsPluginsDescription": "插件能给如意AI 加工具、记忆和模型",
   "pluginsBrowseMarket": "逛逛插件市场",
   "pluginsLoading": "正在加载",
   "pluginsIslandClosed": "插件界面已关闭",
@@ -9389,7 +9389,7 @@
   "pluginsRestartEngine": "重启引擎",
   "pluginsAllowBuildScripts": "允许构建脚本？",
   "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
-  "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
+  "pluginsBuildScriptWarning": "脚本将以 应用权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -9510,9 +9510,9 @@
   "pluginsCopyCommand": "复制命令",
   "pluginsCommandCopied": "命令已复制",
   "pluginsMissingFiles": "插件文件缺失，重新安装可修复",
-  "pluginsNotDshPlugin": "不是 DSH 插件，无法加载",
-  "pluginsIncompatible": "与当前 DSH 版本不兼容，未加载",
-  "pluginsRequiresDshVersion": "需要 DSH {requiredVersion}，当前 {currentVersion}，未加载",
+  "pluginsNotDshPlugin": "不是 插件，无法加载",
+  "pluginsIncompatible": "与当前 引擎版本不兼容，未加载",
+  "pluginsRequiresDshVersion": "需要引擎 {requiredVersion}，当前 {currentVersion}，未加载",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -9927,7 +9927,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：",
+  "pluginsRelayCommandInstruction": "经 如意远程中转时仅支持开关插件，请在{host}终端运行：",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -9935,10 +9935,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionLocalTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
-  "pluginsPermissionRemoteThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionRemoteTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
+  "pluginsPermissionLocalThirdParty": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，上游官方未审核。",
+  "pluginsPermissionLocalTrusted": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
+  "pluginsPermissionRemoteThirdParty": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，上游官方未审核。",
+  "pluginsPermissionRemoteTrusted": "插件以 应用权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
   "pluginsSelectedQrCount": "已选 {count} 项 · 可生成二维码",
   "@pluginsSelectedQrCount": {
     "placeholders": {
@@ -10567,18 +10567,18 @@
   "remoteManaged": "托管启动",
   "remoteAttachOnly": "只连接",
   "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
-  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
+  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启如意AI。",
   "remoteDshPort": "远端 DSH 端口",
-  "remoteDshToken": "DSH 登录令牌",
+  "remoteDshToken": "如意AI 登录令牌",
   "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
-  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。",
+  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用如意AI 默认目录。",
   "remoteSshCompression": "SSH 压缩",
   "remoteSshCompressionHelp": "默认开启；认证后协商压缩，服务器不支持时自动回退无压缩。",
   "remoteRestartManaged": "重启托管 DSH",
   "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 DSH，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
   "remoteErrSharedInstance": "远端托管 DSH 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 DSH」。",
   "remoteErrAttachSettings": "请填写有效的远端 DSH 端口和登录令牌",
-  "remoteDshAttached": "已连接既有 DSH",
+  "remoteDshAttached": "已连接既有如意AI",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
   "remoteAutoConnectOnStartupHint": "关闭后从本机开始",
@@ -10588,7 +10588,7 @@
   "remoteUnbind": "解绑",
   "remoteStepConnect": "连接服务器",
   "remoteStepVerifyHostKey": "验证主机指纹",
-  "remoteStepStartDsh": "启动 DSH",
+  "remoteStepStartDsh": "启动如意AI",
   "remoteStepTunnel": "建立隧道",
   "remoteConnecting": "正在连接",
   "remoteConnected": "已连接",
@@ -10606,7 +10606,7 @@
   "remoteErrHostNotInAccount": "账号下找不到这台主机",
   "remoteHostFallback": "这台主机",
   "remoteErrHostOffline": "主机现在不在线",
-  "remoteErrHostRemoved": "{name} 已不在你的 DSH Remote 账号下",
+  "remoteErrHostRemoved": "{name} 已不在你的 如意远程账号下",
   "@remoteErrHostRemoved": {
     "placeholders": {
       "name": {
@@ -10614,12 +10614,12 @@
       }
     }
   },
-  "remoteErrRelaySignInExpired": "DSH Remote 登录已失效",
+  "remoteErrRelaySignInExpired": "如意远程登录已失效",
   "remoteErrIdentityKeyChanged": "主机身份密钥和上次不一致",
   "remoteErrIdentityUnconfirmed": "还没有确认主机身份指纹",
   "remoteErrConnectionReplaced": "远程连接已被替换",
   "remoteErrHostRejected": "主机拒绝了连接",
-  "remoteErrHostNotOwned": "主机不在你的 DSH Remote 账号下",
+  "remoteErrHostNotOwned": "主机不在你的 如意远程账号下",
   "remoteErrUpdateNeeded": "版本不匹配，请更新如意AI和主机上的远程插件",
   "remoteErrVersionIncompatible": "主机上的 DSH 或远程插件需要更新",
   "remoteErrSignInTimeout": "登录超时",
@@ -10633,7 +10633,7 @@
   "remoteUnavailable": "暂不可用",
   "remoteErrHostNotFound": "找不到这台主机",
   "remoteConnectionStopped": "远程连接已停止",
-  "remoteBootstrapReusePort": "复用已在运行的 DSH（端口 {port}）",
+  "remoteBootstrapReusePort": "复用已在运行的如意AI（端口 {port}）",
   "@remoteBootstrapReusePort": {
     "placeholders": {
       "port": {
@@ -10641,7 +10641,7 @@
       }
     }
   },
-  "remoteBootstrapStarting": "正在远端启动 DSH…",
+  "remoteBootstrapStarting": "正在远端启动如意AI…",
   "remoteErrCommandNotFound": "远端找不到「{command}」",
   "@remoteErrCommandNotFound": {
     "placeholders": {
@@ -10654,7 +10654,7 @@
   "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
   "remoteErrDshStartTimeout": "远端 DSH 启动超时",
   "remoteErrDshExited": "远端 DSH 启动后立即退出",
-  "remoteErrDshStart": "没能在远端启动 DSH",
+  "remoteErrDshStart": "没能在远端启动如意AI",
   "remoteExitCode": "退出码 {code}",
   "@remoteExitCode": {
     "placeholders": {
@@ -10667,13 +10667,13 @@
   "remoteErrFingerprintChanged": "主机指纹和上次不一致，已断开",
   "remoteErrFingerprintUnconfirmed": "还没有确认主机指纹",
   "remoteHostTrustCancelled": "已取消信任主机",
-  "remoteCheckingDsh": "检查远端的 DSH…",
+  "remoteCheckingDsh": "检查远端的如意AI…",
   "remoteErrDshPort": "远端 DSH 端口连不上",
-  "remoteDshReused": "复用了远端已在运行的 DSH",
-  "remoteDshStarted": "已在远端启动 DSH",
+  "remoteDshReused": "复用了远端已在运行的如意AI",
+  "remoteDshStarted": "已在远端启动如意AI",
   "remoteErrDshTokenRejected": "远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
   "remoteErrDshSignIn": "没能登录远端 DSH",
-  "remoteErrDshTunnel": "没能通过隧道连接 DSH",
+  "remoteErrDshTunnel": "没能通过隧道连接如意AI",
   "remoteErrDshSignInExpired": "远端 DSH 登录已失效",
   "remoteErrDshStopped": "远端 DSH 已停止运行",
   "remoteErrSshDisconnected": "SSH 连接已断开",
@@ -11135,7 +11135,7 @@
     }
   },
   "remoteSwitchHost": "切换主机",
-  "remoteThisPhoneDsh": "这台手机上的 DSH",
+  "remoteThisPhoneDsh": "这台手机上的如意AI",
   "remoteRemoteLabel": "远程",
   "remoteRemotePlatform": "远程 · {platform}",
   "@remoteRemotePlatform": {
@@ -11145,10 +11145,10 @@
       }
     }
   },
-  "remoteRelaySwitchWarning": "DSH Remote 一次只连一台主机，切换会断开上一台",
+  "remoteRelaySwitchWarning": "如意远程一次只连一台主机，切换会断开上一台",
   "remoteConnectComputer": "连接电脑或服务器",
   "remoteManageHosts": "管理远程主机",
-  "remoteConnectionMethods": "通过 SSH 或 DSH Remote",
+  "remoteConnectionMethods": "通过 SSH 或 如意远程",
   "remoteRelayLoginRequired": "填写服务器地址、邮箱和密码",
   "remoteErrSignIn": "没能登录",
   "remoteSelfHostedServer": "自建服务器",
@@ -11161,7 +11161,7 @@
   "remoteConsole": "远程控制台",
   "remoteHostsIntro": "在手机上接着用电脑或服务器上的 DSH",
   "remoteSshHosts": "SSH 主机",
-  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 DSH",
+  "remoteSshRequirements": "需要那台主机开着 SSH，并装好如意AI",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteSshDirect": "不经过第三方服务器",
   "remoteWebConsole": "网页版远程控制台",
@@ -11209,7 +11209,7 @@
   },
   "remoteErrRefreshHosts": "没能刷新主机列表",
   "remoteSwitchWarning": "一次只连一台主机，切换会断开上一台",
-  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 DSH 后重试",
+  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动如意AI 后重试",
   "@remoteHostOfflineHint": {
     "placeholders": {
       "name": {
@@ -11221,10 +11221,10 @@
   "remoteSignOut": "退出",
   "remoteErrHostsRetry": "没能获取主机列表 · 轻点重试",
   "remoteNoHosts": "还没有主机",
-  "remoteRelaySetupHelp": "在主机的 DSH 里装好远程插件并登录",
-  "remoteRelaySignOutTitle": "退出 DSH Remote？",
+  "remoteRelaySetupHelp": "在主机的如意AI 里装好远程插件并登录",
+  "remoteRelaySignOutTitle": "退出 如意远程？",
   "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。",
-  "remoteRelaySignInTitle": "登录 DSH Remote",
+  "remoteRelaySignInTitle": "登录 如意远程",
   "remoteRelaySignInHelp": "无需配置网络，连接端到端加密",
   "remoteBrowserSignIn": "在浏览器中登录",
   "remoteSignInWithProvider": "使用 {provider} 登录",
@@ -11549,7 +11549,7 @@
       }
     }
   },
-  "remoteSshInstallCommand": "还没装 DSH？在主机上运行 {command}",
+  "remoteSshInstallCommand": "还没装如意AI？在主机上运行 {command}",
   "@remoteSshInstallCommand": {
     "placeholders": {
       "command": {
@@ -11559,7 +11559,7 @@
   },
   "remoteRelayProvider": "服务由 {project} 提供",
   "@remoteRelayProvider": {
-    "description": "Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
+    "description": "Under the 如意远程card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
     "placeholders": {
       "project": {
         "type": "String"
@@ -11738,13 +11738,13 @@
   "stateRemoteUploadLimit": "主机拒绝了上传，请检查文件大小或稍后重试",
   "stateRemoteUploadUnsupported": "这台主机不支持文件上传，请更新主机上的 Remote 插件后重连",
   "stateRemoteUploadTooLarge": "文件超过远程上传协议的大小上限",
-  "remoteWebTitle": "DSH Web",
-  "remoteWebOpening": "正在打开 DSH Web…",
-  "remoteWebFailed": "没能打开 DSH Web",
+  "remoteWebTitle": "网页版",
+  "remoteWebOpening": "正在打开 网页版…",
+  "remoteWebFailed": "没能打开 网页版",
   "remoteWebRefresh": "刷新首页",
   "remoteWebBusy": "人太多了，请稍后重试",
   "remoteWebPairingRequired": "连接授权失效，请重新连接或配对主机。",
-  "remoteWebHostNotReady": "主机网页版尚未就绪。请启动 DSH Web，并将 Remote 插件更新到 0.6.6 或更新版本。",
+  "remoteWebHostNotReady": "主机网页版尚未就绪。请启动 网页版，并将 Remote 插件更新到 0.6.6 或更新版本。",
   "remoteWebReconnect": "连接已断开，请重新连接主机后再打开。",
   "remoteWebUnsafeUrl": "网页地址无法验证，已停止打开。请检查主机配置。",
   "remoteWebExchangeRejected": "访问验证没有通过，请重试。",
@@ -11835,7 +11835,7 @@
   "searchKwPhone": "无障碍,操作手机,自动点击,代操作,点按",
   "searchKwAppRules": "名单,黑名单,白名单,禁止,应用",
   "searchKwDnd": "免打扰,Shizuku,Sui,root,ADB,后台操作",
-  "searchKwEngine": "引擎,运行环境,启动,停止,重启,DSH",
+  "searchKwEngine": "引擎,运行环境,启动,停止,重启,如意AI",
   "searchKwBackground": "后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电",
   "searchKwSystemAccess": "权限一览,授权,悬浮窗,无障碍,后台弹出界面,麦克风,文件访问,通知权限,受限制的设置,补开权限",
   "searchKwDiagnostics": "日志,排障,诊断包,问题反馈,报错",
@@ -11850,7 +11850,7 @@
   "searchKwPlugins": "扩展,市场,安装插件,插件市场",
   "searchKwAllFeatures": "功能,目录,所有功能",
   "searchKwAccount": "账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek",
-  "searchKwRemote": "远程,SSH,电脑,服务器,DSH Remote,连接电脑",
+  "searchKwRemote": "远程,SSH,电脑,服务器,如意远程,连接电脑",
   "searchKwPermission": "权限,别问我,确认,审批,自动允许,只读,完全权限,自动执行命令",
   "searchKwAgentPresets": "预设,模式,工作方式",
   "searchKwUiMode": "原生,网页,网页模式,界面,切换界面",
@@ -12636,7 +12636,7 @@
     }
   },
   "shellConfigSlotName": "slot 名格式不对",
-  "shellConfigUnknownSlot": "当前 DSH 没有这个 slot，先保留",
+  "shellConfigUnknownSlot": "当前引擎没有这个 slot，先保留",
   "shellConfigUnseatableSlot": "这个位置不放插件",
   "shellConfigPackageName": "包名格式不对",
   "shellConfigActionNoun": "动作",
@@ -12918,7 +12918,7 @@
   "speechCallEnded": "通话已结束",
   "speechCallEndPermission": "没有麦克风权限",
   "speechCallEndMicrophone": "麦克风被占用或打不开",
-  "speechCallEndNoRecognizerSignedIn": "无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。",
+  "speechCallEndNoRecognizerSignedIn": "无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（引擎版本较旧或正走 如意远程）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。",
   "speechCallEndNoRecognizer": "通话需要语音识别：登录 DeepSeek 账号、填 API Key 或下载语音模型。",
   "speechCallEndBackground": "切到后台时通话会结束",
   "speechCallEndFailed": "录音出错，通话已结束",
@@ -13202,7 +13202,7 @@
   "stateLoading": "加载中",
   "stateInventoryWaiting": "等待依赖",
   "stateInventoryConditional": "条件启用",
-  "stateBundleBuiltIn": "DSH 内置",
+  "stateBundleBuiltIn": "内置",
   "stateBundleHeadless": "无界面运行",
   "stateConfigFile": "配置文件",
   "stateGoalEmpty": "目标不能为空",
@@ -13226,10 +13226,10 @@
   "stateRegistryDefault": "默认安装源",
   "stateRegistryNpm": "npm 官方源",
   "stateRegistryMirror": "npmmirror 镜像",
-  "statePluginIncompatible": "这个插件不支持当前的 DSH 版本。",
+  "statePluginIncompatible": "这个插件不支持当前的 引擎版本。",
   "statePluginInstallCancelled": "已取消安装",
   "statePluginNoChanges": "没有改动任何东西",
-  "statePluginIncompatibleTitle": "和当前 DSH 不兼容",
+  "statePluginIncompatibleTitle": "和当前如意AI 不兼容",
   "statePluginNetworkFailed": "网络连不上",
   "statePluginSourceUnreachable": "连不上插件源码所在的网站",
   "statePluginDownloadTimeout": "下载超时",
@@ -13252,7 +13252,7 @@
   "statePluginBuildApproval": "构建脚本等待允许",
   "statePluginAlreadyInstalled": "已经装过了",
   "statePluginUninstallFirst": "换版本需先卸载",
-  "statePluginInvalid": "这不是 DSH 插件",
+  "statePluginInvalid": "这不是 插件",
   "statePluginNoEntry": "这个包没有插件入口，已撤销安装",
   "statePluginInUse": "插件正在被使用",
   "statePluginHasDependents": "有其他插件依赖它",
@@ -13616,7 +13616,7 @@
       }
     }
   },
-  "statePluginRuntimeIncompatible": "这个插件不支持当前的 DSH 版本（{version}）。",
+  "statePluginRuntimeIncompatible": "这个插件不支持当前的 引擎版本（{version}）。",
   "@statePluginRuntimeIncompatible": {
     "placeholders": {
       "version": {
@@ -13624,7 +13624,7 @@
       }
     }
   },
-  "statePluginRequiredVersion": "这个插件要求 DSH {wanted}，当前是 {current}。",
+  "statePluginRequiredVersion": "这个插件要求引擎 {wanted}，当前是 {current}。",
   "@statePluginRequiredVersion": {
     "placeholders": {
       "wanted": {
@@ -13713,7 +13713,7 @@
     }
   },
   "stateListSeparator": "、",
-  "stateSafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
+  "stateSafeRepairPrompt": "我的如意AI 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
   "@stateSafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -16413,10 +16413,10 @@
   "updateInstallUnconfirmedMessage": "安装包已保留。可先检查系统提示，再重试或用系统安装器打开。",
   "updateSignatureMismatch": "签名不一致，不能直接覆盖",
   "updateSignatureMismatchMessage": "当前已装版本签名不同（多为测试包），需先卸载旧版再装新版。\n\n注意：卸载会清空所有对话、Linux 环境和设置。",
-  "updateWrongPackage": "不是 DSH 的安装包",
+  "updateWrongPackage": "不是如意AI 的安装包",
   "updateWrongPackageMessage": "下载到的文件不对，已删除，请稍后重试。",
   "updateDowngradeBlocked": "不能降级安装",
-  "updateDowngradeBlockedMessage": "手机上的 DSH 比这个安装包还新。",
+  "updateDowngradeBlockedMessage": "手机上的如意AI 比这个安装包还新。",
   "updateIncompatible": "和这台手机不兼容",
   "updateIncompatibleMessage": "安装包要求的系统版本或处理器架构和手机不符。",
   "updatePackageCorrupt": "安装包已损坏",
@@ -17549,8 +17549,8 @@
   "viewTemplateGlass": "玻璃",
   "viewTemplateCard": "卡片",
   "viewShareProjectQr": "项目主页二维码",
-  "viewShareBrandLine": "手机上的 DSH · 扫码获取",
-  "viewShareBrandLineNoQr": "手机上的 DSH",
+  "viewShareBrandLine": "手机上的如意AI · 扫码获取",
+  "viewShareBrandLineNoQr": "手机上的如意AI",
   "viewShareSteps": "{count} 步",
   "@viewShareSteps": {
     "placeholders": {
@@ -17570,7 +17570,7 @@
   "viewShareWorkflow": "工作流",
   "viewSharePlugin": "调用插件",
   "viewShareStars": "星标",
-  "viewSharePluginTitle": "DSH 插件「{value}」",
+  "viewSharePluginTitle": "插件「{value}」",
   "@viewSharePluginTitle": {
     "placeholders": {
       "value": {
@@ -18144,9 +18144,9 @@
   "wallpaperSampleNote": "傍晚降温明显，带一件薄外套。",
   "wallpaperSampleTool": "查了 3 个天气来源",
   "searchKwWallpaper": "背景,背景图,聊天背景,自定义背景,换背景,模糊,壁纸图片,动图,动态壁纸,GIF,视频壁纸,MP4,壁纸声音",
-  "webTitle": "DSH 网页版",
+  "webTitle": "如意AI 网页版",
   "webSshAppOnly": "经 SSH 隧道的地址只能在 App 内打开",
-  "webRelayUnavailable": "经 DSH Remote 中转时打不开网页版，请在那台电脑上打开",
+  "webRelayUnavailable": "经 如意远程中转时打不开网页版，请在那台电脑上打开",
   "webSshHost": "SSH 主机",
   "webLocalAppOnly": "本机地址带启动令牌，只能在 App 内打开",
   "webEngineStatus": "引擎状态",
