@@ -135,7 +135,9 @@ class DirectHomePage extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage())),
+                    onTap: voiceSettings.configured
+                        ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage()))
+                        : () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectVoiceSettingsPage())),
                   ),
                 ),
                 const SizedBox(height: 8),

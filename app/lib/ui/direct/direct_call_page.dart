@@ -250,7 +250,10 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                           HangUpKey(
                             icon: AppIcons.hangUp,
                             label: l10n.speechCallHangUp,
-                            onTap: ended ? null : () => unawaited(_call.hangUp()),
+                            // 已结束时这一下是「离开」，不能是灰的点不动。
+                            onTap: ended
+                                ? () => Navigator.of(context).maybePop()
+                                : () => unawaited(_call.hangUp()),
                           ),
                           CallKey(
                             icon: _call.speaker ? AppIcons.readAloud : AppIcons.earpiece,

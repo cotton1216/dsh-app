@@ -8012,16 +8012,19 @@ class L10nZh extends L10n {
   String get directVoiceFallback => '未配置时，通话将自动回落到流式话轮模式（key 直连 ASR / TTS）。';
 
   @override
-  String get directVoiceNotConfigured => '实时语音未配置——通话将使用流式话轮回落';
+  String get directVoiceNotConfigured => '实时语音未配置';
 
   @override
-  String get directVoiceModelReady => '语音模型已就绪，通话走话轮回落';
+  String get directVoiceModelReady => '语音模型已就绪';
 
   @override
   String get directVoiceConfigured => '实时语音已就绪';
 
   @override
-  String get directVoiceFallbackTurn => '实时语音未开启——通话走话轮回落';
+  String get directVoiceFallbackTurn => '实时语音未开启';
+
+  @override
+  String get directRealtimeNeedsVolc => '全双工实时语音需要火山语音的 AppId 与 AccessKey；如意账号目前只下发朗读与识别模型。';
 
   @override
   String get directVoiceStartCall => '发起语音通话';

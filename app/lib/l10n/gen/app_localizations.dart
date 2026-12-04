@@ -14961,13 +14961,13 @@ abstract class L10n {
   /// No description provided for @directVoiceNotConfigured.
   ///
   /// In zh, this message translates to:
-  /// **'实时语音未配置——通话将使用流式话轮回落'**
+  /// **'实时语音未配置'**
   String get directVoiceNotConfigured;
 
   /// No description provided for @directVoiceModelReady.
   ///
   /// In zh, this message translates to:
-  /// **'语音模型已就绪，通话走话轮回落'**
+  /// **'语音模型已就绪'**
   String get directVoiceModelReady;
 
   /// No description provided for @directVoiceConfigured.
@@ -14979,8 +14979,14 @@ abstract class L10n {
   /// No description provided for @directVoiceFallbackTurn.
   ///
   /// In zh, this message translates to:
-  /// **'实时语音未开启——通话走话轮回落'**
+  /// **'实时语音未开启'**
   String get directVoiceFallbackTurn;
+
+  /// No description provided for @directRealtimeNeedsVolc.
+  ///
+  /// In zh, this message translates to:
+  /// **'全双工实时语音需要火山语音的 AppId 与 AccessKey；如意账号目前只下发朗读与识别模型。'**
+  String get directRealtimeNeedsVolc;
 
   /// No description provided for @directVoiceStartCall.
   ///

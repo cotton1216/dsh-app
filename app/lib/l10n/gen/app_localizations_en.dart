@@ -8482,13 +8482,17 @@ class L10nEn extends L10n {
   String get directVoiceNotConfigured => 'Realtime voice not configured — calls use streaming-turn fallback';
 
   @override
-  String get directVoiceModelReady => 'Voice models ready; calls fall back to turn-taking';
+  String get directVoiceModelReady => 'Voice models ready';
 
   @override
   String get directVoiceConfigured => 'Realtime voice ready';
 
   @override
-  String get directVoiceFallbackTurn => 'Realtime voice is off; calls use turn-taking';
+  String get directVoiceFallbackTurn => 'Realtime voice is off';
+
+  @override
+  String get directRealtimeNeedsVolc =>
+      'Full-duplex realtime voice needs a Volc AppId and AccessKey; the Ruyi account only delivers TTS/ASR models.';
 
   @override
   String get directVoiceStartCall => 'Start voice call';

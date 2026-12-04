@@ -231,12 +231,20 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              settings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured,
+              settings.configured
+                  ? l10n.directVoiceConfigured
+                  : settings.ttsConfigured
+                  ? l10n.directVoiceModelReady
+                  : l10n.directVoiceNotConfigured,
               style: TextStyle(color: settings.configured ? Colors.green.shade700 : Colors.orange.shade800),
             ),
           ),
           const SizedBox(height: 8),
           Text(l10n.directVoiceFallback, style: Theme.of(context).textTheme.bodySmall),
+          if (!settings.configured) ...[
+            const SizedBox(height: 6),
+            Text(l10n.directRealtimeNeedsVolc, style: Theme.of(context).textTheme.bodySmall),
+          ],
           const SizedBox(height: 16),
           SwitchListTile(
             title: Text(l10n.directVoiceEnable),
