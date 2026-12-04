@@ -20,7 +20,16 @@ enum RealtimeState { disconnected, connecting, connected, error, closed }
 abstract class RealtimeTransport {
   Stream<RealtimeState> get state;
   Stream<Uint8List> get incomingAudio;
+
+  /// 模型这一轮说的话（逐段增量，用于打字机字幕）。
   Stream<String> get incomingText;
+
+  /// 人这一句的识别结果：每次是**整句快照**（协议里的 delta 也是快照，
+  /// 见 mika VolcRealtimeClient 对 USER_DELTA 的注释），空串表示开始新的一句。
+  Stream<String> get incomingUserText;
+
+  /// 最近收到的事件类型轨迹（排障用，只留最后几十条）。
+  String get eventTrace => '';
 
   Future<void> connect({
     required String endpoint,
@@ -49,6 +58,12 @@ class StubRealtimeTransport implements RealtimeTransport {
   Stream<Uint8List> get incomingAudio => _audioCtrl.stream;
   @override
   Stream<String> get incomingText => _textCtrl.stream;
+
+  @override
+  Stream<String> get incomingUserText => const Stream<String>.empty();
+
+  @override
+  String get eventTrace => '';
 
   @override
   String? get closeReason => null;

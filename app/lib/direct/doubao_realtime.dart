@@ -33,10 +33,18 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
   final _stateCtrl = StreamController<RealtimeState>.broadcast();
   final _audioCtrl = StreamController<Uint8List>.broadcast();
   final _textCtrl = StreamController<String>.broadcast();
+  final _userCtrl = StreamController<String>.broadcast();
 
   WebSocket? _ws;
   StreamSubscription<dynamic>? _sub;
   bool _closed = false;
+
+  /// 会话建好（session.created）之前不发音频：mika 也只在 ACTIVE 阶段
+  /// 才允许 sendPcm16，早发的帧服务端会当协议错误或直接丢掉。
+  bool _ready = false;
+
+  /// 收到的事件类型（排障）：真机上看不清状态机时，靠它判断服务端回了什么。
+  final List<String> _trace = [];
   String? _closeReason;
 
   @override
@@ -51,6 +59,12 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
 
   @override
   Stream<String> get incomingText => _textCtrl.stream;
+
+  @override
+  Stream<String> get incomingUserText => _userCtrl.stream;
+
+  @override
+  String get eventTrace => _trace.join(',');
 
   @override
   Future<void> connect({
@@ -149,11 +163,16 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     }
     if (decoded is! Map) return;
     final type = decoded['type']?.toString() ?? '';
-    if (type != 'response.output_audio.delta' && type != 'response.output_text.delta') {
+    if (type != 'response.output_audio.delta' &&
+        type != 'response.output_text.delta' &&
+        type != 'response.output_audio_transcript.delta' &&
+        type != 'conversation.item.input_audio_transcription.delta') {
       debugPrint('[doubao-realtime] <- $type');
+      if (_trace.length < 40) _trace.add(type);
     }
     switch (type) {
       case 'session.created':
+        _ready = true;
         if (!created.isCompleted) created.complete();
       case 'response.output_audio.delta':
         final delta = decoded['delta'];
@@ -168,6 +187,19 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
       case 'response.output_text.delta':
         final text = decoded['text'];
         if (text is String && text.isNotEmpty) _textCtrl.add(text);
+      // 双工对话协议里，模型语音的文字走 transcript，而不是 output_text。
+      case 'response.output_audio_transcript.delta':
+        final text = decoded['delta'] ?? decoded['text'];
+        if (text is String && text.isNotEmpty) _textCtrl.add(text);
+      // 人这一句：协议里 delta 也是整句快照，直接替换，不做累加。
+      case 'input_audio_buffer.speech_started':
+        _userCtrl.add('');
+      case 'conversation.item.input_audio_transcription.delta':
+      case 'conversation.item.input_audio_transcription.completed':
+        final text = _asrText(decoded);
+        if (text != null && text.isNotEmpty) _userCtrl.add(text);
+      case 'conversation.item.input_audio_transcription.failed':
+        debugPrint('[doubao-realtime] user transcription failed');
       case 'error' || 'session.failed':
         final error = decoded['error'];
         final message = error is Map ? (error['message']?.toString() ?? error.toString()) : type;
@@ -182,10 +214,31 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     }
   }
 
+  /// 识别结果的文本字段：协议在不同版本里用 text / delta / transcript / content。
+  static String? _asrText(Map<dynamic, dynamic> frame) {
+    for (final key in const ['text', 'delta', 'transcript', 'content']) {
+      final value = frame[key];
+      if (value is String && value.isNotEmpty) return value;
+    }
+    final item = frame['item'];
+    if (item is Map) {
+      final content = item['content'];
+      if (content is List) {
+        for (final part in content) {
+          if (part is Map) {
+            final text = part['text'];
+            if (text is String && text.isNotEmpty) return text;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   /// 16 kHz、单声道、s16le 的 PCM 帧（建议 20 ms，即 640 字节）。
   @override
   void sendAudio(Uint8List frame) {
-    if (frame.isEmpty) return;
+    if (frame.isEmpty || !_ready) return;
     _send({'type': 'input_audio_buffer.append', 'event_id': _eventId(), 'audio': base64Encode(frame)});
   }
 
@@ -226,8 +279,10 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
       // 已经断开。
     }
     _stateCtrl.add(RealtimeState.closed);
+    _ready = false;
     await _stateCtrl.close();
     await _audioCtrl.close();
     await _textCtrl.close();
+    await _userCtrl.close();
   }
 }

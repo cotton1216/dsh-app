@@ -45,6 +45,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   int _sentFrames = 0;
   int _gotTexts = 0;
   int _gotAudio = 0;
+  int _gotUserTexts = 0;
 
   /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
   static const _reconnectRounds = 8;
@@ -66,6 +67,10 @@ class DirectRealtimeCall extends ChangeNotifier {
   double _micLevel = 0;
   double _voiceLevel = 0;
   String _caption = '';
+
+  /// 人这一句的识别结果（整句快照）。模型开口后仍保留在界面上，
+  /// 方便对不上话时一眼看出是"没听到我说的"还是"听到了没回"。
+  String _userCaption = '';
   String? _error;
   DateTime? _since;
   bool _ending = false;
@@ -84,6 +89,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<Uint8List>? _inAudioSub;
   StreamSubscription<String>? _textSub;
+  StreamSubscription<String>? _userSub;
   StreamSubscription<RealtimeState>? _stateSub;
 
   CallPhase get phase => _phase;
@@ -98,6 +104,9 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   /// 模型这次回家说了什么（当前这一轮，人开口时清空）。
   String get caption => _caption;
+
+  /// 人刚说的那一句（服务端识别结果）；没识别出来时为空。
+  String get userCaption => _userCaption;
 
   /// 最近一次出错（连不上、连接中断）；通话结束前都可以展示。
   String? get error => _error;
@@ -163,6 +172,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _transport = transport;
     _inAudioSub = transport.incomingAudio.listen(_onAudioDelta);
     _textSub = transport.incomingText.listen(_onText);
+    _userSub = transport.incomingUserText.listen(_onUserText);
     _stateSub = transport.state.listen(_onTransportState, onError: (Object error, StackTrace _) => _onTransportError(error));
     await transport.connect(
       endpoint: settings.endpoint,
@@ -302,6 +312,22 @@ class DirectRealtimeCall extends ChangeNotifier {
     _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
   }
 
+  /// 人这一句的识别结果：协议里是整句快照，直接替换，不做累加。
+  void _onUserText(String text) {
+    if (_phase == CallPhase.ended || _reconnecting) return;
+    if (text.isEmpty) {
+      _userCaption = '';
+      notifyListeners();
+      return;
+    }
+    _gotUserTexts++;
+    _userCaption = text;
+    // 服务端已经把话收进去了：这时至少该从「在听」切到「听你说」，
+    // 用户看着界面才知道麦克风确实在采。
+    if (_phase == CallPhase.listening) _set(CallPhase.hearing);
+    notifyListeners();
+  }
+
   void _onText(String text) {
     if (_phase == CallPhase.ended || text.isEmpty || _reconnecting) return;
     _gotTexts++;
@@ -358,10 +384,11 @@ class DirectRealtimeCall extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         'direct.realtime.lastCall',
-        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotAudio=$_gotAudio '
+        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotUser=$_gotUserTexts gotAudio=$_gotAudio '
             'endpoint=${_settings?.endpoint ?? ''} model=${_settings?.model ?? ''} '
             'appId=${(_settings?.appId ?? '').isEmpty ? 'empty' : 'set'} '
-            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''}',
+            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''} '
+            'trace=${_transport?.eventTrace ?? ''}',
       );
     } on Object {
       // 诊断不该影响通话收尾。
@@ -371,6 +398,8 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _closeTransport() async {
     await _inAudioSub?.cancel();
     await _textSub?.cancel();
+    await _userSub?.cancel();
+    _userSub = null;
     await _stateSub?.cancel();
     _inAudioSub = null;
     _textSub = null;
@@ -389,6 +418,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     await _micSub?.cancel();
     _audioSub = null;
     _framesSub = null;
+    _userSub = null;
     await _closeTransport();
     await _mic.dispose();
     await audio.stopCall();
