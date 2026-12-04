@@ -454,6 +454,32 @@ class IamAuth {
     return models;
   }
 
+  /// 这个 IAM 客户端注册过没有：只发一次 `prompt=none` 的授权请求，看服务端
+  /// 是往回调地址跳（合法），还是直接回 `invalid_client`（没注册）。
+  ///
+  /// 内嵌浏览器里没注册的客户端只会停在一页 JSON 上，用户既登不进去也退不回，
+  /// 所以授权前先问一句，避免把人困在错误页里。
+  Future<bool> isClientRegistered({required String clientId, required String redirectUri}) async {
+    final probe = newIamAttempt(clientId: clientId, redirectUri: redirectUri);
+    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none'))..followRedirects = false;
+    try {
+      final response = await _client.send(request).timeout(const Duration(seconds: 10));
+      final body = await response.stream.bytesToString();
+      if (body.contains('invalid_client') || body.contains('client is not registered')) {
+        debugPrint('[iam] client $clientId not registered');
+        return false;
+      }
+      return true;
+    } on TimeoutException {
+      // 探不出来就按可用处理：真不可用时用户能关掉浏览器退回来。
+      debugPrint('[iam] client probe timeout for $clientId');
+      return true;
+    } catch (error) {
+      debugPrint('[iam] client probe failed for $clientId: $error');
+      return true;
+    }
+  }
+
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       final response = await request().timeout(_timeout);

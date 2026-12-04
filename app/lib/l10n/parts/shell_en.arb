@@ -28,6 +28,7 @@
   "iamErrNoModels": "This key has no available models yet",
   "iamErrEngine": "The engine isn’t ready yet. Try again shortly.",
   "iamErrGeneric": "Sign-in failed. Try again.",
+  "iamErrRelayClientMissing": "Signed in; remote hosts are unavailable for now",
   "iamProviderName": "Ruyi account",
   "ruyiLoginTitle": "Sign in to your Ruyi account",
   "ruyiLoginBody": "Signing in brings this account’s models and voices to this phone—nothing to set up again on a new device",

@@ -37482,6 +37482,12 @@ abstract class L10n {
   /// **'登录失败，再试一次'**
   String get iamErrGeneric;
 
+  /// No description provided for @iamErrRelayClientMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已登录，远程主机暂不可用'**
+  String get iamErrRelayClientMissing;
+
   /// No description provided for @iamProviderName.
   ///
   /// In zh, this message translates to:

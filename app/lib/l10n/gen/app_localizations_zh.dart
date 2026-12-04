@@ -20388,6 +20388,9 @@ class L10nZh extends L10n {
   String get iamErrGeneric => '登录失败，再试一次';
 
   @override
+  String get iamErrRelayClientMissing => '账号已登录，远程主机暂不可用';
+
+  @override
   String get iamProviderName => '如意账号';
 
   @override

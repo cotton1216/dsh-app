@@ -122,11 +122,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     try {
       final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
       await file.delete();
-      await debugComplete(
-        code: '${json['code']}',
-        stateValue: '${json['state']}',
-        verifier: '${json['verifier']}',
-      );
+      await debugComplete(code: '${json['code']}', stateValue: '${json['state']}', verifier: '${json['verifier']}');
     } catch (error) {
       debugPrint('[iam] debug file failed $error');
     }
@@ -196,6 +192,14 @@ class IamLoginController extends Notifier<IamLoginState> {
       if (skipRelay) {
         relayAccount = previous.relayAccountName;
         hostCount = previous.relayHostCount;
+      } else if (!await auth.isClientRegistered(
+        clientId: iamRelayClientId,
+        redirectUri: iamRelayRedirectUriForPlatform,
+      )) {
+        // 中继的 IAM 客户端在服务端没注册：内嵌浏览器只会停在一页 invalid_client，
+        // 用户退不出来。跳过中继，先把如意账号和模型登录做完。
+        relayError = appL10n.iamErrRelayClientMissing;
+        debugPrint('[iam] relay client unregistered, models only');
       } else {
         final relayAttempt = newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform);
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');

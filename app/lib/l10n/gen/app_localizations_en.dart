@@ -21464,6 +21464,9 @@ class L10nEn extends L10n {
   String get iamErrGeneric => 'Sign-in failed. Try again.';
 
   @override
+  String get iamErrRelayClientMissing => 'Signed in; remote hosts are unavailable for now';
+
+  @override
   String get iamProviderName => 'Ruyi account';
 
   @override

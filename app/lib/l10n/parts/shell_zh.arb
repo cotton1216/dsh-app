@@ -39,6 +39,7 @@
   "iamErrNoModels": "这个 Key 暂时没有可用模型",
   "iamErrEngine": "本机引擎还没就绪，稍后重试",
   "iamErrGeneric": "登录失败，再试一次",
+  "iamErrRelayClientMissing": "账号已登录，远程主机暂不可用",
   "iamProviderName": "如意账号",
   "ruyiLoginTitle": "先登录如意账号",
   "ruyiLoginBody": "用如意账号授权后，账号里的模型和语音会自动同步到这台手机，换设备也不用重新配置",
