@@ -219,7 +219,9 @@ class DirectRealtimeCall extends ChangeNotifier {
         lower.contains('connection reset') ||
         lower.contains('timed out') ||
         lower.contains('timeout')) {
-      return '网络不可用，请检查连接';
+      // 附上原始原因：握手被拒、域名不可达、超时，处理方式完全不同。
+      final raw = text.length > 140 ? '${text.substring(0, 140)}…' : text;
+      return '网络不可用，请检查连接（$raw）';
     }
     return text;
   }
