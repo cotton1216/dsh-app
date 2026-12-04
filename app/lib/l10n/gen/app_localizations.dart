@@ -37488,6 +37488,24 @@ abstract class L10n {
   /// **'如意账号'**
   String get iamProviderName;
 
+  /// No description provided for @ruyiLoginTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'先登录如意账号'**
+  String get ruyiLoginTitle;
+
+  /// No description provided for @ruyiLoginBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'用如意账号授权后，账号里的模型和语音会自动同步到这台手机，换设备也不用重新配置'**
+  String get ruyiLoginBody;
+
+  /// No description provided for @ruyiLoginSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后再说'**
+  String get ruyiLoginSkip;
+
   /// No description provided for @shellApiKeyPrefixWarning.
   ///
   /// In zh, this message translates to:

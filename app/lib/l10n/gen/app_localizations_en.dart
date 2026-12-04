@@ -21467,6 +21467,16 @@ class L10nEn extends L10n {
   String get iamProviderName => 'Ruyi account';
 
   @override
+  String get ruyiLoginTitle => 'Sign in to your Ruyi account';
+
+  @override
+  String get ruyiLoginBody =>
+      'Signing in brings this account’s models and voices to this phone—nothing to set up again on a new device';
+
+  @override
+  String get ruyiLoginSkip => 'Not now';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check it was copied right.';
 
   @override

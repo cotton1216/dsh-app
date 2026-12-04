@@ -20391,6 +20391,15 @@ class L10nZh extends L10n {
   String get iamProviderName => '如意账号';
 
   @override
+  String get ruyiLoginTitle => '先登录如意账号';
+
+  @override
+  String get ruyiLoginBody => '用如意账号授权后，账号里的模型和语音会自动同步到这台手机，换设备也不用重新配置';
+
+  @override
+  String get ruyiLoginSkip => '稍后再说';
+
+  @override
   String get shellApiKeyPrefixWarning => 'DeepSeek Key 通常以 sk- 开头，请确认没复制错';
 
   @override
