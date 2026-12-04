@@ -45,6 +45,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   int _sentFrames = 0;
   int _gotTexts = 0;
   int _gotAudio = 0;
+  int _gotUserTexts = 0;
 
   /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
   static const _reconnectRounds = 8;
@@ -66,6 +67,10 @@ class DirectRealtimeCall extends ChangeNotifier {
   double _micLevel = 0;
   double _voiceLevel = 0;
   String _caption = '';
+
+  /// 人这一句的识别结果（整句快照）。模型开口后仍保留在界面上，
+  /// 方便对不上话时一眼看出是"没听到我说的"还是"听到了没回"。
+  String _userCaption = '';
   String? _error;
   DateTime? _since;
   bool _ending = false;
@@ -79,11 +84,22 @@ class DirectRealtimeCall extends ChangeNotifier {
   Timer? _idle;
   Timer? _duck;
 
+  /// 人说完后补发的静音帧：服务端靠 VAD 判停才回答，采集的静音不够长时
+  /// 会一直等下去（这正是一说话页面就卡在"在想"的原因）。
+  Timer? _silence;
+  int _silenceLeft = 0;
+
+  /// 下行音频的写入队列（保序）。
+  Future<void> _writes = Future<void>.value();
+
   StreamSubscription<SpeechAudioEvent>? _audioSub;
   StreamSubscription<Uint8List>? _framesSub;
   StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<Uint8List>? _inAudioSub;
   StreamSubscription<String>? _textSub;
+  StreamSubscription<String>? _userSub;
+  StreamSubscription<void>? _doneSub;
+  StreamSubscription<String>? _fullTextSub;
   StreamSubscription<RealtimeState>? _stateSub;
 
   CallPhase get phase => _phase;
@@ -98,6 +114,9 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   /// 模型这次回家说了什么（当前这一轮，人开口时清空）。
   String get caption => _caption;
+
+  /// 人刚说的那一句（服务端识别结果）；没识别出来时为空。
+  String get userCaption => _userCaption;
 
   /// 最近一次出错（连不上、连接中断）；通话结束前都可以展示。
   String? get error => _error;
@@ -123,11 +142,19 @@ class DirectRealtimeCall extends ChangeNotifier {
       _micSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
     }
     try {
+      // 上一通异常退出可能留下通话租约，先收干净再开新的。
+      await _quietly(audio.stopCall);
       await audio.stop();
       // 先进入通话态：原生只允许在通话里开播放流（call 模式的 open 会校验
       // callActive），所以麦克风先就位，再开播放，最后连线。
       var called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
       if (called == CallStart.permission && await _requestMicrophone()) {
+        called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
+      }
+      // 上一通残留或系统刚释放麦克风时，第一次可能拿不到；复位后重试一次。
+      if (called != CallStart.ok && called != CallStart.permission) {
+        await _quietly(audio.stopCall);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
         called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
       }
       if (_disposed || _phase == CallPhase.ended) {
@@ -142,6 +169,8 @@ class DirectRealtimeCall extends ChangeNotifier {
       if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
         throw StateError('audio channel busy');
       }
+      // 通话默认外放：playAndRecord 不走这一步会一直从听筒出很小的声音。
+      _speaker = await audio.speaker(_speaker);
       await _connect(settings);
       if (_ending || _disposed) {
         await _closeTransport();
@@ -163,6 +192,9 @@ class DirectRealtimeCall extends ChangeNotifier {
     _transport = transport;
     _inAudioSub = transport.incomingAudio.listen(_onAudioDelta);
     _textSub = transport.incomingText.listen(_onText);
+    _userSub = transport.incomingUserText.listen(_onUserText);
+    _doneSub = transport.incomingTurnDone.listen(_onTurnDone);
+    _fullTextSub = transport.incomingFullText.listen(_onFullText);
     _stateSub = transport.state.listen(_onTransportState, onError: (Object error, StackTrace _) => _onTransportError(error));
     await transport.connect(
       endpoint: settings.endpoint,
@@ -275,31 +307,97 @@ class DirectRealtimeCall extends ChangeNotifier {
       case PlayLevel(:final value):
         _voiceLevel = value;
       case Utterance():
-        // 人这边一句话说完：模型还没开口时，显示「想一想」；
-        // 一直没回应就回到「在听」，别把状态卡在想一想。
+        // 人这边一句话说完：服务端要听到足够长的静音才判停并回答，
+        // 采集里的环境音不够干净时补 600 ms 静音帧（服务端判停约需 0.8 秒），别让回答一直等。
+        _flushSilence(frames: 30);
         if (!_answered && (_phase == CallPhase.hearing || _phase == CallPhase.listening)) {
           _set(CallPhase.thinking);
           _idle?.cancel();
-          _idle = Timer(const Duration(seconds: 5), () {
+          _idle = Timer(const Duration(seconds: 3), () {
             if (_phase == CallPhase.thinking) _set(CallPhase.listening);
           });
         }
-      case CallError():
-        _error = '麦克风不可用';
+      case CallError(:final reason):
+        _error = reason.isEmpty ? '音频会话被中断' : '音频会话被中断（$reason）';
         unawaited(_end(DirectCallEnd.failed));
       case PlayEvent():
         break;
     }
   }
 
+  /// 写一块下行 PCM；播放流被上一轮 end 收掉时重开再写。
+  Future<void> _writeAudio(Uint8List bytes) async {
+    if (await audio.write(_streamId, bytes) < 0) {
+      if (await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
+        await audio.write(_streamId, bytes);
+      }
+    }
+  }
+
+  /// 一轮回答的整句文本（有的会话只发 done，不发 delta）。
+  void _onFullText(String text) {
+    if (_phase == CallPhase.ended || _reconnecting || text.isEmpty) return;
+    // 已经有逐段字幕时不再用整句覆盖，避免字幕跳变。
+    if (_caption.isEmpty) _caption = text;
+    _answered = true;
+    if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
+    _idle?.cancel();
+    notifyListeners();
+  }
+
+  /// 服务端一轮回答结束：回「在听」，不等本地计时器。
+  void _onTurnDone(void _) {
+    if (_phase == CallPhase.ended || _reconnecting) return;
+    // 收掉这一轮的播放流：把缓冲播完再停，下一轮重开。
+    _writes = _writes.then((_) => audio.end(_streamId));
+    _idle?.cancel();
+    if (_phase == CallPhase.speaking || _phase == CallPhase.thinking) _set(CallPhase.listening);
+  }
+
+  /// 按 20 ms 节奏补一段静音（16 kHz 单声道 s16le，640 字节一帧）。
+  void _flushSilence({int frames = 30}) {
+    final transport = _transport;
+    if (transport == null) return;
+    _silence?.cancel();
+    _silenceLeft = frames;
+    final silence = Uint8List(640);
+    _silence = Timer.periodic(const Duration(milliseconds: 20), (timer) {
+      if (_silenceLeft-- <= 0 || _phase == CallPhase.ended || _transport != transport) {
+        timer.cancel();
+        return;
+      }
+      transport.sendAudio(silence);
+    });
+  }
+
   void _onAudioDelta(Uint8List bytes) {
     if (_phase == CallPhase.ended || bytes.isEmpty || _reconnecting) return;
     _gotAudio++;
-    unawaited(audio.write(_streamId, bytes));
+    // 写入按到达顺序排队：跨 await 交错会让 PCM 顺序错乱，听感上就是杂音。
+    _writes = _writes.then((_) => _writeAudio(bytes));
     _answered = true;
     _set(CallPhase.speaking);
     _idle?.cancel();
-    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+    _idle = Timer(const Duration(milliseconds: 3000), _heardNothing);
+  }
+
+  /// 人这一句的识别结果：协议里是整句快照，直接替换，不做累加。
+  void _onUserText(String text) {
+    if (_phase == CallPhase.ended || _reconnecting) return;
+    if (text.isEmpty) {
+      _userCaption = '';
+      notifyListeners();
+      return;
+    }
+    _gotUserTexts++;
+    // 新的一句开始：上一轮回答的字幕让位，避免新旧两段拼在一起。
+    _caption = '';
+    _answered = false;
+    _userCaption = text;
+    // 服务端已经把话收进去了：这时至少该从「在听」切到「听你说」，
+    // 用户看着界面才知道麦克风确实在采。
+    if (_phase == CallPhase.listening) _set(CallPhase.hearing);
+    notifyListeners();
   }
 
   void _onText(String text) {
@@ -309,7 +407,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _answered = true;
     if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
     _idle?.cancel();
-    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+    _idle = Timer(const Duration(milliseconds: 3000), _heardNothing);
     notifyListeners();
   }
 
@@ -317,10 +415,12 @@ class DirectRealtimeCall extends ChangeNotifier {
     if (_phase == CallPhase.speaking) _set(CallPhase.listening);
   }
 
+  /// 静音 = 只是听不到回答：关掉播放音量，麦克风照采、对话照走。
+  /// （麦克风静音会让服务端按静默判停去回答，反而更乱。）
   void setMuted(bool on) {
     if (_muted == on || _phase == CallPhase.ended) return;
     _muted = on;
-    unawaited(audio.mute(on));
+    unawaited(audio.outputMute(on));
     notifyListeners();
   }
 
@@ -358,10 +458,11 @@ class DirectRealtimeCall extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         'direct.realtime.lastCall',
-        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotAudio=$_gotAudio '
+        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotUser=$_gotUserTexts gotAudio=$_gotAudio '
             'endpoint=${_settings?.endpoint ?? ''} model=${_settings?.model ?? ''} '
             'appId=${(_settings?.appId ?? '').isEmpty ? 'empty' : 'set'} '
-            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''}',
+            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''} '
+            'trace=${_transport?.eventTrace ?? ''}',
       );
     } on Object {
       // 诊断不该影响通话收尾。
@@ -371,6 +472,12 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _closeTransport() async {
     await _inAudioSub?.cancel();
     await _textSub?.cancel();
+    await _userSub?.cancel();
+    await _doneSub?.cancel();
+    await _fullTextSub?.cancel();
+    _userSub = null;
+    _doneSub = null;
+    _fullTextSub = null;
     await _stateSub?.cancel();
     _inAudioSub = null;
     _textSub = null;
@@ -383,16 +490,31 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _teardown() async {
     _idle?.cancel();
     _duck?.cancel();
-    await _mic.stop();
-    await _audioSub?.cancel();
-    await _framesSub?.cancel();
-    await _micSub?.cancel();
+    _silence?.cancel();
+    // 每一步都独立兜住：任何一步抛异常/卡住，都不能挡住 stopCall ——
+    // 通话租约没归还，播放（试听、朗读）和下一通都会判「被占用」。
+    await _quietly(_mic.stop);
+    await _quietly(() async {
+      await _audioSub?.cancel();
+      await _framesSub?.cancel();
+      await _micSub?.cancel();
+    });
     _audioSub = null;
     _framesSub = null;
-    await _closeTransport();
-    await _mic.dispose();
-    await audio.stopCall();
-    await audio.stop();
+    _userSub = null;
+    await _quietly(_closeTransport);
+    await _quietly(_mic.dispose);
+    await _quietly(audio.stopCall);
+    await _quietly(audio.stop);
+  }
+
+  /// 收尾动作单独限时执行，失败只记不给上层抛。
+  Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action().timeout(const Duration(milliseconds: 1500));
+    } on Object catch (e) {
+      _closeReason ??= '$e';
+    }
   }
 
   @override
@@ -400,6 +522,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _disposed = true;
     _idle?.cancel();
     _duck?.cancel();
+    _silence?.cancel();
     if (!_ending) {
       _ending = true;
       _ended = DirectCallEnd.hungUp;

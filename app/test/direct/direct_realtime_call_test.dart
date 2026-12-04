@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:dsh_app/direct/direct_realtime_call.dart';
 import 'package:dsh_app/direct/direct_voice_settings.dart';
@@ -15,9 +16,11 @@ class FakeTransport implements RealtimeTransport {
   final _state = StreamController<RealtimeState>.broadcast(sync: true);
   final _audio = StreamController<Uint8List>.broadcast(sync: true);
   final _text = StreamController<String>.broadcast(sync: true);
+  final _user = StreamController<String>.broadcast(sync: true);
 
   final sent = <Uint8List>[];
   final sentText = <String>[];
+  final muted = <bool>[];
   Map<String, String>? config;
   bool closed = false;
   String? reason;
@@ -27,6 +30,18 @@ class FakeTransport implements RealtimeTransport {
 
   @override
   Stream<RealtimeState> get state => _state.stream;
+
+  @override
+  Stream<String> get incomingUserText => _user.stream;
+
+  @override
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
+  @override
+  Stream<String> get incomingFullText => const Stream<String>.empty();
+
+  @override
+  String get eventTrace => '';
   @override
   Stream<Uint8List> get incomingAudio => _audio.stream;
   @override
@@ -44,6 +59,9 @@ class FakeTransport implements RealtimeTransport {
 
   @override
   void sendAudio(Uint8List frame) => sent.add(frame);
+
+  @override
+  void sendMute(bool on) => muted.add(on);
   @override
   void sendText(String text) => sentText.add(text);
 
@@ -119,10 +137,16 @@ void main() {
     });
     expect(audio.calls, contains('open:direct-realtime-call:call=true'));
     expect(audio.calls, contains('callStart:bargeIn=true'));
-    expect(mic.calls, contains('start:call'));
+    // iOS / 桌面走通话采集自带的上行帧（callStart 的 pcmSession），
+    // 只有 Android 才起 dsh/voice 的 streamingPcm。
+    if (!Platform.isAndroid) expect(mic.calls, isNot(contains('start:call')));
 
     final frame = Uint8List.fromList([1, 2, 3, 4]);
-    mic.frame(frame);
+    if (Platform.isAndroid) {
+      mic.frame(frame);
+    } else {
+      audio.pcmIn(frame);
+    }
     expect(transport.sent.single, frame);
 
     transport.audioIn([9, 8, 7]);

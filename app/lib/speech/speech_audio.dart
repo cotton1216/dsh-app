@@ -186,6 +186,9 @@ class SpeechAudio {
 
   Future<void> stopCall() => _invoke<void>('callStop');
   Future<void> mute(bool on) => _invoke<void>('callMute', {'on': on});
+
+  /// 输出静音：只是听不到回答，麦克风与对话照常继续。
+  Future<void> outputMute(bool on) => _invoke<void>('callOutputMute', {'on': on});
   Future<void> bargeIn(bool on) => _invoke<void>('callBargeIn', {'on': on});
 
   /// How long a pause ends what the person says, from now on in this call.

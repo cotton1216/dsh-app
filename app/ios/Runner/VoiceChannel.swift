@@ -505,6 +505,13 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private var oldIdleTimer = false
   /// 非 0 时把通话采集到的 16 kHz PCM 按 20 ms 切片实时发给 Dart（直连实时语音用）。
   private var pcmSessionId = 0
+
+  /// 用户选的输出路由（true = 外放）。路由查询是异步生效的，reply 直接用它，
+  /// 否则按钮会在听筒/外放之间来回跳。
+  private var speakerOn = true
+
+  /// 输出静音：只是把回答的声音关掉，麦克风与对话照常。
+  private var outputMuted = false
   /// 系统朗读（兜底）：网络 TTS 合成失败时，直接用手机语音把文字念出来。
   private var synthesizer: AVSpeechSynthesizer?
 
@@ -538,15 +545,23 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     switch call.method {
     case "callStart": reply(startCall(args))
     case "callStop": stopCall(); reply(nil)
-    case "callMute": muted = args["on"] as? Bool == true; reply(nil)
+    case "callMute":
+      muted = args["on"] as? Bool == true
+      trace("call-mute-\(muted ? "on" : "off")")
+      reply(nil)
+    case "callOutputMute":
+      outputMuted = args["on"] as? Bool == true
+      player.volume = outputMuted ? 0 : 1
+      trace("call-output-mute-\(outputMuted ? "on" : "off")")
+      reply(nil)
     case "callBargeIn": bargeIn = args["on"] as? Bool != false; reply(nil)
     case "callPlaying": externalPlaying = args["on"] as? Bool == true; reply(nil)
     case "callPause": setPause(args["pause"] as? String); reply(nil)
     case "callSpeaker":
       let requested = args["on"] as? Bool != false
-      if callActive { try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none) }
-      let speaker = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
-      reply(callActive ? speaker : requested)
+      speakerOn = requested
+      if callActive { applySpeaker(requested) }
+      reply(callActive ? speakerOn : requested)
     case "speak":
       if let text = args["text"] as? String, !text.isEmpty {
         speak(text)
@@ -585,14 +600,24 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   }
 
   private func startCall(_ args: [String: Any]) -> String {
-    guard AVAudioSession.sharedInstance().recordPermission == .granted else { return "permission" }
+    guard AVAudioSession.sharedInstance().recordPermission == .granted else {
+      trace("call-start-no-permission")
+      return "permission"
+    }
     guard UIApplication.shared.applicationState == .active,
-      UIApplication.shared.isProtectedDataAvailable else { return "microphone" }
+      UIApplication.shared.isProtectedDataAvailable else {
+      trace("call-start-not-foreground-\(UIApplication.shared.applicationState.rawValue)-\(UIApplication.shared.isProtectedDataAvailable)")
+      return "microphone"
+    }
+    trace("call-start-begin-call-held-\(callAudio.isHeld)")
     stopCall()
+    // 系统朗读可能还占着媒体租约：通话要麦克风，先把它收掉。
+    stopSpeaking()
     stopPlayback(phase: "stopped")
     IOSAudioSessionCoordinator.shared.retry(userInitiated: true)
     do {
       try callAudio.acquire()
+      trace("call-start-acquired")
       let input = engine.inputNode
       try? input.setVoiceProcessingEnabled(true)
       let format = input.outputFormat(forBus: 0)
@@ -608,7 +633,14 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       tapInstalled = true
       engine.prepare()
       try engine.start()
-      guard callAudio.isValid else { throw NoMicrophone() }
+      // playAndRecord 默认走听筒（还叠加了语音处理），不放外放等于没声音。
+      speakerOn = true
+      try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+      try? AVAudioSession.sharedInstance().setActive(true)
+      if !callAudio.isValid {
+        trace("call-start-lease-invalid-after-acquire")
+        throw NoMicrophone()
+      }
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
       bargeIn = args["bargeIn"] as? Bool != false
@@ -618,9 +650,30 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       UIApplication.shared.isIdleTimerDisabled = true
       return "ok"
     } catch {
+      trace("call-start-failed-\((error as NSError).code)-\((error as NSError).domain)")
       stopCall()
       return "microphone"
     }
+  }
+
+  /// 切输出路由：voice processing 的 VPIO 会把输出锁在扬声器，
+  /// override 被忽略时先关掉语音处理再切，否则免提按钮点了不生效。
+  private func applySpeaker(_ on: Bool) {
+    let session = AVAudioSession.sharedInstance()
+    // 不要在这里 setCategory：协调器按 group.installed 校验租约，
+    // 私自改配置会让通话租约被判 replaced，直接挂断（表现为「麦克风不可用」）。
+    // 通话配置本身已不带 defaultToSpeaker，override(.none) 能真正回听筒。
+    try? session.setActive(true)
+    try? session.overrideOutputAudioPort(on ? .speaker : .none)
+    var ports = session.currentRoute.outputs.map(\.portType)
+    if ports.contains(.builtInSpeaker) != on {
+      trace("call-speaker-locked")
+      try? engine.inputNode.setVoiceProcessingEnabled(false)
+      try? engine.start()
+      try? session.overrideOutputAudioPort(on ? .speaker : .none)
+      ports = session.currentRoute.outputs.map(\.portType)
+    }
+    trace("call-speaker-\(on ? "on" : "off")-route-\(ports.map(\.rawValue).joined(separator: ","))")
   }
 
   private func stopCall(error: String? = nil) {
@@ -678,13 +731,18 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   }
 
   /// 系统朗读：手机自带语音，离线也能出声，只用于兜底。
-  /// 会先把音频会话切到 playback — 通话/朗读 PCM 期间会话可能是
-  /// playAndRecord，声音会走听筒，听上去就是"没声音"。
+  /// 会话必须走 coordinator 的媒体租约：自己 setCategory(.playback, mode:
+  /// .spokenAudio) 会被它当成"外来的播放器"，之后通话 acquire 麦克风一律 busy
+  /// （用户看到的「麦克风被占用或打不开」）。读完释放，通话才能拿到麦克风。
   private func speak(_ text: String) {
     stopSpeaking()
-    let session = AVAudioSession.sharedInstance()
-    try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-    try? session.setActive(true)
+    do {
+      try mediaAudio.acquire()
+    } catch {
+      // PCM 播放可能还占着媒体租约：先把它停掉再拿一次，拿不到也照样念。
+      stopPlayback(phase: "stopped")
+      do { try mediaAudio.acquire() } catch { trace("system-speak-busy") }
+    }
     let utterance = AVSpeechUtterance(string: text)
     utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
     utterance.rate = 0.5
@@ -698,6 +756,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private func stopSpeaking() {
     synthesizer?.stopSpeaking(at: .immediate)
     synthesizer = nil
+    // 通话自己持有会话，别在通话中释放别人的租约。
+    if !callActive { mediaAudio.release() }
   }
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
@@ -706,11 +766,18 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
     trace("system-speak-done")
-    if self.synthesizer === synthesizer { self.synthesizer = nil }
+    if self.synthesizer === synthesizer {
+      self.synthesizer = nil
+      if !callActive { mediaAudio.release() }
+    }
   }
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
     trace("system-speak-cancel")
+    if self.synthesizer === synthesizer {
+      self.synthesizer = nil
+      if !callActive { mediaAudio.release() }
+    }
   }
 
   private func open(_ args: [String: Any]) -> Bool {
@@ -737,13 +804,33 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       trace("play-open-engine")
       guard callActive ? callAudio.isValid : mediaAudio.isValid else { throw NoMicrophone() }
       playback = Playback(id: id, format: format, levels: args["levels"] as? Bool == true)
-      player.volume = 1
+      player.volume = outputMuted ? 0 : 1
       event(["type": "play", "id": id, "what": "start"])
       trace("play-open-ok")
       return true
     } catch {
       trace("play-open-failed-\((error as NSError).code)")
       stopPlayback(phase: "error")
+      // 上一通通话异常退出时通话租约可能还挂着，媒体永远开不起来：
+      // 这里把残留收掉、重试一次，避免「试听/朗读一律报占用」。
+      if !callActive {
+        if callAudio.isHeld { stopCall() }
+        IOSAudioSessionCoordinator.shared.retry(userInitiated: true)
+        do {
+          try mediaAudio.acquire()
+          engine.connect(player, to: engine.mainMixerNode, format: format)
+          if !engine.isRunning { try engine.start() }
+          if mediaAudio.isValid {
+            playback = Playback(id: id, format: format, levels: args["levels"] as? Bool == true)
+            player.volume = outputMuted ? 0 : 1
+            event(["type": "play", "id": id, "what": "start"])
+            trace("play-open-recovered")
+            return true
+          }
+        } catch {
+          trace("play-open-retry-failed-\((error as NSError).code)")
+        }
+      }
       return false
     }
   }
@@ -783,7 +870,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     guard let playback, !playback.started else { return }
     // Network TTS arrives in small PCM chunks. Starting with the first one
     // makes every network pause audible; keep a short queue before resuming.
-    let ready = playback.format.sampleRate * 2 * 0.35
+    // 0.12 秒就起播：实时对话的回答常常只有一两百毫秒，门槛定太高会一直不出声。
+    let ready = playback.format.sampleRate * 2 * 0.12
     guard force || Double(playback.pending) >= ready else { return }
     playback.started = true
     player.play()

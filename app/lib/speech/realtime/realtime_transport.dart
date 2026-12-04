@@ -20,7 +20,23 @@ enum RealtimeState { disconnected, connecting, connected, error, closed }
 abstract class RealtimeTransport {
   Stream<RealtimeState> get state;
   Stream<Uint8List> get incomingAudio;
+
+  /// 模型这一轮说的话（逐段增量，用于打字机字幕）。
   Stream<String> get incomingText;
+
+  /// 人这一句的识别结果：每次是**整句快照**（协议里的 delta 也是快照，
+  /// 见 mika VolcRealtimeClient 对 USER_DELTA 的注释），空串表示开始新的一句。
+  Stream<String> get incomingUserText;
+
+  /// 一轮回答的完整文本（output_text.done 里带的整句）：有的会话不发
+  /// delta，只发 done，字幕只能靠它。
+  Stream<String> get incomingFullText => const Stream<String>.empty();
+
+  /// 服务端这一轮回答说完了（output_text.done / output_audio.done）。
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
+  /// 最近收到的事件类型轨迹（排障用，只留最后几十条）。
+  String get eventTrace => '';
 
   Future<void> connect({
     required String endpoint,
@@ -31,6 +47,10 @@ abstract class RealtimeTransport {
 
   void sendAudio(Uint8List frame);
   void sendText(String text);
+
+  /// 告诉服务端麦克风被静音/恢复：只停发帧会让服务端按 VAD 判停去回答，
+  /// 静音反而触发一轮回复。
+  void sendMute(bool muted) {}
   Future<void> close();
 
   /// 服务端给出的断开原因（如有），用于重连失败时说明情况。
@@ -51,6 +71,18 @@ class StubRealtimeTransport implements RealtimeTransport {
   Stream<String> get incomingText => _textCtrl.stream;
 
   @override
+  Stream<String> get incomingUserText => const Stream<String>.empty();
+
+  @override
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
+  @override
+  Stream<String> get incomingFullText => const Stream<String>.empty();
+
+  @override
+  String get eventTrace => '';
+
+  @override
   String? get closeReason => null;
 
   @override
@@ -67,6 +99,9 @@ class StubRealtimeTransport implements RealtimeTransport {
   void sendAudio(Uint8List frame) {}
   @override
   void sendText(String text) {}
+
+  @override
+  void sendMute(bool muted) {}
 
   @override
   Future<void> close() async {
