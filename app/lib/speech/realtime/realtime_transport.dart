@@ -47,6 +47,10 @@ abstract class RealtimeTransport {
 
   void sendAudio(Uint8List frame);
   void sendText(String text);
+
+  /// 告诉服务端麦克风被静音/恢复：只停发帧会让服务端按 VAD 判停去回答，
+  /// 静音反而触发一轮回复。
+  void sendMute(bool muted) {}
   Future<void> close();
 
   /// 服务端给出的断开原因（如有），用于重连失败时说明情况。
@@ -95,6 +99,9 @@ class StubRealtimeTransport implements RealtimeTransport {
   void sendAudio(Uint8List frame) {}
   @override
   void sendText(String text) {}
+
+  @override
+  void sendMute(bool muted) {}
 
   @override
   Future<void> close() async {

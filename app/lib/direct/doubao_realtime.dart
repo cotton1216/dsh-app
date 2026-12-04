@@ -259,6 +259,15 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     _send({'type': 'input_audio_buffer.append', 'event_id': _eventId(), 'audio': base64Encode(frame)});
   }
 
+  /// 静音/恢复：协议用 input_audio_mute.commit / input_audio_unmute.commit。
+  @override
+  void sendMute(bool muted) {
+    _send({
+      'type': muted ? 'input_audio_mute.commit' : 'input_audio_unmute.commit',
+      'event_id': _eventId(),
+    });
+  }
+
   /// 把一段文字当作用户说的话（联调时用来触发问候）。
   @override
   void sendText(String text) {

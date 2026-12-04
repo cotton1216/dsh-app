@@ -89,6 +89,9 @@ class DirectRealtimeCall extends ChangeNotifier {
   Timer? _silence;
   int _silenceLeft = 0;
 
+  /// 静音期间的发帧循环：原生的采集帧被丢弃，这里补静音帧保持会话。
+  Timer? _muteLoop;
+
   /// 下行音频的写入队列（保序）。
   Future<void> _writes = Future<void>.value();
 
@@ -411,6 +414,19 @@ class DirectRealtimeCall extends ChangeNotifier {
     if (_muted == on || _phase == CallPhase.ended) return;
     _muted = on;
     unawaited(audio.mute(on));
+    _transport?.sendMute(on);
+    // 静音时原生不再送采集帧：不发帧服务端会按静音判停，等于静音反而触发回答。
+    if (on) {
+      _muteLoop?.cancel();
+      final silence = Uint8List(640);
+      _muteLoop = Timer.periodic(const Duration(milliseconds: 20), (_) {
+        if (_phase == CallPhase.ended || !_muted) return;
+        _transport?.sendAudio(silence);
+      });
+    } else {
+      _muteLoop?.cancel();
+      _muteLoop = null;
+    }
     notifyListeners();
   }
 
@@ -481,6 +497,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _idle?.cancel();
     _duck?.cancel();
     _silence?.cancel();
+    _muteLoop?.cancel();
     await _mic.stop();
     await _audioSub?.cancel();
     await _framesSub?.cancel();
@@ -500,6 +517,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _idle?.cancel();
     _duck?.cancel();
     _silence?.cancel();
+    _muteLoop?.cancel();
     if (!_ending) {
       _ending = true;
       _ended = DirectCallEnd.hungUp;

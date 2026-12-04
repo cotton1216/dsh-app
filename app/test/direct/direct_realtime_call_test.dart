@@ -20,6 +20,7 @@ class FakeTransport implements RealtimeTransport {
 
   final sent = <Uint8List>[];
   final sentText = <String>[];
+  final muted = <bool>[];
   Map<String, String>? config;
   bool closed = false;
   String? reason;
@@ -58,6 +59,9 @@ class FakeTransport implements RealtimeTransport {
 
   @override
   void sendAudio(Uint8List frame) => sent.add(frame);
+
+  @override
+  void sendMute(bool on) => muted.add(on);
   @override
   void sendText(String text) => sentText.add(text);
 

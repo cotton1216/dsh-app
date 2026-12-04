@@ -505,6 +505,10 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private var oldIdleTimer = false
   /// 非 0 时把通话采集到的 16 kHz PCM 按 20 ms 切片实时发给 Dart（直连实时语音用）。
   private var pcmSessionId = 0
+
+  /// 用户选的输出路由（true = 外放）。路由查询是异步生效的，reply 直接用它，
+  /// 否则按钮会在听筒/外放之间来回跳。
+  private var speakerOn = true
   /// 系统朗读（兜底）：网络 TTS 合成失败时，直接用手机语音把文字念出来。
   private var synthesizer: AVSpeechSynthesizer?
 
@@ -544,9 +548,14 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     case "callPause": setPause(args["pause"] as? String); reply(nil)
     case "callSpeaker":
       let requested = args["on"] as? Bool != false
-      if callActive { try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none) }
-      let speaker = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
-      reply(callActive ? speaker : requested)
+      speakerOn = requested
+      if callActive {
+        // 先激活再改路由：只有激活态下的 override 才会立即生效。
+        try? AVAudioSession.sharedInstance().setActive(true)
+        try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none)
+        trace("call-speaker-\(requested ? "on" : "off")")
+      }
+      reply(callActive ? speakerOn : requested)
     case "speak":
       if let text = args["text"] as? String, !text.isEmpty {
         speak(text)
@@ -611,7 +620,9 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       engine.prepare()
       try engine.start()
       // playAndRecord 默认走听筒（还叠加了语音处理），不放外放等于没声音。
+      speakerOn = true
       try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+      try? AVAudioSession.sharedInstance().setActive(true)
       guard callAudio.isValid else { throw NoMicrophone() }
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
