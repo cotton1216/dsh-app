@@ -8331,6 +8331,9 @@ class L10nEn extends L10n {
   String get directVoiceModelsSection => 'Voice models (TTS / ASR)';
 
   @override
+  String get directVoiceBase => 'Voice service URL';
+
+  @override
   String get directTtsModel => 'TTS model';
 
   @override
@@ -8480,6 +8483,9 @@ class L10nEn extends L10n {
 
   @override
   String get directVoiceStartCall => 'Start voice call';
+
+  @override
+  String get directCallReconnecting => 'Connection lost, reconnecting…';
 
   @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';

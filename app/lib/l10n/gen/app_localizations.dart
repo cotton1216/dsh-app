@@ -14664,6 +14664,12 @@ abstract class L10n {
   /// **'语音模型（TTS / ASR）'**
   String get directVoiceModelsSection;
 
+  /// No description provided for @directVoiceBase.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音服务地址'**
+  String get directVoiceBase;
+
   /// No description provided for @directTtsModel.
   ///
   /// In zh, this message translates to:
@@ -14963,6 +14969,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'发起语音通话'**
   String get directVoiceStartCall;
+
+  /// No description provided for @directCallReconnecting.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接断了，正在重连…'**
+  String get directCallReconnecting;
 
   /// No description provided for @engineNewChatDefaultsLast.
   ///

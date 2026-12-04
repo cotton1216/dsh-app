@@ -110,7 +110,15 @@ void main() {
     final c1 = ProviderContainer();
     addTearDown(c1.dispose);
     await c1.read(directRealtimeSettingsProvider.notifier).update(
-          const DirectRealtimeConfig(enabled: true, endpoint: 'wss://x', appId: 'aid', token: 'secret', model: 'm'),
+          const DirectRealtimeConfig(
+            enabled: true,
+            endpoint: 'wss://x',
+            appId: 'aid',
+            token: 'secret',
+            model: 'm',
+            voiceBase: 'https://voice.example/v3',
+            ttsModel: 'seed-tts',
+          ),
         );
     expect(c1.read(directRealtimeSettingsProvider).configured, isTrue);
 
@@ -123,5 +131,13 @@ void main() {
     expect(s2.appId, 'aid');
     expect(s2.token, 'secret');
     expect(s2.model, 'm');
+    expect(s2.voiceBase, 'https://voice.example/v3');
+    expect(s2.ttsModel, 'seed-tts');
+  });
+
+  test('语音服务地址为空时回落到豆包语音根，而不是聊天接口', () {
+    const config = DirectRealtimeConfig();
+    expect(config.voiceBaseUrl, directVoiceBaseDefault);
+    expect(config.voiceBaseUrl, contains('/volc/api/v3'));
   });
 }

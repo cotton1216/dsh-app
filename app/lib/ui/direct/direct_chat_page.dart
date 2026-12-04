@@ -2,6 +2,7 @@
 // 输入条为自建轻量组件，不引入引擎语音 / 附件 / 审批，保持直连模式隔离。
 // 对话内生成的图片直接渲染在 assistant 气泡里，点击可保存 / 分享。
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,8 +15,10 @@ import '../../direct/direct_markdown.dart';
 import '../../direct/direct_models.dart';
 import '../../l10n/l10n.dart';
 import '../chat/render/markdown_body.dart';
+import '../chat/voice/voice_bridge.dart';
 import '../chat/widgets/image_actions.dart' show showImageActions;
 import '../chat/widgets/user_bubble.dart';
+import 'direct_call_page.dart';
 import 'direct_model_settings_page.dart';
 import 'direct_svg_preview_dialog.dart';
 
@@ -30,8 +33,18 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
 
+  /// 输入框语音：系统识别器的实时结果直接写进输入框。
+  final _voice = MethodChannelVoiceBridge();
+  StreamSubscription<VoiceEvent>? _voiceSub;
+  bool _listening = false;
+
+  /// 开始听之前输入框里已有的文字；识别结果接在它后面。
+  String _voicePrefix = '';
+
   @override
   void dispose() {
+    unawaited(_voiceSub?.cancel());
+    unawaited(_voice.cancel());
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -46,8 +59,85 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
   Future<void> _send() async {
     final text = _input.text;
     if (text.trim().isEmpty) return;
+    if (_listening) {
+      unawaited(_voice.cancel());
+      _stopListening();
+    }
     _input.clear();
     await ref.read(directChatProvider.notifier).send(text);
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// 点麦克风开始听，再点一次结束；识别结果直接写进输入框。
+  Future<void> _toggleVoiceInput() async {
+    final l10n = context.l10n;
+    if (_listening) {
+      await _voice.stop();
+      return;
+    }
+    try {
+      final caps = await _voice.capabilities();
+      if (!caps.recognizer) {
+        _toast(l10n.chatVoiceUnavailable);
+        return;
+      }
+      final permission = await _voice.requestPermission();
+      if (permission != VoicePermission.granted) {
+        _toast(permission == VoicePermission.blocked ? l10n.chatVoicePermissionOff : l10n.chatVoicePermissionNeeded);
+        return;
+      }
+      _voicePrefix = _input.text;
+      await _voiceSub?.cancel();
+      _voiceSub = _voice.events.listen(_onVoiceEvent);
+      setState(() => _listening = true);
+      await _voice.startRecognizer();
+    } on Object {
+      _toast(l10n.chatVoiceRecognitionFailed);
+      _stopListening();
+    }
+  }
+
+  void _onVoiceEvent(VoiceEvent event) {
+    switch (event) {
+      case VoicePartial(:final text):
+        _showRecognized(text);
+      case VoiceFinal(:final text):
+        _showRecognized(text);
+        _stopListening();
+      case VoiceError(:final code):
+        _toast(_voiceErrorText(code));
+        _stopListening();
+      case VoiceEnd():
+        _stopListening();
+      case VoiceLevel() || VoiceLimit():
+        break;
+    }
+  }
+
+  void _showRecognized(String text) {
+    _input.text = '$_voicePrefix$text';
+    _input.selection = TextSelection.collapsed(offset: _input.text.length);
+  }
+
+  void _stopListening() {
+    unawaited(_voiceSub?.cancel());
+    _voiceSub = null;
+    if (mounted && _listening) setState(() => _listening = false);
+  }
+
+  String _voiceErrorText(int code) {
+    final l10n = context.l10n;
+    if (code == VoiceError.permission) return l10n.chatVoicePermissionNeeded;
+    if (VoiceError.noSpeech.contains(code)) return l10n.chatVoiceNotHeard;
+    if (VoiceError.network.contains(code)) return l10n.chatVoiceNetworkFailed;
+    if (code == VoiceError.busy) return l10n.chatVoiceBusy;
+    if (code == VoiceError.audio || code == VoiceError.recorderFailed) return l10n.chatVoiceMicrophoneFailed;
+    if (VoiceError.language.contains(code)) return l10n.chatVoiceLanguageUnsupported;
+    return l10n.chatVoiceRecognitionFailed;
   }
 
   @override
@@ -121,6 +211,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                 child: Center(child: Text(selectedModel ?? models.first, style: Theme.of(context).textTheme.titleSmall)),
               ),
             ),
+          IconButton(icon: const Icon(Icons.phone_outlined), tooltip: l10n.directVoiceStartCall, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage()))),
           IconButton(icon: const Icon(Icons.delete_outline), tooltip: l10n.directClearChat, onPressed: () => ref.read(directChatProvider.notifier).clear()),
           IconButton(icon: const Icon(Icons.settings_outlined), tooltip: l10n.directModelSettings, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage()))),
         ],
@@ -160,6 +251,12 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  IconButton(
+                    onPressed: _toggleVoiceInput,
+                    tooltip: _listening ? l10n.directStop : l10n.chatVoiceInput,
+                    color: _listening ? Theme.of(context).colorScheme.error : null,
+                    icon: Icon(_listening ? Icons.stop_circle_outlined : Icons.mic_none),
+                  ),
                   Expanded(
                     child: TextField(
                       controller: _input,

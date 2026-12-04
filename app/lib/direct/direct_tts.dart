@@ -1,5 +1,9 @@
-// 直连模式的 TTS：直调用户配置供应商的 OpenAI 兼容 `/audio/speech`
-// （如意网关 / OpenAI / 豆包等同一形态），拿回 24kHz PCM16 交给原生音频通道播放。
+// 直连模式的 TTS：模型名来自供应商的 `/models?type=voice`，但合成地址是
+// 豆包（火山）语音服务根，而不是聊天接口：
+//  - 如意网关 / 火山路由（seed-tts-2.0）：`{voiceBase}/tts/unidirectional`，
+//    请求体是 `req_params`，`x-api-resource-id` 选资源；回复是一串 JSON，
+//    `data` 里是 base64 PCM，拼起来交给原生音频通道播放。
+//  - 其它 OpenAI 兼容服务：`{voiceBase}/audio/speech`，直接返回音频字节。
 // 不读取任何引擎或如意账号的语音设置。
 
 import 'dart:async';
@@ -9,11 +13,17 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+/// 豆包 TTS 2.0 的默认发音人（与 `seed-tts-2.0` 资源匹配）。
+const directTtsVoiceDefault = 'zh_female_vv_uranus_bigtts';
+
 class DirectTtsException implements Exception {
   const DirectTtsException(this.statusCode, this.body);
 
   final int statusCode;
   final String body;
+
+  /// 给用户看的一行原因。
+  String get detail => body.trim().replaceAll('\n', ' ');
 
   @override
   String toString() => 'DirectTtsException($statusCode)';
@@ -24,6 +34,7 @@ class DirectTtsClient {
 
   final http.Client _client;
   static const _timeout = Duration(seconds: 30);
+  static const _successCodes = {0, 20000000};
 
   /// 合成 [text]，返回 24kHz、16-bit、单声道 PCM。
   Future<Uint8List> synthesize({
@@ -34,6 +45,15 @@ class DirectTtsClient {
     required String text,
   }) async {
     final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+    if (_isVolc(base, model)) return _volcTts(base, apiKey, model, voice, text);
+    return _openAi(base, apiKey, model, voice, text);
+  }
+
+  /// 火山 / 如意网关的 TTS 走它自己的资源路由，不认 `/audio/speech`。
+  static bool _isVolc(String base, String model) =>
+      base.contains('/volc/api/v3') || model.startsWith('seed-tts');
+
+  Future<Uint8List> _openAi(String base, String apiKey, String model, String voice, String text) async {
     final response = await _client.post(
       Uri.parse('$base/audio/speech'),
       headers: {
@@ -47,10 +67,102 @@ class DirectTtsClient {
         'response_format': 'pcm',
       }),
     ).timeout(_timeout);
+    _check(response);
+    return response.bodyBytes;
+  }
+
+  Future<Uint8List> _volcTts(String base, String apiKey, String model, String voice, String text) async {
+    final response = await _client.post(
+      Uri.parse('$base/tts/unidirectional'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': '*/*',
+        'x-api-resource-id': model,
+        if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+      },
+      body: jsonEncode({
+        'req_params': {
+          'text': text,
+          'speaker': voice.trim().isEmpty ? directTtsVoiceDefault : voice,
+          'audio_params': {'format': 'pcm', 'sample_rate': 24000},
+        },
+      }),
+    ).timeout(_timeout);
+    _check(response);
+    final type = response.headers['content-type'] ?? '';
+    if (type.startsWith('audio/')) return response.bodyBytes;
+
+    final audio = BytesBuilder(copy: false);
+    String? failure;
+    for (final raw in _jsonObjects(utf8.decode(response.bodyBytes, allowMalformed: true))) {
+      final Map<String, Object?> frame;
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is! Map) continue;
+        frame = decoded.cast<String, Object?>();
+      } on FormatException {
+        continue;
+      }
+      final code = frame['code'];
+      if (code is num && !_successCodes.contains(code)) {
+        failure = '${frame['message'] ?? frame['error'] ?? code}';
+        continue;
+      }
+      final data = frame['data'];
+      if (data is String && data.trim().isNotEmpty) {
+        try {
+          audio.add(base64Decode(base64.normalize(data.replaceAll(RegExp(r'\s'), ''))));
+        } on FormatException {
+          // 坏帧丢掉，别把整段声音丢了。
+        }
+      }
+    }
+    if (failure != null) throw DirectTtsException(200, failure);
+    final bytes = audio.takeBytes();
+    if (bytes.isEmpty) throw const DirectTtsException(200, 'empty audio');
+    return bytes;
+  }
+
+  void _check(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw DirectTtsException(response.statusCode, utf8.decode(response.bodyBytes, allowMalformed: true));
     }
-    return response.bodyBytes;
+  }
+
+  /// 网关把多个 JSON 对象连在一起返回（中间可能没有换行）。
+  Iterable<String> _jsonObjects(String text) sync* {
+    var start = text.indexOf('{');
+    while (start >= 0) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+      var end = -1;
+      for (var i = start; i < text.length; i++) {
+        final c = text.codeUnitAt(i);
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (c == 0x5C) {
+            escaped = true;
+          } else if (c == 0x22) {
+            inString = false;
+          }
+        } else if (c == 0x22) {
+          inString = true;
+        } else if (c == 0x7B) {
+          depth++;
+        } else if (c == 0x7D) {
+          depth--;
+          if (depth == 0) {
+            end = i + 1;
+            break;
+          }
+        }
+      }
+      if (end < 0) return;
+      yield text.substring(start, end);
+      start = text.indexOf('{', end);
+    }
   }
 }
 

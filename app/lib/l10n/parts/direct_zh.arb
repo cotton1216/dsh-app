@@ -29,6 +29,7 @@
   "directNeedProvider": "请先填写 Base URL",
   "directVoiceNeedProvider": "请先在模型配置中激活一个供应商",
   "directVoiceModelsSection": "语音模型（TTS / ASR）",
+  "directVoiceBase": "语音服务地址",
   "directTtsModel": "TTS 模型",
   "directTtsVoice": "发音人",
   "directAsrModel": "ASR 模型",
@@ -78,5 +79,6 @@
   "directVoiceFallback": "未配置时，通话将自动回落到流式话轮模式（key 直连 ASR / TTS）。",
   "directVoiceNotConfigured": "实时语音未配置——通话将使用流式话轮回落",
   "directVoiceConfigured": "实时语音已就绪",
-  "directVoiceStartCall": "发起语音通话"
+  "directVoiceStartCall": "发起语音通话",
+  "directCallReconnecting": "连接断了，正在重连…"
 }

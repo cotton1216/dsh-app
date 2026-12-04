@@ -1,8 +1,8 @@
 // 直连实时语音配置页：编辑接入点 / 凭据 / 模型，持久化走 [directRealtimeSettingsProvider]
 // （凭据进安全存储）。未配置时通话自动回落，见 [DirectRealtimeConversation]。
 //
-// 语音模型（TTS / ASR）复用当前激活供应商的 baseUrl / apiKey，直调 OpenAI 兼容
-// `/models?type=voice` 与 `/audio/speech`，不读取引擎或如意账号的语音设置。
+// 语音模型名从当前激活供应商的 `/models?type=voice` 拉取；但 TTS / ASR 的
+// baseUrl 不是聊天接口，而是豆包（火山）语音服务根（默认 [directVoiceBaseDefault]）。
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -30,6 +30,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   final _appIdCtrl = TextEditingController();
   final _tokenCtrl = TextEditingController();
   final _modelCtrl = TextEditingController();
+  final _voiceBaseCtrl = TextEditingController();
   final _ttsModelCtrl = TextEditingController();
   final _ttsVoiceCtrl = TextEditingController();
   final _asrModelCtrl = TextEditingController();
@@ -52,8 +53,9 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     _appIdCtrl.text = s.appId;
     _tokenCtrl.text = s.token;
     _modelCtrl.text = s.model;
+    _voiceBaseCtrl.text = s.voiceBaseUrl;
     _ttsModelCtrl.text = s.ttsModel;
-    _ttsVoiceCtrl.text = s.ttsVoice;
+    _ttsVoiceCtrl.text = s.ttsVoice.isEmpty ? directTtsVoiceDefault : s.ttsVoice;
     _asrModelCtrl.text = s.asrModel;
     _enabled = s.enabled;
   }
@@ -66,6 +68,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     _appIdCtrl.dispose();
     _tokenCtrl.dispose();
     _modelCtrl.dispose();
+    _voiceBaseCtrl.dispose();
     _ttsModelCtrl.dispose();
     _ttsVoiceCtrl.dispose();
     _asrModelCtrl.dispose();
@@ -87,6 +90,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
             appId: _appIdCtrl.text.trim(),
             token: _tokenCtrl.text.trim(),
             model: _modelCtrl.text.trim(),
+            voiceBase: _voiceBaseCtrl.text.trim(),
             ttsModel: _ttsModelCtrl.text.trim(),
             ttsVoice: _ttsVoiceCtrl.text.trim(),
             asrModel: _asrModelCtrl.text.trim(),
@@ -131,7 +135,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     }
   }
 
-  /// 试听：直调 `/audio/speech` 拿 PCM，交给原生音频通道播放。
+  /// 试听：直调豆包语音服务的 `/audio/speech` 拿 PCM，交给原生音频通道播放。
   Future<void> _previewTts() async {
     final l10n = context.l10n;
     final provider = ref.read(directActiveProviderProvider);
@@ -147,7 +151,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     setState(() => _previewing = true);
     try {
       final Uint8List bytes = await ref.read(directTtsClientProvider).synthesize(
-            baseUrl: provider.baseUrl,
+            baseUrl: _voiceBaseCtrl.text.trim().isEmpty ? directVoiceBaseDefault : _voiceBaseCtrl.text.trim(),
             apiKey: provider.apiKey,
             model: model,
             voice: _ttsVoiceCtrl.text.trim(),
@@ -158,6 +162,10 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
       if (!ok) throw StateError('audio unavailable');
       await _audio.write(_previewId, bytes);
       await _audio.end(_previewId);
+    } on DirectTtsException catch (e) {
+      // 把服务端的原因带出来（发音人与模型不匹配、资源不对等）。
+      final detail = e.detail;
+      _toast(detail.isEmpty ? l10n.directTtsFailed : '${l10n.directTtsFailed}：${detail.length > 100 ? '${detail.substring(0, 100)}…' : detail}');
     } on Object {
       _toast(l10n.directTtsFailed);
     } finally {
@@ -272,6 +280,15 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
+          TextField(
+            controller: _voiceBaseCtrl,
+            decoration: InputDecoration(
+              labelText: l10n.directVoiceBase,
+              hintText: directVoiceBaseDefault,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -284,7 +301,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
               Expanded(
                 child: TextField(
                   controller: _ttsVoiceCtrl,
-                  decoration: InputDecoration(labelText: l10n.directTtsVoice, hintText: 'zh_female_…', border: const OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l10n.directTtsVoice, hintText: directTtsVoiceDefault, border: const OutlineInputBorder()),
                 ),
               ),
             ],

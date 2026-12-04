@@ -10,7 +10,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import '../speech/realtime/realtime_transport.dart';
 
@@ -36,6 +37,10 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
   WebSocket? _ws;
   StreamSubscription<dynamic>? _sub;
   bool _closed = false;
+  String? _closeReason;
+
+  @override
+  String? get closeReason => _closeReason;
 
   @override
   Stream<RealtimeState> get state => _stateCtrl.stream;
@@ -84,10 +89,14 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     _sub = ws.listen(
       (dynamic frame) => _onFrame(frame, created),
       onError: (Object error, StackTrace _) {
+        debugPrint('[doubao-realtime] socket error: $error');
         _stateCtrl.add(RealtimeState.error);
         if (!created.isCompleted) created.completeError(DoubaoRealtimeException('连接中断：$error'));
       },
       onDone: () {
+        final reason = ws.closeReason;
+        if (reason != null && reason.isNotEmpty) _closeReason = reason;
+        debugPrint('[doubao-realtime] socket done: code=${ws.closeCode} reason=$reason');
         _stateCtrl.add(RealtimeState.closed);
         if (!created.isCompleted) created.completeError(const DoubaoRealtimeException('连接已断开'));
       },
@@ -140,6 +149,9 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     }
     if (decoded is! Map) return;
     final type = decoded['type']?.toString() ?? '';
+    if (type != 'response.output_audio.delta' && type != 'response.output_text.delta') {
+      debugPrint('[doubao-realtime] <- $type');
+    }
     switch (type) {
       case 'session.created':
         if (!created.isCompleted) created.complete();
@@ -159,10 +171,13 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
       case 'error' || 'session.failed':
         final error = decoded['error'];
         final message = error is Map ? (error['message']?.toString() ?? error.toString()) : type;
+        debugPrint('[doubao-realtime] $type: $message');
+        _closeReason = message;
         final failure = DoubaoRealtimeException(message);
         _stateCtrl.addError(failure);
         if (!created.isCompleted) created.completeError(failure);
       case 'session.closed':
+        debugPrint('[doubao-realtime] session.closed: $frame');
         unawaited(close());
     }
   }

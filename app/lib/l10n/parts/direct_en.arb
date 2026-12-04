@@ -29,6 +29,7 @@
   "directNeedProvider": "Enter a Base URL first",
   "directVoiceNeedProvider": "Activate a provider in model settings first",
   "directVoiceModelsSection": "Voice models (TTS / ASR)",
+  "directVoiceBase": "Voice service URL",
   "directTtsModel": "TTS model",
   "directTtsVoice": "Voice",
   "directAsrModel": "ASR model",
@@ -78,5 +79,6 @@
   "directVoiceFallback": "When unconfigured, calls automatically fall back to streaming-turn mode (key-direct ASR / TTS).",
   "directVoiceNotConfigured": "Realtime voice not configured — calls use streaming-turn fallback",
   "directVoiceConfigured": "Realtime voice ready",
-  "directVoiceStartCall": "Start voice call"
+  "directVoiceStartCall": "Start voice call",
+  "directCallReconnecting": "Connection lost, reconnecting…"
 }

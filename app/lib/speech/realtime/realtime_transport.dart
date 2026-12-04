@@ -32,6 +32,9 @@ abstract class RealtimeTransport {
   void sendAudio(Uint8List frame);
   void sendText(String text);
   Future<void> close();
+
+  /// 服务端给出的断开原因（如有），用于重连失败时说明情况。
+  String? get closeReason => null;
 }
 
 /// 占位实现：connect 直接抛出，触发回落；音频/文本流为空。
@@ -46,6 +49,9 @@ class StubRealtimeTransport implements RealtimeTransport {
   Stream<Uint8List> get incomingAudio => _audioCtrl.stream;
   @override
   Stream<String> get incomingText => _textCtrl.stream;
+
+  @override
+  String? get closeReason => null;
 
   @override
   Future<void> connect({required String endpoint, required String appId, required String token, required String model}) async {

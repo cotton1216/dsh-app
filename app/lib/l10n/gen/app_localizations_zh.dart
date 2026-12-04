@@ -7865,6 +7865,9 @@ class L10nZh extends L10n {
   String get directVoiceModelsSection => '语音模型（TTS / ASR）';
 
   @override
+  String get directVoiceBase => '语音服务地址';
+
+  @override
   String get directTtsModel => 'TTS 模型';
 
   @override
@@ -8013,6 +8016,9 @@ class L10nZh extends L10n {
 
   @override
   String get directVoiceStartCall => '发起语音通话';
+
+  @override
+  String get directCallReconnecting => '连接断了，正在重连…';
 
   @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';

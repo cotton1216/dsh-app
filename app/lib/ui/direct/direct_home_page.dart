@@ -10,6 +10,7 @@ import '../../direct/direct_voice_settings.dart';
 import '../../l10n/l10n.dart';
 import '../common/empty_view.dart';
 import '../theme/app_icons.dart';
+import 'direct_call_page.dart';
 import 'direct_chat_page.dart';
 import 'direct_model_settings_page.dart';
 import 'direct_voice_settings_page.dart';
@@ -112,6 +113,20 @@ class DirectHomePage extends ConsumerWidget {
                     onPressed: () => _startNewChat(context, ref),
                     icon: const Icon(Icons.chat_bubble_outline),
                     label: Text(l10n.directStartChat),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: Icon(voiceSettings.configured ? Icons.phone_in_talk : Icons.phone_disabled_outlined),
+                    title: Text(l10n.directVoiceStartCall),
+                    subtitle: Text(
+                      voiceSettings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage())),
                   ),
                 ),
                 const SizedBox(height: 8),
