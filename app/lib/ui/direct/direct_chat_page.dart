@@ -326,7 +326,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                         onPressed: sending
                             ? () => ref.read(directChatProvider.notifier).cancel()
                             : (canSend ? _send : null),
-                        icon: Icon(sending ? Icons.stop : Icons.send),
+                        icon: Icon(sending ? Icons.stop : Icons.arrow_upward_rounded),
                         tooltip: sending ? l10n.directStop : l10n.directSend,
                         style: IconButton.styleFrom(
                           backgroundColor: scheme.primary,
