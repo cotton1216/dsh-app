@@ -4579,6 +4579,8 @@
   "directSend": "发送",
   "directStop": "停止",
   "directModel": "模型",
+  "directProvider": "供应商",
+  "directSwitchProvider": "切换供应商",
   "directProviderName": "名称",
   "directBaseUrl": "Base URL",
   "directApiKey": "API Key",

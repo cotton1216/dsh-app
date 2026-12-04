@@ -14544,6 +14544,18 @@ abstract class L10n {
   /// **'模型'**
   String get directModel;
 
+  /// No description provided for @directProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'供应商'**
+  String get directProvider;
+
+  /// No description provided for @directSwitchProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换供应商'**
+  String get directSwitchProvider;
+
   /// No description provided for @directProviderName.
   ///
   /// In zh, this message translates to:

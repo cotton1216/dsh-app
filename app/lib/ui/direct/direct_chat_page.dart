@@ -55,6 +55,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
     final messages = ref.watch(directChatProvider);
     final sending = ref.watch(directChatProvider.notifier).sending;
     final active = ref.watch(directActiveProviderProvider);
+    final providers = ref.watch(directProvidersProvider).providers;
     final selectedModel = ref.watch(directSelectedModelProvider);
     final models = active == null
         ? const <String>[]
@@ -66,7 +67,45 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(active?.displayName ?? l10n.modeDirect),
+        title: providers.length > 1
+            ? PopupMenuButton<String>(
+                tooltip: l10n.directSwitchProvider,
+                initialValue: active?.id,
+                onSelected: (id) {
+                  ref.read(directProvidersProvider.notifier).setActive(id);
+                  // 模型属于供应商，切换后回到新供应商的首个模型。
+                  ref.read(directSelectedModelProvider.notifier).set(null);
+                },
+                itemBuilder: (_) => [
+                  for (final p in providers)
+                    PopupMenuItem(
+                      value: p.id,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            child: p.id == active?.id ? const Icon(Icons.check, size: 18) : null,
+                          ),
+                          Expanded(
+                            child: Text(
+                              p.displayName.isEmpty ? p.baseUrl : p.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(active?.displayName ?? l10n.modeDirect, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
+              )
+            : Text(active?.displayName ?? l10n.modeDirect),
         actions: [
           if (active != null && models.length > 1)
             PopupMenuButton<String>(

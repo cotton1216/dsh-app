@@ -2405,6 +2405,8 @@
   "directSend": "Send",
   "directStop": "Stop",
   "directModel": "Model",
+  "directProvider": "Provider",
+  "directSwitchProvider": "Switch provider",
   "directProviderName": "Name",
   "directBaseUrl": "Base URL",
   "directApiKey": "API Key",

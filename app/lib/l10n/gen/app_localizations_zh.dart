@@ -7805,6 +7805,12 @@ class L10nZh extends L10n {
   String get directModel => '模型';
 
   @override
+  String get directProvider => '供应商';
+
+  @override
+  String get directSwitchProvider => '切换供应商';
+
+  @override
   String get directProviderName => '名称';
 
   @override

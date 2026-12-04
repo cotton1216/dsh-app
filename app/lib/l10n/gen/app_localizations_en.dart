@@ -8271,6 +8271,12 @@ class L10nEn extends L10n {
   String get directModel => 'Model';
 
   @override
+  String get directProvider => 'Provider';
+
+  @override
+  String get directSwitchProvider => 'Switch provider';
+
+  @override
   String get directProviderName => 'Name';
 
   @override
