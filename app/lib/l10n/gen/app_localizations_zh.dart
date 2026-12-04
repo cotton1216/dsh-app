@@ -8048,6 +8048,9 @@ class L10nZh extends L10n {
   String get directVoiceUseGatewayEndpoint => '改回如意网关';
 
   @override
+  String get directAnimatedPlay => '播放';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override
@@ -12366,6 +12369,9 @@ class L10nZh extends L10n {
 
   @override
   String get localEnvTavernDetail => '接回 DeepSeek 的对话也在这里 · 不用安装';
+
+  @override
+  String get localEnvChatDetail => '直接和模型聊 · 不用装引擎';
 
   @override
   String get marketDisclaimerTitle => '插件市场风险提示与免责声明';

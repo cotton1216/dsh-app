@@ -15030,6 +15030,12 @@ abstract class L10n {
   /// **'改回如意网关'**
   String get directVoiceUseGatewayEndpoint;
 
+  /// No description provided for @directAnimatedPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get directAnimatedPlay;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:
@@ -23045,6 +23051,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'接回 DeepSeek 的对话也在这里 · 不用安装'**
   String get localEnvTavernDetail;
+
+  /// No description provided for @localEnvChatDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'直接和模型聊 · 不用装引擎'**
+  String get localEnvChatDetail;
 
   /// No description provided for @marketDisclaimerTitle.
   ///

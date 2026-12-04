@@ -8516,6 +8516,9 @@ class L10nEn extends L10n {
   String get directVoiceUseGatewayEndpoint => 'Use Ruyi gateway';
 
   @override
+  String get directAnimatedPlay => 'Play';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override
@@ -13045,6 +13048,9 @@ class L10nEn extends L10n {
 
   @override
   String get localEnvTavernDetail => 'Bring DeepSeek chats over here too · nothing to install';
+
+  @override
+  String get localEnvChatDetail => 'Chat with models directly · no engine needed';
 
   @override
   String get marketDisclaimerTitle => 'Plugin marketplace risks and disclaimer';

@@ -89,5 +89,6 @@
   "directVoiceStartCall": "发起语音通话",
   "directCallReconnecting": "连接断了，正在重连…",
   "directVoiceUseDoubaoEndpoint": "填入豆包官方接入点",
-  "directVoiceUseGatewayEndpoint": "改回如意网关"
+  "directVoiceUseGatewayEndpoint": "改回如意网关",
+  "directAnimatedPlay": "播放"
 }

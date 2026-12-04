@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gpt_markdown/custom_widgets/svg_image.dart' show memorySvg;
 import 'package:http/http.dart' as http;
 
 import '../../direct/direct_chat.dart';
@@ -305,11 +306,17 @@ class _AssistantMessage extends StatelessWidget {
     final generating = message.pending && message.images.isEmpty;
     final svg = extractSvgSource(message.text);
     final animatedSvg = !message.pending && svg != null && svgHasAnimation(svg);
+    // 动图的静态首帧单独画成可点卡片（body 里那份图会重复，先摘掉）。
+    final rendered = renderSvgAsImage(message.text);
+    final bodyText = animatedSvg
+        ? rendered.replaceAll(RegExp(r'!\[svg\]\(data:image/svg\+xml;base64,[^)]*\)'), '').trim()
+        : rendered;
     if (!hasText && !generating && message.images.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hasText) MarkdownBody(text: renderSvgAsImage(message.text), streaming: message.pending, replyTypography: true),
+        if (hasText && bodyText.isNotEmpty) MarkdownBody(text: bodyText, streaming: message.pending, replyTypography: true),
+        if (animatedSvg) _AnimatedSvgCard(svg: svg),
         if (generating)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -335,7 +342,7 @@ class _AssistantMessage extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: () => showDirectSvgPreview(context, svg),
-              icon: const Icon(Icons.play_circle_outline, size: 18),
+              icon: const Icon(Icons.open_in_full, size: 16),
               label: Text(context.l10n.directAnimatedPreview),
             ),
           ),
@@ -406,5 +413,54 @@ class _DirectChatImageState extends State<_DirectChatImage> {
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// 动图在气泡里的样子：静态首帧 + 播放角标，点一下进全屏由浏览器内核播 SMIL。
+class _AnimatedSvgCard extends StatelessWidget {
+  const _AnimatedSvgCard({required this.svg});
+
+  final String svg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: GestureDetector(
+        onTap: () => showDirectSvgPreview(context, svg),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 360),
+          child: Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: memorySvg(
+                  Uint8List.fromList(utf8.encode(svg)),
+                  fit: BoxFit.contain,
+                  error: (_) => const SizedBox.shrink(),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.all(6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.play_arrow, size: 14, color: Colors.white),
+                    const SizedBox(width: 2),
+                    Text(
+                      context.l10n.directAnimatedPlay,
+                      style: const TextStyle(color: Colors.white, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

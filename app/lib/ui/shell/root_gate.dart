@@ -292,6 +292,17 @@ class _RootGateState extends ConsumerState<RootGate> {
   /// runtime nor a key before the first message (it asks then). The app runs
   /// without the runtime, as on a remote host, until 工作 installs it; every
   /// launch opens in 酒馆 until the person picks another mode.
+  /// 主机切换里的 Chat：不装引擎，直接进直连聊天。
+  void _chooseChat() {
+    if (_beside) _leaveBeside();
+    unawaited(ref.read(appModeProvider.notifier).setStartup(AppMode.direct));
+    unawaited(_prefs.setLocalDeclined(true));
+    _autoStartDone = true;
+    _goTo(null);
+  }
+
+  // 酒馆入口先隐藏，方法留着以便恢复。
+  // ignore: unused_element
   void _chooseTavern() {
     _observeSetup(UsageOperation.onboardingTavern);
     if (_beside) _leaveBeside();
@@ -427,7 +438,7 @@ class _RootGateState extends ConsumerState<RootGate> {
           chooseRuntime: _chooseRuntime,
           beside: _beside,
           onLocal: _chooseRuntime ? _chooseLocal : null,
-          onTavern: _chooseRuntime ? _chooseTavern : null,
+          onTavern: _chooseRuntime ? _chooseChat : null,
           onAppearanceDone: _afterAppearance,
           onAccessDone: _afterAccess,
           onFinished: _afterFinishing,

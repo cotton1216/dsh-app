@@ -126,9 +126,9 @@ class _RuntimeChoiceViewState extends ConsumerState<RuntimeChoiceView> {
           const SizedBox(height: RuntimeOptionCard.gap),
           RuntimeOptionCard(
             key: const ValueKey('runtime-option-tavern'),
-            icon: AppIcons.tavern,
-            title: l10n.localEnvTavernTitle,
-            detail: l10n.localEnvTavernDetail,
+            icon: AppIcons.chat,
+            title: l10n.modeDirect,
+            detail: l10n.localEnvChatDetail,
             selected: selected == RuntimeOption.tavern,
             onTap: () => setState(() => _picked = RuntimeOption.tavern),
           ),

@@ -89,5 +89,6 @@
   "directVoiceStartCall": "Start voice call",
   "directCallReconnecting": "Connection lost, reconnecting…",
   "directVoiceUseDoubaoEndpoint": "Use Doubao endpoint",
-  "directVoiceUseGatewayEndpoint": "Use Ruyi gateway"
+  "directVoiceUseGatewayEndpoint": "Use Ruyi gateway",
+  "directAnimatedPlay": "Play"
 }
