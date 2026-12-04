@@ -8066,6 +8066,18 @@ class L10nZh extends L10n {
   String get directAutoReadHint => '回复生成完就用语音读出来，不用再点气泡下的按钮';
 
   @override
+  String get directSettingsTitle => '设置';
+
+  @override
+  String get directSettingsVoice => '语音与朗读';
+
+  @override
+  String get directAbout => '关于 如意AI';
+
+  @override
+  String get directSaveFailed => '保存失败';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override

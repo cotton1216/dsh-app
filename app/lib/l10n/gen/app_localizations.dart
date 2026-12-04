@@ -15066,6 +15066,30 @@ abstract class L10n {
   /// **'回复生成完就用语音读出来，不用再点气泡下的按钮'**
   String get directAutoReadHint;
 
+  /// No description provided for @directSettingsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get directSettingsTitle;
+
+  /// No description provided for @directSettingsVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音与朗读'**
+  String get directSettingsVoice;
+
+  /// No description provided for @directAbout.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于 如意AI'**
+  String get directAbout;
+
+  /// No description provided for @directSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存失败'**
+  String get directSaveFailed;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:

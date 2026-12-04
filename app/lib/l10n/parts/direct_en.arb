@@ -95,5 +95,9 @@
   "directReadAloudStop": "Stop reading",
   "directReadAloudFailed": "Could not read aloud",
   "directAutoRead": "Read replies automatically",
-  "directAutoReadHint": "Speak each reply as soon as it finishes, no tap needed"
+  "directAutoReadHint": "Speak each reply as soon as it finishes, no tap needed",
+  "directSettingsTitle": "Settings",
+  "directSettingsVoice": "Voice & read-aloud",
+  "directAbout": "About Ruyi AI",
+  "directSaveFailed": "Could not save"
 }

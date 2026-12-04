@@ -8534,6 +8534,18 @@ class L10nEn extends L10n {
   String get directAutoReadHint => 'Speak each reply as soon as it finishes, no tap needed';
 
   @override
+  String get directSettingsTitle => 'Settings';
+
+  @override
+  String get directSettingsVoice => 'Voice & read-aloud';
+
+  @override
+  String get directAbout => 'About Ruyi AI';
+
+  @override
+  String get directSaveFailed => 'Could not save';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override
