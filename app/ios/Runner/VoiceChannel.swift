@@ -600,9 +600,16 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   }
 
   private func startCall(_ args: [String: Any]) -> String {
-    guard AVAudioSession.sharedInstance().recordPermission == .granted else { return "permission" }
+    guard AVAudioSession.sharedInstance().recordPermission == .granted else {
+      trace("call-start-no-permission")
+      return "permission"
+    }
     guard UIApplication.shared.applicationState == .active,
-      UIApplication.shared.isProtectedDataAvailable else { return "microphone" }
+      UIApplication.shared.isProtectedDataAvailable else {
+      trace("call-start-not-foreground-\(UIApplication.shared.applicationState.rawValue)-\(UIApplication.shared.isProtectedDataAvailable)")
+      return "microphone"
+    }
+    trace("call-start-begin-call-held-\(callAudio.isHeld)")
     stopCall()
     // 系统朗读可能还占着媒体租约：通话要麦克风，先把它收掉。
     stopSpeaking()
@@ -610,6 +617,7 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     IOSAudioSessionCoordinator.shared.retry(userInitiated: true)
     do {
       try callAudio.acquire()
+      trace("call-start-acquired")
       let input = engine.inputNode
       try? input.setVoiceProcessingEnabled(true)
       let format = input.outputFormat(forBus: 0)
@@ -629,7 +637,10 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       speakerOn = true
       try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
       try? AVAudioSession.sharedInstance().setActive(true)
-      guard callAudio.isValid else { throw NoMicrophone() }
+      if !callAudio.isValid {
+        trace("call-start-lease-invalid-after-acquire")
+        throw NoMicrophone()
+      }
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
       bargeIn = args["bargeIn"] as? Bool != false
@@ -639,6 +650,7 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       UIApplication.shared.isIdleTimerDisabled = true
       return "ok"
     } catch {
+      trace("call-start-failed-\((error as NSError).code)-\((error as NSError).domain)")
       stopCall()
       return "microphone"
     }

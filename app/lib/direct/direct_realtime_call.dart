@@ -151,6 +151,12 @@ class DirectRealtimeCall extends ChangeNotifier {
       if (called == CallStart.permission && await _requestMicrophone()) {
         called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
       }
+      // 上一通残留或系统刚释放麦克风时，第一次可能拿不到；复位后重试一次。
+      if (called != CallStart.ok && called != CallStart.permission) {
+        await _quietly(audio.stopCall);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
+      }
       if (_disposed || _phase == CallPhase.ended) {
         if (called == CallStart.ok) await audio.stopCall();
         return;
