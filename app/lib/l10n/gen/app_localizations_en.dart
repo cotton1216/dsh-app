@@ -8488,6 +8488,9 @@ class L10nEn extends L10n {
   String get directVoiceConfigured => 'Realtime voice ready';
 
   @override
+  String get directVoiceFallbackTurn => 'Realtime voice is off; calls use turn-taking';
+
+  @override
   String get directVoiceStartCall => 'Start voice call';
 
   @override

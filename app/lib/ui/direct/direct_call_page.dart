@@ -98,7 +98,7 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
     if (_call.phase == CallPhase.ended) {
       return (
         switch (_call.ended) {
-          DirectCallEnd.notConfigured => l10n.directVoiceNotConfigured,
+          DirectCallEnd.notConfigured => l10n.directVoiceFallbackTurn,
           DirectCallEnd.permission => l10n.speechCallEndPermission,
           DirectCallEnd.microphone => l10n.speechCallEndMicrophone,
           DirectCallEnd.failed => l10n.directRealtimeTestFailed,

@@ -14976,6 +14976,12 @@ abstract class L10n {
   /// **'实时语音已就绪'**
   String get directVoiceConfigured;
 
+  /// No description provided for @directVoiceFallbackTurn.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音未开启——通话走话轮回落'**
+  String get directVoiceFallbackTurn;
+
   /// No description provided for @directVoiceStartCall.
   ///
   /// In zh, this message translates to:

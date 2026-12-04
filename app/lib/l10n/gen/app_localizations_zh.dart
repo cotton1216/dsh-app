@@ -8021,6 +8021,9 @@ class L10nZh extends L10n {
   String get directVoiceConfigured => '实时语音已就绪';
 
   @override
+  String get directVoiceFallbackTurn => '实时语音未开启——通话走话轮回落';
+
+  @override
   String get directVoiceStartCall => '发起语音通话';
 
   @override

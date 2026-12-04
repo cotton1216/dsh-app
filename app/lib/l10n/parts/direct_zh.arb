@@ -81,6 +81,7 @@
   "directVoiceNotConfigured": "实时语音未配置——通话将使用流式话轮回落",
   "directVoiceModelReady": "语音模型已就绪，通话走话轮回落",
   "directVoiceConfigured": "实时语音已就绪",
+  "directVoiceFallbackTurn": "实时语音未开启——通话走话轮回落",
   "directVoiceStartCall": "发起语音通话",
   "directCallReconnecting": "连接断了，正在重连…"
 }

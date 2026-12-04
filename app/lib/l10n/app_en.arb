@@ -2477,6 +2477,7 @@
   "directVoiceNotConfigured": "Realtime voice not configured — calls use streaming-turn fallback",
   "directVoiceModelReady": "Voice models ready; calls fall back to turn-taking",
   "directVoiceConfigured": "Realtime voice ready",
+  "directVoiceFallbackTurn": "Realtime voice is off; calls use turn-taking",
   "directVoiceStartCall": "Start voice call",
   "directCallReconnecting": "Connection lost, reconnecting…",
   "engineNewChatDefaultsLast": "New chat defaults (last choice)",
