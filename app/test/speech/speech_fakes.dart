@@ -16,8 +16,15 @@ class FakeAudio extends SpeechAudio {
   final calls = <String>[];
   final written = <String, List<int>>{};
   final _events = StreamController<SpeechAudioEvent>.broadcast(sync: true);
+  final _pcm = StreamController<Uint8List>.broadcast(sync: true);
 
   void emit(SpeechAudioEvent event) => _events.add(event);
+
+  /// 通话采集的 PCM 帧（iOS 的 callStart pcmSession 上行）。
+  void pcmIn(Uint8List frame) => _pcm.add(frame);
+
+  @override
+  Stream<Uint8List> get pcm => _pcm.stream;
 
   @override
   Stream<SpeechAudioEvent> get events => _events.stream;

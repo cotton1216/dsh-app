@@ -24,6 +24,13 @@ const directRealtimeModelDefault = '1.2.6.1';
 /// 但鉴权要求火山账号的 AppId / AccessKey（X-Api-* 头），不是如意账号的 Key。
 const directRealtimeDoubaoEndpoint = 'wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue';
 
+/// 豆包 TTS（单向）官方根：和实时语音同一套火山凭据，实测可直接合成。
+/// 如意网关的 `/volc/api/v3/tts/unidirectional` 在真机上 30 秒不返回，故默认直连。
+const directTtsVolcBase = 'https://openspeech.bytedance.com/api/v3';
+
+/// 火山协议的 App Key（协议标识，不是密钥）。
+const directTtsVolcAppKey = 'PlgvMymc7f3tQnJ6';
+
 /// 豆包语音控制台的 AppId（公开标识，不是密钥）。
 const directRealtimeDoubaoAppId = '2284702408';
 

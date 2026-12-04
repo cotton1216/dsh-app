@@ -10,7 +10,9 @@ struct IOSAudioSessionConfiguration: Equatable {
   // Joining or leaving must not reconfigure/deactivate already accepted speech.
   static let sharedOutput = Self(category: .playback, mode: .default, options: .mixWithOthers)
   static let recording = Self(category: .record, mode: .measurement, options: [])
-  static let call = Self(category: .playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
+  // 不带 defaultToSpeaker：通话自己用 overrideOutputAudioPort 选外放/听筒，
+  // 带了它 override(.none) 会一直停在外放，切听筒永远无效。
+  static let call = Self(category: .playAndRecord, mode: .voiceChat, options: [.allowBluetooth])
   static let media = Self(category: .playback, mode: .spokenAudio, options: [.duckOthers, .mixWithOthers])
   static let silentVideo = Self(category: .ambient, mode: .default, options: [])
 

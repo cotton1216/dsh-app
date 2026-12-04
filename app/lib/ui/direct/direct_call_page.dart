@@ -107,9 +107,7 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
         false,
       );
     }
-    if (_call.muted && _call.phase != CallPhase.speaking && _call.phase != CallPhase.thinking) {
-      return (l10n.speechCallMuted, false);
-    }
+    // 静音只是听不到回答，对话还在继续：状态照常显示，别用「已静音」盖住。
     return switch (_call.phase) {
       CallPhase.starting => (l10n.speechCallStarting, true),
       CallPhase.listening => (l10n.speechCallListening, true),
@@ -138,6 +136,8 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
     final width = MediaQuery.sizeOf(context).width;
     final lightSize = math.min(320.0, width * 0.82);
     final caption = ended ? '' : _call.caption;
+    // 人刚说的那一句（服务端识别结果）：没识别出来时整个区域不占位。
+    final userCaption = ended ? '' : _call.userCaption;
     final error = _call.error;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -223,7 +223,22 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodyMedium?.copyWith(color: ink.warn),
                                 )
-                              else
+                              else ...[
+                                if (userCaption.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 14),
+                                    child: Text(
+                                      userCaption,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: ink.fg.withValues(alpha: 0.62),
+                                        height: 1.5,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ),
                                 RevealText(
                                   text: caption,
                                   done: _call.phase != CallPhase.speaking,
@@ -233,6 +248,7 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                                     fontSize: 18,
                                   ),
                                 ),
+                              ],
                               if (_call.ended == DirectCallEnd.notConfigured)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 16),
