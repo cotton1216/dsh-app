@@ -90,5 +90,8 @@
   "directCallReconnecting": "连接断了，正在重连…",
   "directVoiceUseDoubaoEndpoint": "填入豆包官方接入点",
   "directVoiceUseGatewayEndpoint": "改回如意网关",
-  "directAnimatedPlay": "播放"
+  "directAnimatedPlay": "播放",
+  "directReadAloud": "朗读",
+  "directReadAloudStop": "停止朗读",
+  "directReadAloudFailed": "朗读失败"
 }

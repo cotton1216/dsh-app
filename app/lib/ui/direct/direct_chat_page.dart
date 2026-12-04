@@ -14,11 +14,13 @@ import 'package:http/http.dart' as http;
 import '../../direct/direct_chat.dart';
 import '../../direct/direct_markdown.dart';
 import '../../direct/direct_models.dart';
+import '../../direct/direct_read_aloud.dart';
 import '../../l10n/l10n.dart';
 import '../chat/render/markdown_body.dart';
 import '../chat/voice/voice_bridge.dart';
 import '../chat/widgets/image_actions.dart' show showImageActions;
 import '../chat/widgets/user_bubble.dart';
+import '../../speech/read_aloud.dart' show ReadAloudPhase;
 import 'direct_call_page.dart';
 import 'direct_model_settings_page.dart';
 import 'direct_svg_preview_dialog.dart';
@@ -55,7 +57,13 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          _scroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
@@ -178,10 +186,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                       value: p.id,
                       child: Row(
                         children: [
-                          SizedBox(
-                            width: 20,
-                            child: p.id == active?.id ? const Icon(Icons.check, size: 18) : null,
-                          ),
+                          SizedBox(width: 20, child: p.id == active?.id ? const Icon(Icons.check, size: 18) : null),
                           Expanded(
                             child: Text(
                               p.displayName.isEmpty ? p.baseUrl : p.displayName,
@@ -196,7 +201,9 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(child: Text(active?.displayName ?? l10n.modeDirect, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Flexible(
+                      child: Text(active?.displayName ?? l10n.modeDirect, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
                     const Icon(Icons.arrow_drop_down),
                   ],
                 ),
@@ -208,17 +215,30 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
               tooltip: l10n.directModel,
               initialValue: selectedModel ?? models.first,
               onSelected: (m) => ref.read(directSelectedModelProvider.notifier).set(m),
-              itemBuilder: (_) => [
-                for (final m in models) PopupMenuItem(value: m, child: Text(m)),
-              ],
+              itemBuilder: (_) => [for (final m in models) PopupMenuItem(value: m, child: Text(m))],
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Center(child: Text(selectedModel ?? models.first, style: Theme.of(context).textTheme.titleSmall)),
+                child: Center(
+                  child: Text(selectedModel ?? models.first, style: Theme.of(context).textTheme.titleSmall),
+                ),
               ),
             ),
-          IconButton(icon: const Icon(Icons.phone_outlined), tooltip: l10n.directVoiceStartCall, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage()))),
-          IconButton(icon: const Icon(Icons.delete_outline), tooltip: l10n.directClearChat, onPressed: () => ref.read(directChatProvider.notifier).clear()),
-          IconButton(icon: const Icon(Icons.settings_outlined), tooltip: l10n.directModelSettings, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage()))),
+          IconButton(
+            icon: const Icon(Icons.phone_outlined),
+            tooltip: l10n.directVoiceStartCall,
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: l10n.directClearChat,
+            onPressed: () => ref.read(directChatProvider.notifier).clear(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: l10n.directModelSettings,
+            onPressed: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())),
+          ),
         ],
       ),
       body: Column(
@@ -226,7 +246,13 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
           if (active == null)
             MaterialBanner(
               content: Text(l10n.directNoModelError),
-              actions: [TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())), child: Text(l10n.directConfigureModel))],
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())),
+                  child: Text(l10n.directConfigureModel),
+                ),
+              ],
             ),
           Expanded(
             child: messages.isEmpty
@@ -240,13 +266,24 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                     itemBuilder: (context, i) {
                       final m = messages[i];
                       if (m.role == DirectRole.user) {
-                        return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: UserBubble(text: m.text));
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: UserBubble(text: m.text),
+                        );
                       }
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: m.error != null
-                            ? Text('${l10n.directRequestError}: ${m.error}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error))
-                            : _AssistantMessage(message: m, generatingLabel: l10n.directReplying),
+                            ? Text(
+                                '${l10n.directRequestError}: ${m.error}',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: Theme.of(context).colorScheme.error),
+                              )
+                            : _AssistantMessage(
+                                message: m,
+                                messageKey: 'a${m.text.hashCode}',
+                                generatingLabel: l10n.directReplying,
+                              ),
                       );
                     },
                   ),
@@ -278,10 +315,26 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton.filled(
-                    onPressed: sending ? () => ref.read(directChatProvider.notifier).cancel() : _send,
-                    icon: Icon(sending ? Icons.stop : Icons.send),
-                    tooltip: sending ? l10n.directStop : l10n.directSend,
+                  // 有内容才高亮可点，空输入时用禁用色（仍保留位置，避免输入条跳动）。
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _input,
+                    builder: (context, value, _) {
+                      final scheme = Theme.of(context).colorScheme;
+                      final canSend = sending || value.text.trim().isNotEmpty;
+                      return IconButton.filled(
+                        onPressed: sending
+                            ? () => ref.read(directChatProvider.notifier).cancel()
+                            : (canSend ? _send : null),
+                        icon: Icon(sending ? Icons.stop : Icons.send),
+                        tooltip: sending ? l10n.directStop : l10n.directSend,
+                        style: IconButton.styleFrom(
+                          backgroundColor: scheme.primary,
+                          foregroundColor: scheme.onPrimary,
+                          disabledBackgroundColor: scheme.surfaceContainerHighest,
+                          disabledForegroundColor: scheme.onSurfaceVariant.withValues(alpha: 0.55),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -295,9 +348,12 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
 
 /// assistant 气泡：文本（可流式）+ 对话内生成的图片；出图期间展示生成中提示。
 class _AssistantMessage extends StatelessWidget {
-  const _AssistantMessage({required this.message, required this.generatingLabel});
+  const _AssistantMessage({required this.message, required this.messageKey, required this.generatingLabel});
 
   final DirectMessage message;
+
+  /// 朗读用它区分是哪一条回复。
+  final String messageKey;
   final String generatingLabel;
 
   @override
@@ -315,7 +371,8 @@ class _AssistantMessage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hasText && bodyText.isNotEmpty) MarkdownBody(text: bodyText, streaming: message.pending, replyTypography: true),
+        if (hasText && bodyText.isNotEmpty)
+          MarkdownBody(text: bodyText, streaming: message.pending, replyTypography: true),
         if (animatedSvg) _AnimatedSvgCard(svg: svg),
         if (generating)
           Padding(
@@ -346,7 +403,46 @@ class _AssistantMessage extends StatelessWidget {
               label: Text(context.l10n.directAnimatedPreview),
             ),
           ),
+        // 回复生成完才能读：正在生成时文本还在变，读了会断。
+        if (!message.pending && bodyText.trim().isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _ReadAloudButton(messageKey: messageKey, text: bodyText),
+          ),
       ],
+    );
+  }
+}
+
+/// 气泡下的「朗读 / 停止朗读」：直连自己的 TTS，同一时刻只读一条。
+class _ReadAloudButton extends ConsumerWidget {
+  const _ReadAloudButton({required this.messageKey, required this.text});
+
+  final String messageKey;
+  final String text;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phase = ref.watch(directReadAloudProvider).phaseOf(messageKey);
+    final busy = phase != ReadAloudPhase.idle;
+    return TextButton.icon(
+      onPressed: () => ref
+          .read(directReadAloudProvider.notifier)
+          .toggle(
+            messageKey,
+            text,
+            onError: (_) =>
+                ScaffoldMessenger.maybeOf(context)
+                    ?.showSnackBar(SnackBar(content: Text(context.l10n.directReadAloudFailed))),
+          ),
+      icon: phase == ReadAloudPhase.loading
+          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+          : Icon(busy ? Icons.stop_circle_outlined : Icons.volume_up_outlined, size: 16),
+      label: Text(busy ? context.l10n.directReadAloudStop : context.l10n.directReadAloud),
+      style: TextButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
     );
   }
 }
@@ -395,7 +491,10 @@ class _DirectChatImageState extends State<_DirectChatImage> {
     if (bytes != null) {
       return GestureDetector(
         onTap: () => showImageActions(context, image: MemoryImage(bytes), load: () async => bytes, name: _name),
-        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(bytes, fit: BoxFit.contain, width: double.infinity)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.memory(bytes, fit: BoxFit.contain, width: double.infinity),
+        ),
       );
     }
     if (widget.source.startsWith('http')) {
@@ -408,7 +507,12 @@ class _DirectChatImageState extends State<_DirectChatImage> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.network(widget.source, fit: BoxFit.contain, width: double.infinity, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+          child: Image.network(
+            widget.source,
+            fit: BoxFit.contain,
+            width: double.infinity,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
         ),
       );
     }
@@ -444,16 +548,16 @@ class _AnimatedSvgCard extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.all(6),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.play_arrow, size: 14, color: Colors.white),
                     const SizedBox(width: 2),
-                    Text(
-                      context.l10n.directAnimatedPlay,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                    ),
+                    Text(context.l10n.directAnimatedPlay, style: const TextStyle(color: Colors.white, fontSize: 11)),
                   ],
                 ),
               ),

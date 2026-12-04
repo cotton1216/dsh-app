@@ -90,5 +90,8 @@
   "directCallReconnecting": "Connection lost, reconnecting…",
   "directVoiceUseDoubaoEndpoint": "Use Doubao endpoint",
   "directVoiceUseGatewayEndpoint": "Use Ruyi gateway",
-  "directAnimatedPlay": "Play"
+  "directAnimatedPlay": "Play",
+  "directReadAloud": "Read aloud",
+  "directReadAloudStop": "Stop reading",
+  "directReadAloudFailed": "Could not read aloud"
 }

@@ -15036,6 +15036,24 @@ abstract class L10n {
   /// **'播放'**
   String get directAnimatedPlay;
 
+  /// No description provided for @directReadAloud.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读'**
+  String get directReadAloud;
+
+  /// No description provided for @directReadAloudStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止朗读'**
+  String get directReadAloudStop;
+
+  /// No description provided for @directReadAloudFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读失败'**
+  String get directReadAloudFailed;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:

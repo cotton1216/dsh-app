@@ -8519,6 +8519,15 @@ class L10nEn extends L10n {
   String get directAnimatedPlay => 'Play';
 
   @override
+  String get directReadAloud => 'Read aloud';
+
+  @override
+  String get directReadAloudStop => 'Stop reading';
+
+  @override
+  String get directReadAloudFailed => 'Could not read aloud';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override

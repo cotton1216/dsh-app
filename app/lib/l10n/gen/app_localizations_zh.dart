@@ -8051,6 +8051,15 @@ class L10nZh extends L10n {
   String get directAnimatedPlay => '播放';
 
   @override
+  String get directReadAloud => '朗读';
+
+  @override
+  String get directReadAloudStop => '停止朗读';
+
+  @override
+  String get directReadAloudFailed => '朗读失败';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override
