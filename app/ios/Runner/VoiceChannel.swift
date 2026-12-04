@@ -589,6 +589,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     guard UIApplication.shared.applicationState == .active,
       UIApplication.shared.isProtectedDataAvailable else { return "microphone" }
     stopCall()
+    // 系统朗读可能还占着媒体租约：通话要麦克风，先把它收掉。
+    stopSpeaking()
     stopPlayback(phase: "stopped")
     IOSAudioSessionCoordinator.shared.retry(userInitiated: true)
     do {
@@ -678,13 +680,18 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   }
 
   /// 系统朗读：手机自带语音，离线也能出声，只用于兜底。
-  /// 会先把音频会话切到 playback — 通话/朗读 PCM 期间会话可能是
-  /// playAndRecord，声音会走听筒，听上去就是"没声音"。
+  /// 会话必须走 coordinator 的媒体租约：自己 setCategory(.playback, mode:
+  /// .spokenAudio) 会被它当成"外来的播放器"，之后通话 acquire 麦克风一律 busy
+  /// （用户看到的「麦克风被占用或打不开」）。读完释放，通话才能拿到麦克风。
   private func speak(_ text: String) {
     stopSpeaking()
-    let session = AVAudioSession.sharedInstance()
-    try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-    try? session.setActive(true)
+    do {
+      try mediaAudio.acquire()
+    } catch {
+      // PCM 播放可能还占着媒体租约：先把它停掉再拿一次，拿不到也照样念。
+      stopPlayback(phase: "stopped")
+      do { try mediaAudio.acquire() } catch { trace("system-speak-busy") }
+    }
     let utterance = AVSpeechUtterance(string: text)
     utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
     utterance.rate = 0.5
@@ -698,6 +705,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private func stopSpeaking() {
     synthesizer?.stopSpeaking(at: .immediate)
     synthesizer = nil
+    // 通话自己持有会话，别在通话中释放别人的租约。
+    if !callActive { mediaAudio.release() }
   }
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
@@ -706,11 +715,18 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
     trace("system-speak-done")
-    if self.synthesizer === synthesizer { self.synthesizer = nil }
+    if self.synthesizer === synthesizer {
+      self.synthesizer = nil
+      if !callActive { mediaAudio.release() }
+    }
   }
 
   func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
     trace("system-speak-cancel")
+    if self.synthesizer === synthesizer {
+      self.synthesizer = nil
+      if !callActive { mediaAudio.release() }
+    }
   }
 
   private func open(_ args: [String: Any]) -> Bool {
