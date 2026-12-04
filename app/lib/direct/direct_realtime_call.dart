@@ -11,6 +11,9 @@
 // 退避重连；几轮都连不上才把原因交给通话页。
 
 import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +37,14 @@ class DirectRealtimeCall extends ChangeNotifier {
        _mic = microphone ?? StreamingPcmCapture();
 
   static const _streamId = 'direct-realtime-call';
+
+  /// 通话上行 PCM 的会话号，非 0 时原生才会把采集帧发过来。
+  static const _pcmSession = 1;
+
+  /// 诊断计数：上行帧 / 收到的文字增量 / 收到的音频块。挂断时落盘，方便事后查。
+  int _sentFrames = 0;
+  int _gotTexts = 0;
+  int _gotAudio = 0;
 
   /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
   static const _reconnectRounds = 8;
@@ -70,6 +81,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   StreamSubscription<SpeechAudioEvent>? _audioSub;
   StreamSubscription<Uint8List>? _framesSub;
+  StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<Uint8List>? _inAudioSub;
   StreamSubscription<String>? _textSub;
   StreamSubscription<RealtimeState>? _stateSub;
@@ -100,38 +112,45 @@ class DirectRealtimeCall extends ChangeNotifier {
       return;
     }
     _audioSub = audio.events.listen(_onAudio);
-    _framesSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
+    // 上行音频用通话自己那路采集（带回声消除），iOS 与 Android 都在 callStart 里
+    // 打开；原来是 dsh/voice 的 streamingPcm，iOS 没实现会抛 MissingPluginException。
+    _framesSub = audio.pcm.listen((frame) {
+      _sentFrames++;
+      _transport?.sendAudio(frame);
+    });
+    // Android 的上行仍走 dsh/voice 的 streamingPcm（通话那路不发帧）。
+    if (Platform.isAndroid) {
+      _micSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
+    }
     try {
       await audio.stop();
-      // 先开播放流：有的会话一连上就打招呼，早到的音频也能排队播出来。
+      // 先进入通话态：原生只允许在通话里开播放流（call 模式的 open 会校验
+      // callActive），所以麦克风先就位，再开播放，最后连线。
+      var called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
+      if (called == CallStart.permission && await _requestMicrophone()) {
+        called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
+      }
+      if (_disposed || _phase == CallPhase.ended) {
+        if (called == CallStart.ok) await audio.stopCall();
+        return;
+      }
+      if (called != CallStart.ok) {
+        await _end(called == CallStart.permission ? DirectCallEnd.permission : DirectCallEnd.microphone);
+        return;
+      }
+      // 播放流建在连接之前：有的会话一连上就打招呼，早到的音频也能排队播出来。
       if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
-        throw StateError('audio unavailable');
+        throw StateError('audio channel busy');
       }
       await _connect(settings);
       if (_ending || _disposed) {
         await _closeTransport();
         return;
       }
-      var called = await audio.startCall(bargeIn: true);
-      if (called == CallStart.permission && await _requestMicrophone()) {
-        called = await audio.startCall(bargeIn: true);
-      }
-      if (_disposed || _phase == CallPhase.ended) {
-        if (called == CallStart.ok) await audio.stopCall();
-        return;
-      }
-      switch (called) {
-        case CallStart.ok:
-          await _mic.start(StreamingPcmSource.call);
-          if (_disposed || _phase == CallPhase.ended) return;
-          _since = DateTime.now();
-          _set(CallPhase.listening);
-          return;
-        case CallStart.permission:
-          _end(DirectCallEnd.permission);
-        case CallStart.microphone || CallStart.unavailable:
-          _end(DirectCallEnd.microphone);
-      }
+      if (Platform.isAndroid) await _mic.start(StreamingPcmSource.call);
+      if (_disposed || _phase == CallPhase.ended) return;
+      _since = DateTime.now();
+      _set(CallPhase.listening);
     } on Object catch (e) {
       _error = _friendly(e);
       await _end(DirectCallEnd.failed);
@@ -213,6 +232,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     final text = '$error';
     final lower = text.toLowerCase();
     if (lower.contains('upstream usage unavailable')) return '上游语音服务暂时不可用';
+    if (lower.contains('audio channel busy')) return '音频通道打不开，可能被其他通话占用，稍后再试';
     if (lower.contains('socketexception') ||
         lower.contains('failed host lookup') ||
         lower.contains('network is unreachable') ||
@@ -220,7 +240,9 @@ class DirectRealtimeCall extends ChangeNotifier {
         lower.contains('connection reset') ||
         lower.contains('timed out') ||
         lower.contains('timeout')) {
-      return '网络不可用，请检查连接';
+      // 附上原始原因：握手被拒、域名不可达、超时，处理方式完全不同。
+      final raw = text.length > 140 ? '${text.substring(0, 140)}…' : text;
+      return '网络不可用，请检查连接（$raw）';
     }
     return text;
   }
@@ -272,6 +294,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   void _onAudioDelta(Uint8List bytes) {
     if (_phase == CallPhase.ended || bytes.isEmpty || _reconnecting) return;
+    _gotAudio++;
     unawaited(audio.write(_streamId, bytes));
     _answered = true;
     _set(CallPhase.speaking);
@@ -281,6 +304,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   void _onText(String text) {
     if (_phase == CallPhase.ended || text.isEmpty || _reconnecting) return;
+    _gotTexts++;
     _caption += text;
     _answered = true;
     if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
@@ -317,6 +341,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _end(DirectCallEnd reason) async {
     if (_ending) return;
     _ending = true;
+    unawaited(_recordDiagnostics(reason));
     _reconnecting = false;
     _ended = reason;
     if (_phase != CallPhase.ended) {
@@ -324,6 +349,23 @@ class DirectRealtimeCall extends ChangeNotifier {
       notifyListeners();
     }
     await _teardown();
+  }
+
+  /// 挂断时把这一通的收发计数落到 prefs（direct.realtime.lastCall），
+  /// 连不上、听不到时不用抓 Xcode 日志也能判断是上行没发还是下行没回。
+  Future<void> _recordDiagnostics(DirectCallEnd reason) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'direct.realtime.lastCall',
+        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotAudio=$_gotAudio '
+            'endpoint=${_settings?.endpoint ?? ''} model=${_settings?.model ?? ''} '
+            'appId=${(_settings?.appId ?? '').isEmpty ? 'empty' : 'set'} '
+            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''}',
+      );
+    } on Object {
+      // 诊断不该影响通话收尾。
+    }
   }
 
   Future<void> _closeTransport() async {
@@ -344,6 +386,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     await _mic.stop();
     await _audioSub?.cancel();
     await _framesSub?.cancel();
+    await _micSub?.cancel();
     _audioSub = null;
     _framesSub = null;
     await _closeTransport();

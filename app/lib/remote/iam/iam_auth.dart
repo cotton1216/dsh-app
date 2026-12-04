@@ -191,6 +191,10 @@ IamAttempt newIamAttempt({required String clientId, required String redirectUri}
 
 /// [prompt] is `login` for the first (relay) authorization, and `none` for
 /// the model-side attempt so an existing IAM session can complete silently.
+/// 规范入口在 /iam/api/oidc/authorize；/api/oidc/authorize 只是 302 到这里，
+/// 探测时不跟随后就会把 302+HTML 误判成「客户端已注册」。
+/// 注意 [iamOrigin] 已经带 `/iam`，这里只补 `/api/oidc/authorize`：
+/// 拼成 `/iam/iam/...` 会落到 IAM 前端页面（200 HTML），登录后报「没有操作权限」。
 Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
     .replace(
       queryParameters: {
@@ -452,6 +456,32 @@ class IamAuth {
       models.add(IamVoiceModel(id: id, kind: kind, name: _string(raw['name'])));
     }
     return models;
+  }
+
+  /// 这个 IAM 客户端注册过没有：只发一次 `prompt=none` 的授权请求，看服务端
+  /// 是往回调地址跳（合法），还是直接回 `invalid_client`（没注册）。
+  ///
+  /// 内嵌浏览器里没注册的客户端只会停在一页 JSON 上，用户既登不进去也退不回，
+  /// 所以授权前先问一句，避免把人困在错误页里。
+  Future<bool> isClientRegistered({required String clientId, required String redirectUri}) async {
+    final probe = newIamAttempt(clientId: clientId, redirectUri: redirectUri);
+    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none'))..followRedirects = true;
+    try {
+      final response = await _client.send(request).timeout(const Duration(seconds: 10));
+      final body = await response.stream.bytesToString();
+      if (body.contains('invalid_client') || body.contains('client is not registered')) {
+        debugPrint('[iam] client $clientId not registered');
+        return false;
+      }
+      return true;
+    } on TimeoutException {
+      // 探不出来就按可用处理：真不可用时用户能关掉浏览器退回来。
+      debugPrint('[iam] client probe timeout for $clientId');
+      return true;
+    } catch (error) {
+      debugPrint('[iam] client probe failed for $clientId: $error');
+      return true;
+    }
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {

@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../launch/launch_state.dart';
+import '../../remote/iam/iam_login_controller.dart';
+import '../../remote/iam/ruyi_account_gate.dart';
 import '../../launch/startup_trace.dart';
 import '../../runtime/local_footprint.dart';
 import '../../diagnostics/diagnostics_publish.dart';
@@ -16,6 +18,7 @@ import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
 import '../../state/app_mode_state.dart';
+import '../../state/build_features.dart';
 import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
@@ -24,7 +27,9 @@ import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
 import '../../ui_config/ui_skill.dart';
 import '../../usage/usage_stats.dart';
+import '../account/ruyi_login_page.dart';
 import '../common/usage_privacy_notice.dart';
+import '../modes/mode_switch.dart';
 import '../onboarding/onboarding_flow.dart';
 import '../onboarding/setup_progress.dart';
 import '../remote/remote_screen.dart';
@@ -77,6 +82,8 @@ OnboardingStep? initialOnboardingStep({
     if (status.phase == RuntimePhase.installing) return OnboardingStep.runtime;
     // Runs without it (also after leaving a failed upgrade for a remote host).
     if (prefs.localDeclined) return null;
+    // 本机引擎隐藏期间不引导「装本机」：模型已由如意账号落在直连，直接进主界面。
+    if (kLocalEngineHidden) return null;
     // An upgrade (an older rootfs exists) skips the welcome and the choice.
     if (!runtimeStepAsks(status)) return OnboardingStep.runtime;
     return prefs.welcomeSeen ? OnboardingStep.runtime : OnboardingStep.welcome;
@@ -230,6 +237,31 @@ class _RootGateState extends ConsumerState<RootGate> {
     unawaited(_prefs.setSetupStep(null));
   }
 
+  // ── 如意账号登录门 ──
+
+  /// 登录页走完：模型已写进引擎，直接进主界面（有如意账号就不再问 Key）。
+  void _afterRuyiLogin() {
+    final state = ref.read(iamLoginProvider);
+    ref.read(ruyiAccountGateProvider.notifier).markSignedIn(modelCount: state.modelCount);
+    unawaited(ref.read(ruyiLoginSnoozeProvider.notifier).clear());
+    _autoStartDone = true;
+    // 模型在手机本地，不再等引擎；登录完直接进直连模式。
+    if (kLocalEngineHidden) unawaited(ref.read(appModeProvider.notifier).setStartup(AppMode.direct));
+    _goTo(null);
+    if (kLocalEngineHidden) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openAppMode(context, AppMode.direct);
+      });
+    }
+  }
+
+  /// 「稍后再说」：这次不登录，几天内不再拦。
+  Future<void> _skipRuyiLogin() async {
+    await ref.read(ruyiLoginSnoozeProvider.notifier).snooze();
+    if (!mounted) return;
+    setState(() {});
+  }
+
   /// 「远程主机」: the host list over the setup step. Picking a host there
   /// (it closes itself) finishes first run without the runtime; coming back
   /// without one returns to the choice.
@@ -260,6 +292,17 @@ class _RootGateState extends ConsumerState<RootGate> {
   /// runtime nor a key before the first message (it asks then). The app runs
   /// without the runtime, as on a remote host, until 工作 installs it; every
   /// launch opens in 酒馆 until the person picks another mode.
+  /// 主机切换里的 Chat：不装引擎，直接进直连聊天。
+  void _chooseChat() {
+    if (_beside) _leaveBeside();
+    unawaited(ref.read(appModeProvider.notifier).setStartup(AppMode.direct));
+    unawaited(_prefs.setLocalDeclined(true));
+    _autoStartDone = true;
+    _goTo(null);
+  }
+
+  // 酒馆入口先隐藏，方法留着以便恢复。
+  // ignore: unused_element
   void _chooseTavern() {
     _observeSetup(UsageOperation.onboardingTavern);
     if (_beside) _leaveBeside();
@@ -364,6 +407,11 @@ class _RootGateState extends ConsumerState<RootGate> {
     });
     if (runtime.status.phase == RuntimePhase.running) _publishDiagnostics();
 
+    // 如意账号没登录（或已失效）时先请用户登录；「稍后再说」在几天内不再问。
+    final ruyi = ref.watch(ruyiAccountGateProvider);
+    final snooze = ref.watch(ruyiLoginSnoozeProvider);
+    final askRuyiLogin = snooze.loaded && ruyi.needsLogin && !snooze.hidden;
+
     final Widget child;
     if (!settings.loaded || !runtime.loaded || !prefs.loaded) {
       StartupTrace.mark('waiting: settings ${settings.loaded}, engine ${runtime.loaded}, setup ${prefs.loaded}');
@@ -382,13 +430,15 @@ class _RootGateState extends ConsumerState<RootGate> {
         if (_chooseRuntime && _step != null) ref.read(localFootprintProvider);
         _resumeBeside(prefs.setupStep, runtime.status);
       }
-      if (_step case final step?) {
+      if (askRuyiLogin) {
+        child = RuyiLoginPage(onDone: _afterRuyiLogin, onSkip: _skipRuyiLogin);
+      } else if (_step case final step?) {
         child = OnboardingFlow(
           step: step,
           chooseRuntime: _chooseRuntime,
           beside: _beside,
           onLocal: _chooseRuntime ? _chooseLocal : null,
-          onTavern: _chooseRuntime ? _chooseTavern : null,
+          onTavern: _chooseRuntime ? _chooseChat : null,
           onAppearanceDone: _afterAppearance,
           onAccessDone: _afterAccess,
           onFinished: _afterFinishing,
@@ -425,7 +475,9 @@ class _RootGateState extends ConsumerState<RootGate> {
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
       child: KeyedSubtree(
-        key: ValueKey(child is _Splash ? 'splash' : (_step == null ? 'home' : 'onboarding')),
+        key: ValueKey(
+          child is _Splash ? 'splash' : (child is RuyiLoginPage ? 'ruyi-login' : (_step == null ? 'home' : 'onboarding')),
+        ),
         child: child,
       ),
     );

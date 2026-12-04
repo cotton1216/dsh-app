@@ -98,7 +98,7 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
     if (_call.phase == CallPhase.ended) {
       return (
         switch (_call.ended) {
-          DirectCallEnd.notConfigured => l10n.directVoiceNotConfigured,
+          DirectCallEnd.notConfigured => l10n.directVoiceFallbackTurn,
           DirectCallEnd.permission => l10n.speechCallEndPermission,
           DirectCallEnd.microphone => l10n.speechCallEndMicrophone,
           DirectCallEnd.failed => l10n.directRealtimeTestFailed,
@@ -160,6 +160,16 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                         padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                         child: Row(
                           children: [
+                            // 明确的返回：连不上时用户也能退出去，不必等挂断。
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                unawaited(_call.hangUp());
+                                Navigator.of(context).maybePop();
+                              },
+                              icon: Icon(Icons.close, color: ink.fg.withValues(alpha: 0.92)),
+                            ),
                             Flexible(
                               child: Text(
                                 l10n.directVoiceRealtime,
@@ -250,7 +260,10 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                           HangUpKey(
                             icon: AppIcons.hangUp,
                             label: l10n.speechCallHangUp,
-                            onTap: ended ? null : () => unawaited(_call.hangUp()),
+                            // 已结束时这一下是「离开」，不能是灰的点不动。
+                            onTap: ended
+                                ? () => Navigator.of(context).maybePop()
+                                : () => unawaited(_call.hangUp()),
                           ),
                           CallKey(
                             icon: _call.speaker ? AppIcons.readAloud : AppIcons.earpiece,

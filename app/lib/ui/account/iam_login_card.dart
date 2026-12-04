@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../remote/iam/iam_login_controller.dart';
-import '../../state/engine_control.dart';
-import '../../state/onboarding_state.dart';
 import '../common/brief_notice.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'iam_sign_in_action.dart';
 
 /// 如意账号（IAM）登录入口：统一身份授权后自动导入账号内的模型，不需要
 /// 手工粘贴 Key。引导页和「模型与账号」页共用这一张卡片。
@@ -29,20 +28,8 @@ class _IamLoginCardState extends ConsumerState<IamLoginCard> {
     final current = ref.read(iamLoginProvider);
     if (current.busy) return;
     FocusScope.of(context).unfocus();
-    // 模型要写进引擎：先把本机引擎拉起来（已连着远程主机时是空操作）。
-    try {
-      await EngineControl.ensureStarted(ProviderScope.containerOf(context, listen: false));
-    } catch (_) {
-      // 引擎起不来时写模型那一步会给出提示。
-    }
-    await ref.read(iamLoginProvider.notifier).signIn(modelsOnly: current.relaySignedIn);
-    if (!mounted) return;
-    final state = ref.read(iamLoginProvider);
-    if (!state.signedIn) return;
-    if (widget.onboarding) {
-      await ref.read(onboardingPrefsProvider.notifier).setKeySkipped(false);
-      if (!mounted) return;
-    }
+    final state = await startRuyiSignIn(ref, onboarding: widget.onboarding);
+    if (!mounted || !state.signedIn) return;
     if (widget.onSignedIn case final done?) {
       done(state);
     } else {

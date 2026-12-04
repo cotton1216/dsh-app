@@ -7955,10 +7955,22 @@ class L10nZh extends L10n {
   String get directImageGenerating => '正在生成图片…';
 
   @override
+  String get directReplying => '正在回复…';
+
+  @override
   String get directConfigureModel => '去配置模型';
 
   @override
   String get directConversations => '历史对话';
+
+  @override
+  String get directVoiceSettingsEntry => '语音设置';
+
+  @override
+  String get directRealtimeEntryHint => '接入点、模型与音色';
+
+  @override
+  String get directConversationsEmpty => '还没有对话';
 
   @override
   String get directUntitled => '未命名对话';
@@ -8009,16 +8021,49 @@ class L10nZh extends L10n {
   String get directVoiceFallback => '未配置时，通话将自动回落到流式话轮模式（key 直连 ASR / TTS）。';
 
   @override
-  String get directVoiceNotConfigured => '实时语音未配置——通话将使用流式话轮回落';
+  String get directVoiceNotConfigured => '实时语音未配置';
+
+  @override
+  String get directVoiceModelReady => '语音模型已就绪';
 
   @override
   String get directVoiceConfigured => '实时语音已就绪';
+
+  @override
+  String get directVoiceFallbackTurn => '实时语音未开启';
+
+  @override
+  String get directRealtimeNeedsVolc => '全双工实时语音需要火山语音的 AppId 与 AccessKey；如意账号目前只下发朗读与识别模型。';
 
   @override
   String get directVoiceStartCall => '发起语音通话';
 
   @override
   String get directCallReconnecting => '连接断了，正在重连…';
+
+  @override
+  String get directVoiceUseDoubaoEndpoint => '填入豆包官方接入点';
+
+  @override
+  String get directVoiceUseGatewayEndpoint => '改回如意网关';
+
+  @override
+  String get directAnimatedPlay => '播放';
+
+  @override
+  String get directReadAloud => '朗读';
+
+  @override
+  String get directReadAloudStop => '停止朗读';
+
+  @override
+  String get directReadAloudFailed => '朗读失败';
+
+  @override
+  String get directAutoRead => '回复自动朗读';
+
+  @override
+  String get directAutoReadHint => '回复生成完就用语音读出来，不用再点气泡下的按钮';
 
   @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
@@ -12341,6 +12386,9 @@ class L10nZh extends L10n {
   String get localEnvTavernDetail => '接回 DeepSeek 的对话也在这里 · 不用安装';
 
   @override
+  String get localEnvChatDetail => '直接和模型聊 · 不用装引擎';
+
+  @override
   String get marketDisclaimerTitle => '插件市场风险提示与免责声明';
 
   @override
@@ -13090,7 +13138,7 @@ class L10nZh extends L10n {
   String get modeTavernSubtitle => '导入角色卡，开始一段故事';
 
   @override
-  String get modeDirect => '直连';
+  String get modeDirect => 'Chat';
 
   @override
   String get modeDirectSubtitle => '直连自定义大模型，无需安装 DSH';
@@ -20640,7 +20688,19 @@ class L10nZh extends L10n {
   String get iamErrGeneric => '登录失败，再试一次';
 
   @override
+  String get iamErrRelayClientMissing => '账号已登录，远程主机暂不可用';
+
+  @override
   String get iamProviderName => '如意账号';
+
+  @override
+  String get ruyiLoginTitle => '先登录如意账号';
+
+  @override
+  String get ruyiLoginBody => '用如意账号授权后，账号里的模型和语音会自动同步到这台手机，换设备也不用重新配置';
+
+  @override
+  String get ruyiLoginSkip => '稍后再说';
 
   @override
   String get shellApiKeyPrefixWarning => 'DeepSeek Key 通常以 sk- 开头，请确认没复制错';

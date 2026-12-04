@@ -14,6 +14,7 @@ import '../../links/app_links.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/onboarding_state.dart';
+import '../../direct/direct_ruyi_account.dart';
 import '../../state/providers_state.dart';
 import '../../state/settings_state.dart';
 import 'iam_auth.dart';
@@ -122,11 +123,7 @@ class IamLoginController extends Notifier<IamLoginState> {
     try {
       final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
       await file.delete();
-      await debugComplete(
-        code: '${json['code']}',
-        stateValue: '${json['state']}',
-        verifier: '${json['verifier']}',
-      );
+      await debugComplete(code: '${json['code']}', stateValue: '${json['state']}', verifier: '${json['verifier']}');
     } catch (error) {
       debugPrint('[iam] debug file failed $error');
     }
@@ -196,6 +193,14 @@ class IamLoginController extends Notifier<IamLoginState> {
       if (skipRelay) {
         relayAccount = previous.relayAccountName;
         hostCount = previous.relayHostCount;
+      } else if (!await auth.isClientRegistered(
+        clientId: iamRelayClientId,
+        redirectUri: iamRelayRedirectUriForPlatform,
+      )) {
+        // 中继的 IAM 客户端在服务端没注册：内嵌浏览器只会停在一页 invalid_client，
+        // 用户退不出来。跳过中继，先把如意账号和模型登录做完。
+        relayError = appL10n.iamErrRelayClientMissing;
+        debugPrint('[iam] relay client unregistered, models only');
       } else {
         final relayAttempt = newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform);
         final relayCallback = await _authorize(relayAttempt, prompt: 'login');
@@ -267,6 +272,14 @@ class IamLoginController extends Notifier<IamLoginState> {
       final result = await auth.finish(modelCallback, modelAttempt);
       debugPrint('[iam] finish ok account=${result.account.label} models=${result.models.length}');
 
+      // 先把 Key 与模型落进直连模式的本地供应商：没有引擎、没连主机也能立刻用。
+      try {
+        await importRuyiSignIn(ref, result);
+        await rememberRuyiVoiceModels(ref, result.voiceModels, key: result.key.value);
+      } catch (error) {
+        debugPrint('[iam] direct import failed: $error');
+      }
+
       _pending = result;
       _pendingRelayAccount = relayAccount;
       _pendingRelayHosts = hostCount;
@@ -297,7 +310,18 @@ class IamLoginController extends Notifier<IamLoginState> {
       if (backend != null) {
         await _importPending(backend);
       } else {
-        debugPrint('[iam] models ready=${result.models.length}; waiting for backend');
+        // 直连供应商已经拿到 Key 与完整目录：没有引擎也等于登录完成，
+        // 不再把「等主机连接」当成一次登录没做完。
+        debugPrint('[iam] direct provider saved, engine absent: done');
+        state = IamLoginState(
+          stage: IamLoginStage.done,
+          accountName: result.account.label,
+          modelCount: result.models.length,
+          relayAccountName: relayAccount,
+          relayHostCount: hostCount,
+          relaySignedIn: relayAccount != null,
+          error: relayError,
+        );
       }
     } on TimeoutException {
       state = IamLoginState(

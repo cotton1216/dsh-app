@@ -82,6 +82,10 @@ class SpeechAudio {
   final MethodChannel _channel;
   final _events = StreamController<SpeechAudioEvent>.broadcast();
 
+  /// 通话采集的 16 kHz PCM16（每帧 20 ms），只有 callStart 传了 pcmSession 才有。
+  final _pcm = StreamController<Uint8List>.broadcast();
+  Stream<Uint8List> get pcm => _pcm.stream;
+
   /// OH rejects a retired or unavailable route. Its caller must retain that
   /// failure and commit only a current native acknowledgement.
   final bool requiresSpeakerAck;
@@ -93,6 +97,10 @@ class SpeechAudio {
     final args = call.arguments;
     if (args is! Map) return;
     double value() => ((args['value'] as num?) ?? 0).toDouble().clamp(0.0, 1.0);
+    if (args['type'] == 'pcm' && args['bytes'] is Uint8List) {
+      if (!_pcm.isClosed) _pcm.add(args['bytes'] as Uint8List);
+      return;
+    }
     final event = switch (args['type']) {
       'play' => switch (PlayPhase.values.asNameMap()[args['what']]) {
         final phase? when args['id'] is String => PlayEvent(args['id'] as String, phase),
@@ -130,6 +138,11 @@ class SpeechAudio {
   /// the stream is gone.
   Future<int> write(String id, Uint8List bytes) async => await _invoke<int>('write', {'id': id, 'bytes': bytes}) ?? -1;
 
+  /// 系统语音（不联网、不依赖服务端）：TTS 合成不出来时兜底朗读。
+  Future<bool> speakSystem(String text) async => await _invoke<bool>('speak', {'text': text}) ?? false;
+
+  Future<void> stopSystem() async => await _invoke<void>('speakStop');
+
   /// The bytes waiting to play on stream [id], or -1 when it is gone.
   Future<int> waiting(String id) async => await _invoke<int>('waiting', {'id': id}) ?? -1;
 
@@ -146,8 +159,12 @@ class SpeechAudio {
   /// Stream [id] quieter while the person may be speaking over it, or back to full.
   Future<void> duck(String id, bool on) => _invoke<void>('duck', {'id': id, 'on': on});
 
-  Future<CallStart> startCall({required bool bargeIn, CallPause pause = CallPause.normal}) async =>
-      switch (await _invoke<String>('callStart', {'bargeIn': bargeIn, 'pause': pause.name})) {
+  Future<CallStart> startCall({required bool bargeIn, CallPause pause = CallPause.normal, int pcmSession = 0}) async =>
+      switch (await _invoke<String>('callStart', {
+        'bargeIn': bargeIn,
+        'pause': pause.name,
+        if (pcmSession != 0) 'pcmSession': pcmSession,
+      })) {
         'ok' => CallStart.ok,
         'permission' => CallStart.permission,
         'microphone' => CallStart.microphone,
@@ -191,6 +208,7 @@ class SpeechAudio {
   void dispose() {
     _channel.setMethodCallHandler(null);
     unawaited(_events.close());
+    unawaited(_pcm.close());
   }
 }
 

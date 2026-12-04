@@ -473,7 +473,7 @@ struct IOSPCMChunkJoiner {
 // The call UI uses dsh/speech, while dictation uses dsh/voice above. Keep a
 // single native input/output graph for calls so the microphone and reply can
 // coexist under iOS voice processing. Android's channel owns the same wire ABI.
-final class IOSSpeechChannel: NSObject {
+final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private final class Playback {
     let id: String
     let format: AVAudioFormat
@@ -503,6 +503,10 @@ final class IOSSpeechChannel: NSObject {
   private var speaking = false
   private var utterance = Data()
   private var oldIdleTimer = false
+  /// 非 0 时把通话采集到的 16 kHz PCM 按 20 ms 切片实时发给 Dart（直连实时语音用）。
+  private var pcmSessionId = 0
+  /// 系统朗读（兜底）：网络 TTS 合成失败时，直接用手机语音把文字念出来。
+  private var synthesizer: AVSpeechSynthesizer?
 
   /// A bounded, content-free record of where native playback stopped.
   private func trace(_ stage: String) {
@@ -543,6 +547,16 @@ final class IOSSpeechChannel: NSObject {
       if callActive { try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none) }
       let speaker = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
       reply(callActive ? speaker : requested)
+    case "speak":
+      if let text = args["text"] as? String, !text.isEmpty {
+        speak(text)
+        reply(true)
+      } else {
+        reply(false)
+      }
+    case "speakStop":
+      stopSpeaking()
+      reply(nil)
     case "open": reply(open(args))
     case "write": reply(write(args))
     case "waiting":
@@ -598,6 +612,7 @@ final class IOSSpeechChannel: NSObject {
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
       bargeIn = args["bargeIn"] as? Bool != false
+      pcmSessionId = args["pcmSession"] as? Int ?? 0
       setPause(args["pause"] as? String)
       oldIdleTimer = UIApplication.shared.isIdleTimerDisabled
       UIApplication.shared.isIdleTimerDisabled = true
@@ -617,6 +632,7 @@ final class IOSSpeechChannel: NSObject {
     callAudio.release()
     if wasActive { UIApplication.shared.isIdleTimerDisabled = oldIdleTimer }
     speaking = false; utterance = Data(); silenceMilliseconds = 0
+    pcmSessionId = 0
     if wasActive, let error { event(["type": "callError", "reason": error]) }
   }
 
@@ -627,6 +643,7 @@ final class IOSSpeechChannel: NSObject {
   private func heard(_ pcm: Data, level: Double) {
     guard callActive, !muted else { return }
     event(["type": "micLevel", "value": level])
+    if pcmSessionId != 0 { emitPcm(pcm) }
     let milliseconds = pcm.count * 1_000 / (16_000 * 2)
     let voiced = level > (playback != nil || externalPlaying ? 0.34 : 0.13)
     if voiced {
@@ -644,6 +661,56 @@ final class IOSSpeechChannel: NSObject {
       if duration >= 250 { event(["type": "utterance", "wav": Self.wav(utterance), "ms": duration]) }
       utterance = Data(); speaking = false; silenceMilliseconds = 0
     }
+  }
+
+  /// 通话采集的 PCM 原样切 20 ms（640 字节）一帧发给 Dart，供直连实时语音上行。
+  private func emitPcm(_ data: Data) {
+    let size = 640
+    var offset = 0
+    while offset < data.count {
+      let end = min(offset + size, data.count)
+      event([
+        "type": "pcm", "rate": 16_000, "pcmSession": pcmSessionId,
+        "bytes": FlutterStandardTypedData(bytes: data.subdata(in: offset..<end)),
+      ])
+      offset = end
+    }
+  }
+
+  /// 系统朗读：手机自带语音，离线也能出声，只用于兜底。
+  /// 会先把音频会话切到 playback — 通话/朗读 PCM 期间会话可能是
+  /// playAndRecord，声音会走听筒，听上去就是"没声音"。
+  private func speak(_ text: String) {
+    stopSpeaking()
+    let session = AVAudioSession.sharedInstance()
+    try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+    try? session.setActive(true)
+    let utterance = AVSpeechUtterance(string: text)
+    utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+    utterance.rate = 0.5
+    let synth = AVSpeechSynthesizer()
+    synth.delegate = self
+    synthesizer = synth
+    synth.speak(utterance)
+    trace("system-speak")
+  }
+
+  private func stopSpeaking() {
+    synthesizer?.stopSpeaking(at: .immediate)
+    synthesizer = nil
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+    trace("system-speak-start")
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    trace("system-speak-done")
+    if self.synthesizer === synthesizer { self.synthesizer = nil }
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    trace("system-speak-cancel")
   }
 
   private func open(_ args: [String: Any]) -> Bool {

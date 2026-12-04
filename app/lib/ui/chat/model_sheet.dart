@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../remote/iam/ruyi_models_sync.dart';
 import '../../state/models_state.dart';
 import '../../state/settings_state.dart';
 import '../common/app_sheet.dart';
@@ -463,6 +464,16 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
   Timer? _close;
 
   @override
+  void initState() {
+    super.initState();
+    // 打开弹窗顺手静默拉一次最新模型清单（30 秒内重复打开走节流）。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(ruyiModelsSyncProvider).refresh(reason: RuyiRefreshReason.sheet));
+    });
+  }
+
+  @override
   void dispose() {
     _close?.cancel();
     super.dispose();
@@ -485,6 +496,8 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
       _channel = model.provider;
     });
     if (!widget.confirmSelection) widget.onSelected(next);
+    // 选完再对一次目录：下次进来看到的就是最新清单。
+    unawaited(ref.read(ruyiModelsSyncProvider).refresh(reason: RuyiRefreshReason.pick));
   }
 
   void _pickEffort(String effort) {

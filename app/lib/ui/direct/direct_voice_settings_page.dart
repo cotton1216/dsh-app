@@ -36,6 +36,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   final _asrModelCtrl = TextEditingController();
   final _audio = SpeechAudio();
   bool _enabled = false;
+  bool _autoRead = true;
   bool _saving = false;
   bool _fetching = false;
   bool _previewing = false;
@@ -49,15 +50,17 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   void initState() {
     super.initState();
     final s = ref.read(directRealtimeSettingsProvider);
-    _endpointCtrl.text = s.endpoint;
+    // 接入点与模型给一个默认值：网关地址用如意 Key 就能连，豆包官方地址要 AppId/AccessKey。
+    _endpointCtrl.text = s.endpoint.trim().isEmpty ? directRealtimeEndpointDefault : s.endpoint;
     _appIdCtrl.text = s.appId;
     _tokenCtrl.text = s.token;
-    _modelCtrl.text = s.model;
+    _modelCtrl.text = s.model.trim().isEmpty ? directRealtimeModelDefault : s.model;
     _voiceBaseCtrl.text = s.voiceBaseUrl;
     _ttsModelCtrl.text = s.ttsModel;
     _ttsVoiceCtrl.text = s.ttsVoice.isEmpty ? directTtsVoiceDefault : s.ttsVoice;
     _asrModelCtrl.text = s.asrModel;
     _enabled = s.enabled;
+    _autoRead = s.autoRead;
   }
 
   @override
@@ -86,6 +89,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     try {
       await ref.read(directRealtimeSettingsProvider.notifier).update(DirectRealtimeConfig(
             enabled: _enabled,
+            autoRead: _autoRead,
             endpoint: _endpointCtrl.text.trim(),
             appId: _appIdCtrl.text.trim(),
             token: _tokenCtrl.text.trim(),
@@ -220,7 +224,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     final provider = ref.watch(directActiveProviderProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.directVoiceRealtime)),
+      appBar: AppBar(title: Text(l10n.directVoiceRealtime), leading: const BackButton()),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -231,12 +235,20 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              settings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured,
+              settings.configured
+                  ? l10n.directVoiceConfigured
+                  : settings.ttsConfigured
+                  ? l10n.directVoiceModelReady
+                  : l10n.directVoiceNotConfigured,
               style: TextStyle(color: settings.configured ? Colors.green.shade700 : Colors.orange.shade800),
             ),
           ),
           const SizedBox(height: 8),
           Text(l10n.directVoiceFallback, style: Theme.of(context).textTheme.bodySmall),
+          if (!settings.configured) ...[
+            const SizedBox(height: 6),
+            Text(l10n.directRealtimeNeedsVolc, style: Theme.of(context).textTheme.bodySmall),
+          ],
           const SizedBox(height: 16),
           SwitchListTile(
             title: Text(l10n.directVoiceEnable),
@@ -244,9 +256,35 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
             onChanged: (v) => setState(() => _enabled = v),
             contentPadding: EdgeInsets.zero,
           ),
+          SwitchListTile(
+            title: Text(l10n.directAutoRead),
+            subtitle: Text(l10n.directAutoReadHint),
+            value: _autoRead,
+            onChanged: (v) => setState(() => _autoRead = v),
+            contentPadding: EdgeInsets.zero,
+          ),
           TextField(
             controller: _endpointCtrl,
-            decoration: InputDecoration(labelText: l10n.directVoiceEndpoint, hintText: 'wss://…', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: l10n.directVoiceEndpoint, hintText: 'wss://ai.thchengtay.com/aiserver/v1/realtime', border: const OutlineInputBorder()),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.public, size: 16),
+                  label: Text(l10n.directVoiceUseDoubaoEndpoint),
+                  onPressed: () => setState(() => _endpointCtrl.text = directRealtimeDoubaoEndpoint),
+                ),
+                if (settings.endpoint.trim() == directRealtimeDoubaoEndpoint)
+                  ActionChip(
+                    avatar: const Icon(Icons.hub_outlined, size: 16),
+                    label: Text(l10n.directVoiceUseGatewayEndpoint),
+                    onPressed: () => setState(() => _endpointCtrl.text = directRealtimeEndpointDefault),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Row(

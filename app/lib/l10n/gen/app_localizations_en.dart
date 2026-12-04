@@ -8421,10 +8421,22 @@ class L10nEn extends L10n {
   String get directImageGenerating => 'Generating image…';
 
   @override
+  String get directReplying => 'Replying…';
+
+  @override
   String get directConfigureModel => 'Configure model';
 
   @override
   String get directConversations => 'Conversations';
+
+  @override
+  String get directVoiceSettingsEntry => 'Voice settings';
+
+  @override
+  String get directRealtimeEntryHint => 'Endpoint, model and voice';
+
+  @override
+  String get directConversationsEmpty => 'No conversations yet';
 
   @override
   String get directUntitled => 'Untitled chat';
@@ -8479,13 +8491,47 @@ class L10nEn extends L10n {
   String get directVoiceNotConfigured => 'Realtime voice not configured — calls use streaming-turn fallback';
 
   @override
+  String get directVoiceModelReady => 'Voice models ready';
+
+  @override
   String get directVoiceConfigured => 'Realtime voice ready';
+
+  @override
+  String get directVoiceFallbackTurn => 'Realtime voice is off';
+
+  @override
+  String get directRealtimeNeedsVolc =>
+      'Full-duplex realtime voice needs a Volc AppId and AccessKey; the Ruyi account only delivers TTS/ASR models.';
 
   @override
   String get directVoiceStartCall => 'Start voice call';
 
   @override
   String get directCallReconnecting => 'Connection lost, reconnecting…';
+
+  @override
+  String get directVoiceUseDoubaoEndpoint => 'Use Doubao endpoint';
+
+  @override
+  String get directVoiceUseGatewayEndpoint => 'Use Ruyi gateway';
+
+  @override
+  String get directAnimatedPlay => 'Play';
+
+  @override
+  String get directReadAloud => 'Read aloud';
+
+  @override
+  String get directReadAloudStop => 'Stop reading';
+
+  @override
+  String get directReadAloudFailed => 'Could not read aloud';
+
+  @override
+  String get directAutoRead => 'Read replies automatically';
+
+  @override
+  String get directAutoReadHint => 'Speak each reply as soon as it finishes, no tap needed';
 
   @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
@@ -13019,6 +13065,9 @@ class L10nEn extends L10n {
   String get localEnvTavernDetail => 'Bring DeepSeek chats over here too · nothing to install';
 
   @override
+  String get localEnvChatDetail => 'Chat with models directly · no engine needed';
+
+  @override
   String get marketDisclaimerTitle => 'Plugin marketplace risks and disclaimer';
 
   @override
@@ -13790,7 +13839,7 @@ class L10nEn extends L10n {
   String get modeTavernSubtitle => 'Import a character card and start a story';
 
   @override
-  String get modeDirect => 'Direct';
+  String get modeDirect => 'Chat';
 
   @override
   String get modeDirectSubtitle => 'Connect to your own model, no DSH needed';
@@ -21717,7 +21766,20 @@ class L10nEn extends L10n {
   String get iamErrGeneric => 'Sign-in failed. Try again.';
 
   @override
+  String get iamErrRelayClientMissing => 'Signed in; remote hosts are unavailable for now';
+
+  @override
   String get iamProviderName => 'Ruyi account';
+
+  @override
+  String get ruyiLoginTitle => 'Sign in to your Ruyi account';
+
+  @override
+  String get ruyiLoginBody =>
+      'Signing in brings this account’s models and voices to this phone—nothing to set up again on a new device';
+
+  @override
+  String get ruyiLoginSkip => 'Not now';
 
   @override
   String get shellApiKeyPrefixWarning => 'DeepSeek keys usually start with sk-. Check it was copied right.';

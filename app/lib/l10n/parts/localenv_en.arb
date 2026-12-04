@@ -38,5 +38,6 @@
   "marketInstallRefused": "This engine can't install market plugins",
   "localEnvChooseUseTitle": "How will you use Ruyi AI?",
   "localEnvTavernTitle": "Chat with characters",
-  "localEnvTavernDetail": "Bring DeepSeek chats over here too · nothing to install"
+  "localEnvTavernDetail": "Bring DeepSeek chats over here too · nothing to install",
+  "localEnvChatDetail": "Chat with models directly · no engine needed"
 }

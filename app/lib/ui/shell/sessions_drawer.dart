@@ -28,6 +28,9 @@ import '../../state/workspaces_state.dart';
 import '../bots/bots_page.dart' show BotsPage, UnreadBadge;
 import '../chat/media/media_format.dart' show chatTitleShown;
 import '../companion/companion_drawer_row.dart';
+import '../direct/direct_drawer_row.dart';
+import '../direct/direct_home_page.dart';
+import '../../state/build_features.dart';
 import '../companion/companion_page.dart';
 import '../common/app_sheet.dart';
 import '../common/empty_view.dart';
@@ -198,6 +201,14 @@ class SessionsDrawer extends ConsumerWidget {
         onClose: onClose,
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
+      // 直连不靠引擎，常驻抽屉：本机引擎隐藏期间它是主入口。
+      if (kLocalEngineHidden)
+        DirectDrawerRow(
+          onTap: () {
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DirectHomePage()));
+            Future<void>.delayed(AppMotion.slow, onClose);
+          },
+        ),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
       CompanionDrawerRow(
         onTap: () {

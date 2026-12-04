@@ -2,16 +2,17 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../direct/direct_chat.dart';
 import '../../direct/direct_models.dart';
+import '../../direct/direct_ruyi_account.dart';
 import '../../direct/direct_voice_settings.dart';
 import '../../l10n/l10n.dart';
 import '../common/empty_view.dart';
 import '../theme/app_icons.dart';
 import 'direct_call_page.dart';
 import 'direct_chat_page.dart';
+import 'direct_drawer.dart';
 import 'direct_model_settings_page.dart';
 import 'direct_voice_settings_page.dart';
 
@@ -31,39 +32,46 @@ class DirectHomePage extends ConsumerWidget {
     Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectChatPage()));
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, DirectConversation conv) async {
-    final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.directDelete),
-        content: Text(conv.title.isEmpty ? l10n.directUntitled : conv.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.directCancel)),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.directDelete)),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await ref.read(directConversationsProvider.notifier).remove(conv.id);
-    if (ref.read(directActiveConversationIdProvider) == conv.id) {
-      ref.read(directActiveConversationIdProvider.notifier).set(null);
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // 老安装：语音目录补齐进语音配置（只补空项）。
+    ref.watch(ruyiVoiceBootstrapProvider);
     final state = ref.watch(directProvidersProvider);
     final active = ref.watch(directActiveProviderProvider);
-    final conversations = ref.watch(directConversationsProvider);
     final voiceSettings = ref.watch(directRealtimeSettingsProvider);
-    final dateFmt = DateFormat('M/d HH:mm');
+
+    void openCall() {
+      if (voiceSettings.configured) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage()));
+      } else {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectVoiceSettingsPage()));
+      }
+    }
+
+    void openVoice() => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectVoiceSettingsPage()));
 
     return Scaffold(
+      drawer: DirectDrawer(
+        onNewChat: () => _startNewChat(context, ref),
+        onOpenConversation: (id) => _openConversation(context, ref, id),
+        onOpenCall: openCall,
+        onOpenVoice: openVoice,
+      ),
       appBar: AppBar(
+        // 有抽屉时 AppBar 会自己加一个抽屉按钮；这里只要一个：左边返回、
+        // 右边菜单，别让两个汉堡并排。
+        automaticallyImplyLeading: false,
+        leading: Navigator.of(context).canPop() ? const BackButton() : null,
         title: Text(l10n.modeDirect),
         actions: [
+          Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.menu),
+              tooltip: l10n.directConversations,
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.directModelSettings,
@@ -115,49 +123,6 @@ class DirectHomePage extends ConsumerWidget {
                     label: Text(l10n.directStartChat),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    leading: Icon(voiceSettings.configured ? Icons.phone_in_talk : Icons.phone_disabled_outlined),
-                    title: Text(l10n.directVoiceStartCall),
-                    subtitle: Text(
-                      voiceSettings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage())),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    leading: Icon(voiceSettings.configured ? Icons.record_voice_over : Icons.record_voice_over_outlined),
-                    title: Text(l10n.directVoiceRealtime),
-                    subtitle: Text(voiceSettings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectVoiceSettingsPage())),
-                  ),
-                ),
-                if (conversations.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text(l10n.directConversations, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  for (final c in conversations)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.chat_bubble_outline),
-                        title: Text(c.title.isEmpty ? l10n.directUntitled : c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(dateFmt.format(c.updatedAt)),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _confirmDelete(context, ref, c),
-                        ),
-                        onTap: () => _openConversation(context, ref, c.id),
-                        onLongPress: () => _confirmDelete(context, ref, c),
-                      ),
-                    ),
-                ],
                 if (state.providers.length > 1) ...[
                   const SizedBox(height: 16),
                   for (final p in state.providers.where((p) => p.id != active.id))

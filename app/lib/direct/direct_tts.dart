@@ -16,6 +16,9 @@ import 'package:http/http.dart' as http;
 /// 豆包 TTS 2.0 的默认发音人（与 `seed-tts-2.0` 资源匹配）。
 const directTtsVoiceDefault = 'zh_female_vv_uranus_bigtts';
 
+/// 语音设置里没填模型时的兜底：豆包 TTS 2.0。
+const directTtsModelDefault = 'seed-tts-2.0';
+
 class DirectTtsException implements Exception {
   const DirectTtsException(this.statusCode, this.body);
 
@@ -33,7 +36,7 @@ class DirectTtsClient {
   DirectTtsClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  static const _timeout = Duration(seconds: 30);
+  static const _timeout = Duration(seconds: 8);
   static const _successCodes = {0, 20000000};
 
   /// 合成 [text]，返回 24kHz、16-bit、单声道 PCM。
@@ -50,44 +53,44 @@ class DirectTtsClient {
   }
 
   /// 火山 / 如意网关的 TTS 走它自己的资源路由，不认 `/audio/speech`。
-  static bool _isVolc(String base, String model) =>
-      base.contains('/volc/api/v3') || model.startsWith('seed-tts');
+  static bool _isVolc(String base, String model) => base.contains('/volc/api/v3') || model.startsWith('seed-tts');
 
   Future<Uint8List> _openAi(String base, String apiKey, String model, String voice, String text) async {
-    final response = await _client.post(
-      Uri.parse('$base/audio/speech'),
-      headers: {
-        'Content-Type': 'application/json',
-        if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      },
-      body: jsonEncode({
-        'model': model,
-        if (voice.isNotEmpty) 'voice': voice,
-        'input': text,
-        'response_format': 'pcm',
-      }),
-    ).timeout(_timeout);
+    final response = await _client
+        .post(
+          Uri.parse('$base/audio/speech'),
+          headers: {'Content-Type': 'application/json', if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey'},
+          body: jsonEncode({
+            'model': model,
+            if (voice.isNotEmpty) 'voice': voice,
+            'input': text,
+            'response_format': 'pcm',
+          }),
+        )
+        .timeout(_timeout);
     _check(response);
     return response.bodyBytes;
   }
 
   Future<Uint8List> _volcTts(String base, String apiKey, String model, String voice, String text) async {
-    final response = await _client.post(
-      Uri.parse('$base/tts/unidirectional'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': '*/*',
-        'x-api-resource-id': model,
-        if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      },
-      body: jsonEncode({
-        'req_params': {
-          'text': text,
-          'speaker': voice.trim().isEmpty ? directTtsVoiceDefault : voice,
-          'audio_params': {'format': 'pcm', 'sample_rate': 24000},
-        },
-      }),
-    ).timeout(_timeout);
+    final response = await _client
+        .post(
+          Uri.parse('$base/tts/unidirectional'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': '*/*',
+            'x-api-resource-id': model,
+            if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+          },
+          body: jsonEncode({
+            'req_params': {
+              'text': text,
+              'speaker': voice.trim().isEmpty ? directTtsVoiceDefault : voice,
+              'audio_params': {'format': 'pcm', 'sample_rate': 24000},
+            },
+          }),
+        )
+        .timeout(_timeout);
     _check(response);
     final type = response.headers['content-type'] ?? '';
     if (type.startsWith('audio/')) return response.bodyBytes;

@@ -14844,6 +14844,12 @@ abstract class L10n {
   /// **'正在生成图片…'**
   String get directImageGenerating;
 
+  /// No description provided for @directReplying.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在回复…'**
+  String get directReplying;
+
   /// No description provided for @directConfigureModel.
   ///
   /// In zh, this message translates to:
@@ -14855,6 +14861,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'历史对话'**
   String get directConversations;
+
+  /// No description provided for @directVoiceSettingsEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音设置'**
+  String get directVoiceSettingsEntry;
+
+  /// No description provided for @directRealtimeEntryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'接入点、模型与音色'**
+  String get directRealtimeEntryHint;
+
+  /// No description provided for @directConversationsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有对话'**
+  String get directConversationsEmpty;
 
   /// No description provided for @directUntitled.
   ///
@@ -14955,14 +14979,32 @@ abstract class L10n {
   /// No description provided for @directVoiceNotConfigured.
   ///
   /// In zh, this message translates to:
-  /// **'实时语音未配置——通话将使用流式话轮回落'**
+  /// **'实时语音未配置'**
   String get directVoiceNotConfigured;
+
+  /// No description provided for @directVoiceModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音模型已就绪'**
+  String get directVoiceModelReady;
 
   /// No description provided for @directVoiceConfigured.
   ///
   /// In zh, this message translates to:
   /// **'实时语音已就绪'**
   String get directVoiceConfigured;
+
+  /// No description provided for @directVoiceFallbackTurn.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音未开启'**
+  String get directVoiceFallbackTurn;
+
+  /// No description provided for @directRealtimeNeedsVolc.
+  ///
+  /// In zh, this message translates to:
+  /// **'全双工实时语音需要火山语音的 AppId 与 AccessKey；如意账号目前只下发朗读与识别模型。'**
+  String get directRealtimeNeedsVolc;
 
   /// No description provided for @directVoiceStartCall.
   ///
@@ -14975,6 +15017,54 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'连接断了，正在重连…'**
   String get directCallReconnecting;
+
+  /// No description provided for @directVoiceUseDoubaoEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'填入豆包官方接入点'**
+  String get directVoiceUseDoubaoEndpoint;
+
+  /// No description provided for @directVoiceUseGatewayEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'改回如意网关'**
+  String get directVoiceUseGatewayEndpoint;
+
+  /// No description provided for @directAnimatedPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放'**
+  String get directAnimatedPlay;
+
+  /// No description provided for @directReadAloud.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读'**
+  String get directReadAloud;
+
+  /// No description provided for @directReadAloudStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止朗读'**
+  String get directReadAloudStop;
+
+  /// No description provided for @directReadAloudFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读失败'**
+  String get directReadAloudFailed;
+
+  /// No description provided for @directAutoRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'回复自动朗读'**
+  String get directAutoRead;
+
+  /// No description provided for @directAutoReadHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'回复生成完就用语音读出来，不用再点气泡下的按钮'**
+  String get directAutoReadHint;
 
   /// No description provided for @engineNewChatDefaultsLast.
   ///
@@ -22992,6 +23082,12 @@ abstract class L10n {
   /// **'接回 DeepSeek 的对话也在这里 · 不用安装'**
   String get localEnvTavernDetail;
 
+  /// No description provided for @localEnvChatDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'直接和模型聊 · 不用装引擎'**
+  String get localEnvChatDetail;
+
   /// No description provided for @marketDisclaimerTitle.
   ///
   /// In zh, this message translates to:
@@ -24387,7 +24483,7 @@ abstract class L10n {
   /// No description provided for @modeDirect.
   ///
   /// In zh, this message translates to:
-  /// **'直连'**
+  /// **'Chat'**
   String get modeDirect;
 
   /// No description provided for @modeDirectSubtitle.
@@ -37986,11 +38082,35 @@ abstract class L10n {
   /// **'登录失败，再试一次'**
   String get iamErrGeneric;
 
+  /// No description provided for @iamErrRelayClientMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已登录，远程主机暂不可用'**
+  String get iamErrRelayClientMissing;
+
   /// No description provided for @iamProviderName.
   ///
   /// In zh, this message translates to:
   /// **'如意账号'**
   String get iamProviderName;
+
+  /// No description provided for @ruyiLoginTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'先登录如意账号'**
+  String get ruyiLoginTitle;
+
+  /// No description provided for @ruyiLoginBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'用如意账号授权后，账号里的模型和语音会自动同步到这台手机，换设备也不用重新配置'**
+  String get ruyiLoginBody;
+
+  /// No description provided for @ruyiLoginSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后再说'**
+  String get ruyiLoginSkip;
 
   /// No description provided for @shellApiKeyPrefixWarning.
   ///
