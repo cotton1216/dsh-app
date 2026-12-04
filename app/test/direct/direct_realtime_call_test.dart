@@ -34,6 +34,9 @@ class FakeTransport implements RealtimeTransport {
   Stream<String> get incomingUserText => _user.stream;
 
   @override
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
+  @override
   String get eventTrace => '';
   @override
   Stream<Uint8List> get incomingAudio => _audio.stream;

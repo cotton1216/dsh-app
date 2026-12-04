@@ -28,6 +28,9 @@ abstract class RealtimeTransport {
   /// 见 mika VolcRealtimeClient 对 USER_DELTA 的注释），空串表示开始新的一句。
   Stream<String> get incomingUserText;
 
+  /// 服务端这一轮回答说完了（output_text.done / output_audio.done）。
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
   /// 最近收到的事件类型轨迹（排障用，只留最后几十条）。
   String get eventTrace => '';
 
@@ -61,6 +64,9 @@ class StubRealtimeTransport implements RealtimeTransport {
 
   @override
   Stream<String> get incomingUserText => const Stream<String>.empty();
+
+  @override
+  Stream<void> get incomingTurnDone => const Stream<void>.empty();
 
   @override
   String get eventTrace => '';

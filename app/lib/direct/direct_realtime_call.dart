@@ -84,12 +84,18 @@ class DirectRealtimeCall extends ChangeNotifier {
   Timer? _idle;
   Timer? _duck;
 
+  /// 人说完后补发的静音帧：服务端靠 VAD 判停才回答，采集的静音不够长时
+  /// 会一直等下去（这正是一说话页面就卡在"在想"的原因）。
+  Timer? _silence;
+  int _silenceLeft = 0;
+
   StreamSubscription<SpeechAudioEvent>? _audioSub;
   StreamSubscription<Uint8List>? _framesSub;
   StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<Uint8List>? _inAudioSub;
   StreamSubscription<String>? _textSub;
   StreamSubscription<String>? _userSub;
+  StreamSubscription<void>? _doneSub;
   StreamSubscription<RealtimeState>? _stateSub;
 
   CallPhase get phase => _phase;
@@ -173,6 +179,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _inAudioSub = transport.incomingAudio.listen(_onAudioDelta);
     _textSub = transport.incomingText.listen(_onText);
     _userSub = transport.incomingUserText.listen(_onUserText);
+    _doneSub = transport.incomingTurnDone.listen(_onTurnDone);
     _stateSub = transport.state.listen(_onTransportState, onError: (Object error, StackTrace _) => _onTransportError(error));
     await transport.connect(
       endpoint: settings.endpoint,
@@ -285,12 +292,13 @@ class DirectRealtimeCall extends ChangeNotifier {
       case PlayLevel(:final value):
         _voiceLevel = value;
       case Utterance():
-        // 人这边一句话说完：模型还没开口时，显示「想一想」；
-        // 一直没回应就回到「在听」，别把状态卡在想一想。
+        // 人这边一句话说完：服务端要听到足够长的静音才判停并回答，
+        // 采集里的环境音不够干净时补 300 ms 静音帧，别让回答一直等。
+        _flushSilence();
         if (!_answered && (_phase == CallPhase.hearing || _phase == CallPhase.listening)) {
           _set(CallPhase.thinking);
           _idle?.cancel();
-          _idle = Timer(const Duration(seconds: 5), () {
+          _idle = Timer(const Duration(seconds: 3), () {
             if (_phase == CallPhase.thinking) _set(CallPhase.listening);
           });
         }
@@ -300,6 +308,29 @@ class DirectRealtimeCall extends ChangeNotifier {
       case PlayEvent():
         break;
     }
+  }
+
+  /// 服务端一轮回答结束：回「在听」，不等本地计时器。
+  void _onTurnDone(void _) {
+    if (_phase == CallPhase.ended || _reconnecting) return;
+    _idle?.cancel();
+    if (_phase == CallPhase.speaking || _phase == CallPhase.thinking) _set(CallPhase.listening);
+  }
+
+  /// 按 20 ms 节奏补一段静音（16 kHz 单声道 s16le，640 字节一帧）。
+  void _flushSilence({int frames = 15}) {
+    final transport = _transport;
+    if (transport == null) return;
+    _silence?.cancel();
+    _silenceLeft = frames;
+    final silence = Uint8List(640);
+    _silence = Timer.periodic(const Duration(milliseconds: 20), (timer) {
+      if (_silenceLeft-- <= 0 || _phase == CallPhase.ended || _transport != transport) {
+        timer.cancel();
+        return;
+      }
+      transport.sendAudio(silence);
+    });
   }
 
   void _onAudioDelta(Uint8List bytes) {
@@ -321,6 +352,9 @@ class DirectRealtimeCall extends ChangeNotifier {
       return;
     }
     _gotUserTexts++;
+    // 新的一句开始：上一轮回答的字幕让位，避免新旧两段拼在一起。
+    _caption = '';
+    _answered = false;
     _userCaption = text;
     // 服务端已经把话收进去了：这时至少该从「在听」切到「听你说」，
     // 用户看着界面才知道麦克风确实在采。
@@ -399,7 +433,9 @@ class DirectRealtimeCall extends ChangeNotifier {
     await _inAudioSub?.cancel();
     await _textSub?.cancel();
     await _userSub?.cancel();
+    await _doneSub?.cancel();
     _userSub = null;
+    _doneSub = null;
     await _stateSub?.cancel();
     _inAudioSub = null;
     _textSub = null;
@@ -412,6 +448,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _teardown() async {
     _idle?.cancel();
     _duck?.cancel();
+    _silence?.cancel();
     await _mic.stop();
     await _audioSub?.cancel();
     await _framesSub?.cancel();
@@ -430,6 +467,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _disposed = true;
     _idle?.cancel();
     _duck?.cancel();
+    _silence?.cancel();
     if (!_ending) {
       _ending = true;
       _ended = DirectCallEnd.hungUp;
