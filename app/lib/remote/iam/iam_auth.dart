@@ -44,6 +44,13 @@ const iamModelRedirectUriAndroid = 'dshgo://iam/callback';
 /// 中继段回调两端一致，环境变量可覆盖。
 String get iamRelayRedirectUriForPlatform => iamRelayRedirectUri;
 
+/// 两个 client 在 IAM 后台登记的 scope 不一样，不能共用一套：
+/// 中继的机密客户端 `dsh-remote-mobile` 只有 `openid profile email`，
+/// 模型侧公开客户端 `ruyi-android` 只有 `openid resource_access`。
+/// 用错时 IAM 在 authorize 阶段就回 `invalid_scope`，浏览器里连登录页都进不去。
+const iamRelayScope = String.fromEnvironment('IAM_RELAY_SCOPE', defaultValue: 'openid profile email');
+const iamModelScope = String.fromEnvironment('IAM_MODEL_SCOPE', defaultValue: 'openid resource_access');
+
 /// 模型段：iOS 用如意 AI 已注册的 `ruyiai` scheme，Android 复用已注册的 `dshgo`。
 /// 环境变量可覆盖两端，覆盖后不再按平台切换。
 String get iamModelRedirectUriForPlatform => iamModelRedirectUri == iamModelRedirectUriDefault
@@ -194,17 +201,19 @@ IamAttempt newIamAttempt({required String clientId, required String redirectUri}
 
 /// [prompt] is `login` for the first (relay) authorization, and `none` for
 /// the model-side attempt so an existing IAM session can complete silently.
+/// [scope] 必须与 [IamAttempt.clientId] 在 IAM 后台登记的 scope 一致：
+/// 中继用 [iamRelayScope]，模型侧用 [iamModelScope]。
 /// 规范入口在 /iam/api/oidc/authorize；/api/oidc/authorize 只是 302 到这里，
 /// 探测时不跟随后就会把 302+HTML 误判成「客户端已注册」。
 /// 注意 [iamOrigin] 已经带 `/iam`，这里只补 `/api/oidc/authorize`：
 /// 拼成 `/iam/iam/...` 会落到 IAM 前端页面（200 HTML），登录后报「没有操作权限」。
-Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
-    .replace(
+Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login', String scope = iamModelScope}) =>
+    Uri.parse('$iamOrigin/api/oidc/authorize').replace(
       queryParameters: {
         'client_id': attempt.clientId,
         'response_type': 'code',
         'prompt': prompt,
-        'scope': 'openid resource_access',
+        'scope': scope,
         'redirect_uri': attempt.redirectUri,
         'state': attempt.state,
         'nonce': attempt.nonce,
@@ -466,15 +475,35 @@ class IamAuth {
   ///
   /// 内嵌浏览器里没注册的客户端只会停在一页 JSON 上，用户既登不进去也退不回，
   /// 所以授权前先问一句，避免把人困在错误页里。
-  Future<bool> isClientRegistered({required String clientId, required String redirectUri}) async {
+  ///
+  /// 不跟随重定向：回调地址是自定义 scheme，跟随必然抛错，只能把「注册正常」
+  /// 和「网络故障」混在一起；直接读 `Location` 才能区分 `invalid_client`
+  /// （没注册）、`invalid_scope`（scope 与后台登记不一致）和 `login_required`
+  /// （正常，下一次授权会弹登录页）。
+  Future<bool> isClientRegistered({
+    required String clientId,
+    required String redirectUri,
+    String scope = iamModelScope,
+  }) async {
     final probe = newIamAttempt(clientId: clientId, redirectUri: redirectUri);
-    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none'))..followRedirects = true;
+    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none', scope: scope))
+      ..followRedirects = false;
     try {
       final response = await _client.send(request).timeout(const Duration(seconds: 10));
-      final body = await response.stream.bytesToString();
-      if (body.contains('invalid_client') || body.contains('client is not registered')) {
+      final location = response.headers['location'] ?? '';
+      final target = location.isEmpty ? await response.stream.bytesToString() : location;
+      if (target.contains('invalid_client') || target.contains('client is not registered')) {
         debugPrint('[iam] client $clientId not registered');
         return false;
+      }
+      if (target.contains('invalid_scope')) {
+        // 客户端在，但 scope 与 IAM 后台登记的不一致；继续下去浏览器会停在
+        // invalid_scope 页，先把原因写进日志。
+        final match = RegExp(r'error_description=([^&]*)').firstMatch(target);
+        debugPrint(
+          '[iam] client $clientId rejects scope "$scope": '
+          '${Uri.decodeQueryComponent(match?.group(1) ?? 'invalid_scope')}',
+        );
       }
       return true;
     } on TimeoutException {

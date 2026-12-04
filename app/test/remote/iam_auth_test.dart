@@ -55,6 +55,80 @@ void main() {
     });
   });
 
+  group('scope per client', () {
+    // IAM 在 authorize 阶段就校验 scope；中继与模型是两个 client，
+    // 后台登记的 scope 不一样，用错会直接 invalid_scope。
+    test('relay client asks for openid profile email', () {
+      final uri = iamAuthorizeUri(
+        newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform),
+        scope: iamRelayScope,
+      );
+      expect(uri.queryParameters['client_id'], 'dsh-remote-mobile');
+      expect(uri.queryParameters['scope'], 'openid profile email');
+    });
+
+    test('model client keeps openid resource_access', () {
+      final uri = iamAuthorizeUri(
+        newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUriForPlatform),
+        scope: iamModelScope,
+      );
+      expect(uri.queryParameters['client_id'], 'ruyi-android');
+      expect(uri.queryParameters['scope'], 'openid resource_access');
+    });
+  });
+
+  group('client probe', () {
+    test('invalid_client in the redirect means not registered', () async {
+      final auth = IamAuth(
+        client: MockClient((request) async {
+          expect(request.followRedirects, isFalse);
+          return http.Response(
+            '',
+            302,
+            headers: {
+              'location': 'ruyiaiapp://auth/callback?error=invalid_client'
+                  '&error_description=client+is+not+registered',
+            },
+          );
+        }),
+      );
+      addTearDown(auth.close);
+      expect(
+        await auth.isClientRegistered(
+          clientId: 'dsh-remote-mobile',
+          redirectUri: 'ruyiaiapp://auth/callback',
+          scope: iamRelayScope,
+        ),
+        isFalse,
+      );
+    });
+
+    test('invalid_scope still counts as registered', () async {
+      final auth = IamAuth(
+        client: MockClient((request) async {
+          expect(request.url.queryParameters['scope'], 'openid profile email');
+          return http.Response(
+            '',
+            302,
+            headers: {
+              'location': 'ruyiaiapp://auth/callback?error=invalid_scope'
+                  '&error_description=unsupported+scopes%3A+resource_access',
+            },
+          );
+        }),
+      );
+      addTearDown(auth.close);
+      expect(
+        await auth.isClientRegistered(
+          clientId: 'dsh-remote-mobile',
+          redirectUri: 'ruyiaiapp://auth/callback',
+          scope: iamRelayScope,
+        ),
+        isTrue,
+      );
+    });
+  });
+
   group('finishRelay', () {
     test('sends only code, verifier, redirect and nonce to the relay', () async {
       final auth = IamAuth(
