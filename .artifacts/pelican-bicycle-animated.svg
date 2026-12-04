@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Pelican Pedal Club</title>
+  <desc id="desc">A white pelican with a long orange bill pedals a teal bicycle along a sunny lakeside path. Clouds drift over the mountains and ripples glint on the lake.</desc>
+
+  <defs>
+    <g id="cloud" fill="#fffdf5">
+      <path d="M3 35a16 16 0 0 1 17-16 23 23 0 0 1 43-5 17 17 0 0 1 24 10 13 13 0 1 1 3 26H18A15 15 0 0 1 3 35Z"/>
+    </g>
+    <g id="pine">
+      <path d="M-3-23h6V2h-6z" fill="#835c48"/>
+      <path d="M0-86 16-56H8l15 24H13l14 21h-54l14-21h-10l15-24h-8Z" fill="currentColor"/>
+      <path d="M0-86 16-56H8l15 24H13l14 21H0Z" fill="#173e47" opacity=".14"/>
+    </g>
+    <g id="wheel">
+      <circle r="63" fill="#effbf7" fill-opacity=".24" stroke="#253c47" stroke-width="10"/>
+      <circle r="57" fill="none" stroke="#fff9e8" stroke-width="3"/>
+      <path d="M0-55V55M-55 0H55M-39-39l78 78m0-78-78 78" fill="none" stroke="#57727b" stroke-width="2.5"/>
+      <path d="M0-61a61 61 0 0 1 37 13m-37 109a61 61 0 0 1-37-13" fill="none" stroke="#6c8992" stroke-width="4" stroke-linecap="round"/>
+      <circle r="8" fill="#f9ca65" stroke="#253c47" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <!-- Sky and distant shore -->
+  <path fill="#c8eee9" d="M0 0h800v600H0z"/>
+  <circle cx="672" cy="102" r="49" fill="#ffdc79"/>
+  <g transform="translate(82 65)">
+    <use href="#cloud"/>
+    <animateTransform attributeName="transform" type="translate" values="82 65;126 65;82 65" dur="25s" repeatCount="indefinite"/>
+  </g>
+  <g transform="translate(393 82)">
+    <use href="#cloud" transform="scale(.72)" opacity=".85"/>
+    <animateTransform attributeName="transform" type="translate" values="393 82;436 82;393 82" dur="32s" repeatCount="indefinite"/>
+  </g>
+  <path d="M0 237 133 133l88 76L355 99l119 107 87-65 99 82 91-63 49 38v119H0Z" fill="#849eae"/>
+  <path d="m86 170 47-37 42 36-25-8-13 9-15-7Zm206-19 63-52 55 49-35-10-18 12-16-12Zm232 18 37-28 38 32-25-6-13 9-13-11Z" fill="#f3f8ed"/>
+  <path d="M0 253q75-56 173-27 93 24 172 1 91-29 176 6 89 37 168 0 57-26 111-11v105H0Z" fill="#679b94"/>
+  <g color="#427c76">
+    <use href="#pine" transform="translate(37 268) scale(.55)"/>
+    <use href="#pine" transform="translate(62 272) scale(.8)"/>
+    <use href="#pine" transform="translate(89 269) scale(.49)"/>
+    <use href="#pine" transform="translate(688 263) scale(.5)"/>
+    <use href="#pine" transform="translate(718 265) scale(.73)"/>
+    <use href="#pine" transform="translate(748 268) scale(.6)"/>
+    <use href="#pine" transform="translate(779 265) scale(.85)"/>
+  </g>
+
+  <!-- Lake, bank, and path -->
+  <path d="M0 270q110-12 219 1t221 0 183-5 177 2v166H0Z" fill="#65c4c4"/>
+  <path d="M0 359q123-21 227-4t237 2 336-7v91H0Z" fill="#83d3ca"/>
+  <g fill="none" stroke="#e5fff1" stroke-width="4" stroke-linecap="round">
+    <path d="M35 301h54m14 0h16m68-13h39m403 19h62m18 0h31" opacity=".75">
+      <animate attributeName="opacity" values=".75;.2;.75" dur="3.8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="3.8s" repeatCount="indefinite"/>
+    </path>
+    <path d="M46 344h27m36-17h69m430 25h42m24-17h78m-634 35h39" opacity=".4">
+      <animate attributeName="opacity" values=".4;.95;.4" dur="4.5s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;-13 0;0 0" dur="4.5s" repeatCount="indefinite"/>
+    </path>
+  </g>
+  <path d="M0 410q102-44 221-24 86 15 212 9 139-20 221-13 77 6 146-12v230H0Z" fill="#8db974"/>
+  <path d="M0 460q103-30 219-22 104 7 222 0 153-22 359-11v133q-193-7-326 12-138 21-274 5Q85 562 0 590Z" fill="#f0cc9c"/>
+  <path d="M0 471q103-30 219-22 104 7 222 0 153-22 359-11" fill="none" stroke="#f8dfb8" stroke-width="5"/>
+  <g color="#457f65">
+    <use href="#pine" transform="translate(47 420) scale(1.48)"/>
+    <use href="#pine" transform="translate(100 414) scale(.94)"/>
+    <use href="#pine" transform="translate(742 403) scale(1.14)"/>
+    <use href="#pine" transform="translate(782 402) scale(1.62)"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="m150 420 3-9 4 9m486-13 4-9 4 9m-600 183 4-9 5 8m651-13 4-11 4 10" stroke="#598b5b" stroke-width="3"/>
+    <path d="M89 501h27m36 37h43m457-44h39m44 28h18m-522 28h20m371-9h18" stroke="#dcb584" stroke-width="3"/>
+  </g>
+
+  <!-- Bicycle -->
+  <ellipse cx="422" cy="535" rx="213" ry="12" fill="#b68d68" opacity=".27"/>
+  <g transform="translate(285 465)">
+    <g>
+      <use href="#wheel"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.45s" repeatCount="indefinite"/>
+    </g>
+  </g>
+  <g transform="translate(553 465)">
+    <g>
+      <use href="#wheel"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.45s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- Far leg, offset half a turn -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M375 345 435 398 392 465" stroke="#98553c" stroke-width="13">
+      <animate attributeName="d" dur="1.1s" repeatCount="indefinite"
+        values="M375 345 435 398 392 465;M375 344 438 388 398 449;M375 345 445 384 414 443;M375 346 453 388 430 449;M375 347 458 398 436 465;M375 348 453 407 430 481;M375 347 445 410 414 487;M375 346 438 406 398 481;M375 345 435 398 392 465"/>
+    </path>
+    <g transform="translate(392 465)">
+      <path d="M-7 5h24" stroke="#263d47" stroke-width="5"/>
+      <path d="M0 0q8-6 16 0" stroke="#b76d3e" stroke-width="8"/>
+      <animateTransform attributeName="transform" type="translate" dur="1.1s" repeatCount="indefinite"
+        values="392 465;398 449;414 443;430 449;436 465;430 481;414 487;398 481;392 465"/>
+    </g>
+  </g>
+
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M285 465 367 373 414 465 285 465M375 389l139-19-100 95m139 0-48-117 9-13h18M367 373l-8-22" stroke="#253c47" stroke-width="14"/>
+    <path d="M289 461 367 373 414 465 291 465M375 389l139-19-100 95m136-5-38-94" stroke="#19a69c" stroke-width="8"/>
+    <path d="m391 384 110-15m-87 91 91-84" stroke="#76ded0" stroke-width="2.5"/>
+    <path d="M343 352q9-5 23-1l19 1" stroke="#253c47" stroke-width="11"/>
+    <path d="M523 335h18" stroke="#253c47" stroke-width="11"/>
+    <path d="M285 472h129m-129-14h129" stroke="#253c47" stroke-width="3"/>
+  </g>
+  <circle cx="414" cy="465" r="16" fill="#f5d683" stroke="#253c47" stroke-width="4"/>
+  <path d="M414 465h22" fill="none" stroke="#253c47" stroke-width="6" stroke-linecap="round">
+    <animate attributeName="d" dur="1.1s" repeatCount="indefinite"
+      values="M414 465h22;M414 465l16 16;M414 465v22;M414 465l-16 16;M414 465h-22;M414 465l-16-16;M414 465v-22;M414 465l16-16;M414 465h22"/>
+  </path>
+
+  <!-- Near leg and webbed foot -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M393 343 469 399 436 465" stroke="#71493d" stroke-width="17">
+      <animate attributeName="d" dur="1.1s" repeatCount="indefinite"
+        values="M393 343 469 399 436 465;M393 342 465 410 430 481;M393 343 455 416 414 487;M393 344 444 412 398 481;M393 345 437 402 392 465;M393 346 444 391 398 449;M393 345 455 387 414 443;M393 344 465 391 430 449;M393 343 469 399 436 465"/>
+    </path>
+    <path d="M393 343 469 399 436 465" stroke="#f4a34e" stroke-width="11">
+      <animate attributeName="d" dur="1.1s" repeatCount="indefinite"
+        values="M393 343 469 399 436 465;M393 342 465 410 430 481;M393 343 455 416 414 487;M393 344 444 412 398 481;M393 345 437 402 392 465;M393 346 444 391 398 449;M393 345 455 387 414 443;M393 344 465 391 430 449;M393 343 469 399 436 465"/>
+    </path>
+    <g transform="translate(436 465)">
+      <path d="M-8 6h31" stroke="#253c47" stroke-width="6"/>
+      <path d="M-4-3q7-6 12-2l15 4-5 5H-4Z" fill="#ffb353" stroke="#71493d" stroke-width="2.5"/>
+      <animateTransform attributeName="transform" type="translate" dur="1.1s" repeatCount="indefinite"
+        values="436 465;430 481;414 487;398 481;392 465;398 449;414 443;430 449;436 465"/>
+    </g>
+  </g>
+
+  <!-- Rider -->
+  <g stroke="#263d47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0;0 2;0 0" dur="1.1s" repeatCount="indefinite"/>
+    <path d="M456 237q-16 21-12 48 7 46-28 63-34 17-77 3-27-9-38-33-18-6-35-25 23 7 48 3 24-20 59-15 15 2 21-7 6-10 6-34-1-25 14-43 12-14 30-15-4-9-14-14 18-1 30 14 24 5 31 24l-15 31Z" fill="#fffdf2"/>
+    <path d="M305 319q26 24 62 19 29-3 50-20 14-11 20-31 9 42-22 58-36 18-76 5-23-8-34-31Z" fill="#dceae6" stroke="none"/>
+    <path d="M463 211q28-5 63 2l61 9q16 3 17 13-10 6-35 10-20 4-43 22-18 15-41 8-20-6-25-26-4-13 3-38Z" fill="#ffc169"/>
+    <path d="M475 215q45-7 115 8 15 3 14 12-21 8-53 4-34-4-62 3-13 3-16-5-4-10 2-22Z" fill="#ff9d44"/>
+    <path d="M487 257q20 10 39-4" fill="none" stroke="#e1914d" stroke-width="3"/>
+    <path d="M522 223h7" fill="none" stroke="#a75834" stroke-width="2.5"/>
+    <path d="M414 209q16-25 49-19 16 3 26 18-13 1-17 15-5 17-21 20" fill="#fffdf2" stroke="none"/>
+    <path d="M438 207q8-7 18-2" fill="none" stroke-width="3"/>
+    <ellipse cx="449" cy="219" rx="5.5" ry="7.5" fill="#263d47" stroke="none"/>
+    <circle cx="451" cy="216.5" r="1.8" fill="#fffdf2" stroke="none"/>
+    <path d="M368 295q25-10 49 6 21 14 44 20 25 7 57 5 12-1 14 8 0 8-12 11-50 8-88-6-36 9-65-14" fill="#fffdf2"/>
+    <path d="M426 327q-18 2-31-4m43 11q-14 5-26 2" fill="none" stroke="#afc9c6" stroke-width="3"/>
+  </g>
+
+  <g fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round">
+    <path d="M171 468h26m-43 13h32m-15 13h15" opacity=".55">
+      <animate attributeName="opacity" values=".55;.12;.55" dur="1.8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;-10 0;0 0" dur="1.8s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>
