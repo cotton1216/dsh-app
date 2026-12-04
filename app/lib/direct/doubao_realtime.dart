@@ -35,6 +35,7 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
   final _textCtrl = StreamController<String>.broadcast();
   final _userCtrl = StreamController<String>.broadcast();
   final _doneCtrl = StreamController<void>.broadcast();
+  final _fullTextCtrl = StreamController<String>.broadcast();
 
   WebSocket? _ws;
   StreamSubscription<dynamic>? _sub;
@@ -66,6 +67,9 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
 
   @override
   Stream<void> get incomingTurnDone => _doneCtrl.stream;
+
+  @override
+  Stream<String> get incomingFullText => _fullTextCtrl.stream;
 
   @override
   String get eventTrace => _trace.join(',');
@@ -189,7 +193,12 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
           }
         }
       // 一轮回答结束：回到"在听"，不必等本地计时器。
+      // 真机上看到的响应只有 done、没有 delta：done 里带着整句 text，
+      // 字幕必须靠它，否则一轮回答下来屏幕上一片空白。
       case 'response.output_text.done':
+        final text = decoded['text'];
+        if (text is String && text.isNotEmpty) _fullTextCtrl.add(text);
+        _doneCtrl.add(null);
       case 'response.output_audio.done':
         _doneCtrl.add(null);
       case 'response.output_text.delta':
@@ -293,5 +302,6 @@ class DoubaoRealtimeTransport implements RealtimeTransport {
     await _textCtrl.close();
     await _userCtrl.close();
     await _doneCtrl.close();
+    await _fullTextCtrl.close();
   }
 }

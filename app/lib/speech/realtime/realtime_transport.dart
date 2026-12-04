@@ -28,6 +28,10 @@ abstract class RealtimeTransport {
   /// 见 mika VolcRealtimeClient 对 USER_DELTA 的注释），空串表示开始新的一句。
   Stream<String> get incomingUserText;
 
+  /// 一轮回答的完整文本（output_text.done 里带的整句）：有的会话不发
+  /// delta，只发 done，字幕只能靠它。
+  Stream<String> get incomingFullText => const Stream<String>.empty();
+
   /// 服务端这一轮回答说完了（output_text.done / output_audio.done）。
   Stream<void> get incomingTurnDone => const Stream<void>.empty();
 
@@ -67,6 +71,9 @@ class StubRealtimeTransport implements RealtimeTransport {
 
   @override
   Stream<void> get incomingTurnDone => const Stream<void>.empty();
+
+  @override
+  Stream<String> get incomingFullText => const Stream<String>.empty();
 
   @override
   String get eventTrace => '';

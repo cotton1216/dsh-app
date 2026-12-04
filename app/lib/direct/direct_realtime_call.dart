@@ -96,6 +96,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   StreamSubscription<String>? _textSub;
   StreamSubscription<String>? _userSub;
   StreamSubscription<void>? _doneSub;
+  StreamSubscription<String>? _fullTextSub;
   StreamSubscription<RealtimeState>? _stateSub;
 
   CallPhase get phase => _phase;
@@ -180,6 +181,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _textSub = transport.incomingText.listen(_onText);
     _userSub = transport.incomingUserText.listen(_onUserText);
     _doneSub = transport.incomingTurnDone.listen(_onTurnDone);
+    _fullTextSub = transport.incomingFullText.listen(_onFullText);
     _stateSub = transport.state.listen(_onTransportState, onError: (Object error, StackTrace _) => _onTransportError(error));
     await transport.connect(
       endpoint: settings.endpoint,
@@ -293,8 +295,8 @@ class DirectRealtimeCall extends ChangeNotifier {
         _voiceLevel = value;
       case Utterance():
         // 人这边一句话说完：服务端要听到足够长的静音才判停并回答，
-        // 采集里的环境音不够干净时补 300 ms 静音帧，别让回答一直等。
-        _flushSilence();
+        // 采集里的环境音不够干净时补 600 ms 静音帧（服务端判停约需 0.8 秒），别让回答一直等。
+        _flushSilence(frames: 30);
         if (!_answered && (_phase == CallPhase.hearing || _phase == CallPhase.listening)) {
           _set(CallPhase.thinking);
           _idle?.cancel();
@@ -310,6 +312,17 @@ class DirectRealtimeCall extends ChangeNotifier {
     }
   }
 
+  /// 一轮回答的整句文本（有的会话只发 done，不发 delta）。
+  void _onFullText(String text) {
+    if (_phase == CallPhase.ended || _reconnecting || text.isEmpty) return;
+    // 已经有逐段字幕时不再用整句覆盖，避免字幕跳变。
+    if (_caption.isEmpty) _caption = text;
+    _answered = true;
+    if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
+    _idle?.cancel();
+    notifyListeners();
+  }
+
   /// 服务端一轮回答结束：回「在听」，不等本地计时器。
   void _onTurnDone(void _) {
     if (_phase == CallPhase.ended || _reconnecting) return;
@@ -318,7 +331,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   }
 
   /// 按 20 ms 节奏补一段静音（16 kHz 单声道 s16le，640 字节一帧）。
-  void _flushSilence({int frames = 15}) {
+  void _flushSilence({int frames = 30}) {
     final transport = _transport;
     if (transport == null) return;
     _silence?.cancel();
@@ -340,7 +353,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _answered = true;
     _set(CallPhase.speaking);
     _idle?.cancel();
-    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+    _idle = Timer(const Duration(milliseconds: 3000), _heardNothing);
   }
 
   /// 人这一句的识别结果：协议里是整句快照，直接替换，不做累加。
@@ -369,7 +382,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     _answered = true;
     if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
     _idle?.cancel();
-    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+    _idle = Timer(const Duration(milliseconds: 3000), _heardNothing);
     notifyListeners();
   }
 
@@ -434,8 +447,10 @@ class DirectRealtimeCall extends ChangeNotifier {
     await _textSub?.cancel();
     await _userSub?.cancel();
     await _doneSub?.cancel();
+    await _fullTextSub?.cancel();
     _userSub = null;
     _doneSub = null;
+    _fullTextSub = null;
     await _stateSub?.cancel();
     _inAudioSub = null;
     _textSub = null;
