@@ -32,6 +32,7 @@ class DirectChatPage extends ConsumerStatefulWidget {
 class _DirectChatPageState extends ConsumerState<DirectChatPage> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _focus = FocusNode();
 
   /// 输入框语音：系统识别器的实时结果直接写进输入框。
   final _voice = MethodChannelVoiceBridge();
@@ -47,6 +48,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
     unawaited(_voice.cancel());
     _input.dispose();
     _scroll.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -64,6 +66,8 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
       _stopListening();
     }
     _input.clear();
+    // 发送后收起键盘，避免键盘一直悬在会话上方收不回来。
+    _focus.unfocus();
     await ref.read(directChatProvider.notifier).send(text);
   }
 
@@ -228,6 +232,8 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                 ? Center(child: Text(l10n.directEmpty, style: Theme.of(context).textTheme.bodyMedium))
                 : ListView.builder(
                     controller: _scroll,
+                    // 下滑会话即收起键盘。
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.all(12),
                     itemCount: messages.length,
                     itemBuilder: (context, i) {
@@ -260,6 +266,9 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                   Expanded(
                     child: TextField(
                       controller: _input,
+                      focusNode: _focus,
+                      // 点会话空白处收起键盘（移动端默认不生效，需显式开启）。
+                      onTapOutside: (_) => _focus.unfocus(),
                       minLines: 1,
                       maxLines: 6,
                       textInputAction: TextInputAction.send,
