@@ -59,6 +59,10 @@ class DirectHomePage extends ConsumerWidget {
         onOpenVoice: openVoice,
       ),
       appBar: AppBar(
+        // 有抽屉时 AppBar 会自己加一个抽屉按钮；这里只要一个：左边返回、
+        // 右边菜单，别让两个汉堡并排。
+        automaticallyImplyLeading: false,
+        leading: Navigator.of(context).canPop() ? const BackButton() : null,
         title: Text(l10n.modeDirect),
         actions: [
           Builder(
