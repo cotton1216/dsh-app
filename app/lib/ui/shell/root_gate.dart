@@ -82,6 +82,8 @@ OnboardingStep? initialOnboardingStep({
     if (status.phase == RuntimePhase.installing) return OnboardingStep.runtime;
     // Runs without it (also after leaving a failed upgrade for a remote host).
     if (prefs.localDeclined) return null;
+    // 本机引擎隐藏期间不引导「装本机」：模型已由如意账号落在直连，直接进主界面。
+    if (kLocalEngineHidden) return null;
     // An upgrade (an older rootfs exists) skips the welcome and the choice.
     if (!runtimeStepAsks(status)) return OnboardingStep.runtime;
     return prefs.welcomeSeen ? OnboardingStep.runtime : OnboardingStep.welcome;
