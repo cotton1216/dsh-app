@@ -7778,6 +7778,249 @@ class L10nZh extends L10n {
   String get systemImeMemory => '证据只放内存、重启即清，新采集会覆盖旧的。仅在手动「让 AI 看诊断」或导出 ZIP 时附带；清除不影响已导出的文件。';
 
   @override
+  String get directNewChat => '新对话';
+
+  @override
+  String get directModelSettings => '模型配置';
+
+  @override
+  String get directStartChat => '开始聊天';
+
+  @override
+  String get directNoProvider => '还没有配置模型供应商';
+
+  @override
+  String get directNoProviderHint => '配置你的大模型 API Key 与地址，无需安装 DSH。';
+
+  @override
+  String get directChatHint => '发消息…';
+
+  @override
+  String get directSend => '发送';
+
+  @override
+  String get directStop => '停止';
+
+  @override
+  String get directModel => '模型';
+
+  @override
+  String get directProvider => '供应商';
+
+  @override
+  String get directSwitchProvider => '切换供应商';
+
+  @override
+  String get directAnimatedPreview => '动态预览';
+
+  @override
+  String get directSvgPreview => 'SVG 预览';
+
+  @override
+  String get directSvgClosed => '预览已关闭';
+
+  @override
+  String get directProviderName => '名称';
+
+  @override
+  String get directBaseUrl => 'Base URL';
+
+  @override
+  String get directApiKey => 'API Key';
+
+  @override
+  String get directProtocol => '协议';
+
+  @override
+  String get directProtocolOpenAi => 'OpenAI 兼容';
+
+  @override
+  String get directModels => '模型列表（逗号分隔）';
+
+  @override
+  String get directImageModel => '图像模型（可选）';
+
+  @override
+  String get directImageModelHint => '配置后可在对话中直接生成图片，例如 gpt-image-1。';
+
+  @override
+  String get directFetchModels => '从接口拉取模型';
+
+  @override
+  String get directFetchVoiceModels => '拉取语音模型';
+
+  @override
+  String get directFetchEmpty => '接口没有返回可用模型';
+
+  @override
+  String get directFetchFailed => '拉取失败，请检查地址与 API Key';
+
+  @override
+  String get directNeedProvider => '请先填写 Base URL';
+
+  @override
+  String get directVoiceNeedProvider => '请先在模型配置中激活一个供应商';
+
+  @override
+  String get directVoiceModelsSection => '语音模型（TTS / ASR）';
+
+  @override
+  String get directVoiceBase => '语音服务地址';
+
+  @override
+  String get directTtsModel => 'TTS 模型';
+
+  @override
+  String get directTtsVoice => '发音人';
+
+  @override
+  String get directAsrModel => 'ASR 模型';
+
+  @override
+  String get directTtsPreview => '试听';
+
+  @override
+  String get directTtsPreviewText => '你好，我是如意 AI。';
+
+  @override
+  String get directTtsFailed => '试听失败，请检查语音模型与发音人';
+
+  @override
+  String get directAddProvider => '添加供应商';
+
+  @override
+  String get directNewProvider => '新建供应商';
+
+  @override
+  String get directEditProvider => '编辑供应商';
+
+  @override
+  String get directSave => '保存';
+
+  @override
+  String get directDelete => '删除';
+
+  @override
+  String get directActive => '使用中';
+
+  @override
+  String get directActivate => '设为当前';
+
+  @override
+  String get directNoModelError => '请先配置模型供应商与 API Key。';
+
+  @override
+  String get directRequestError => '请求失败';
+
+  @override
+  String get directNetworkError => '网络错误，请检查连接。';
+
+  @override
+  String get directEmpty => '开始一段对话吧';
+
+  @override
+  String get directCancel => '取消';
+
+  @override
+  String get directConfirmDelete => '确定删除该供应商？';
+
+  @override
+  String get directRealtimeVoice => '实时语音';
+
+  @override
+  String get directRealtimeVoiceSubtitle => '豆包 Realtime 接口对接中，暂回退流式通话';
+
+  @override
+  String get directVoiceSettings => '语音设置';
+
+  @override
+  String get directRealtimeEndpoint => 'Realtime Endpoint';
+
+  @override
+  String get directRealtimeAppId => 'App ID';
+
+  @override
+  String get directRealtimeToken => 'Access Token';
+
+  @override
+  String get directRealtimeModel => '语音模型';
+
+  @override
+  String get directRealtimeEnable => '启用实时语音（全双工）';
+
+  @override
+  String get directClearChat => '清空对话';
+
+  @override
+  String get directImageGenerating => '正在生成图片…';
+
+  @override
+  String get directConfigureModel => '去配置模型';
+
+  @override
+  String get directConversations => '历史对话';
+
+  @override
+  String get directUntitled => '未命名对话';
+
+  @override
+  String get directVoice => '语音';
+
+  @override
+  String get directVoiceRealtime => '实时语音';
+
+  @override
+  String get directVoiceEnable => '启用实时语音';
+
+  @override
+  String get directVoiceEndpoint => '接入点';
+
+  @override
+  String get directVoiceAppId => 'App ID';
+
+  @override
+  String get directVoiceToken => '令牌';
+
+  @override
+  String get directRealtimeTest => '测试连接';
+
+  @override
+  String get directRealtimeTestOk => '实时语音已接通，正在播放问候';
+
+  @override
+  String get directRealtimeTestFailed => '实时语音连接失败';
+
+  @override
+  String get directRealtimeNeedConfig => '请先填写接入点与凭据';
+
+  @override
+  String get directRealtimeProbeText => '请用一句话跟我打个招呼。';
+
+  @override
+  String get directVoiceModel => '模型';
+
+  @override
+  String get directVoiceSave => '保存';
+
+  @override
+  String get directVoiceSaved => '已保存';
+
+  @override
+  String get directVoiceFallback => '未配置时，通话将自动回落到流式话轮模式（key 直连 ASR / TTS）。';
+
+  @override
+  String get directVoiceNotConfigured => '实时语音未配置——通话将使用流式话轮回落';
+
+  @override
+  String get directVoiceConfigured => '实时语音已就绪';
+
+  @override
+  String get directVoiceStartCall => '发起语音通话';
+
+  @override
+  String get directCallReconnecting => '连接断了，正在重连…';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override
@@ -12845,6 +13088,15 @@ class L10nZh extends L10n {
 
   @override
   String get modeTavernSubtitle => '导入角色卡，开始一段故事';
+
+  @override
+  String get modeDirect => '直连';
+
+  @override
+  String get modeDirectSubtitle => '直连自定义大模型，无需安装 DSH';
+
+  @override
+  String get modeDirectShort => '直连';
 
   @override
   String get modeStartup => '启动时进入';

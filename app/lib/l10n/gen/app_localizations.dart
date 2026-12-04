@@ -14490,6 +14490,492 @@ abstract class L10n {
   /// **'证据只放内存、重启即清，新采集会覆盖旧的。仅在手动「让 AI 看诊断」或导出 ZIP 时附带；清除不影响已导出的文件。'**
   String get systemImeMemory;
 
+  /// No description provided for @directNewChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'新对话'**
+  String get directNewChat;
+
+  /// No description provided for @directModelSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型配置'**
+  String get directModelSettings;
+
+  /// No description provided for @directStartChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始聊天'**
+  String get directStartChat;
+
+  /// No description provided for @directNoProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有配置模型供应商'**
+  String get directNoProvider;
+
+  /// No description provided for @directNoProviderHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置你的大模型 API Key 与地址，无需安装 DSH。'**
+  String get directNoProviderHint;
+
+  /// No description provided for @directChatHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'发消息…'**
+  String get directChatHint;
+
+  /// No description provided for @directSend.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送'**
+  String get directSend;
+
+  /// No description provided for @directStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止'**
+  String get directStop;
+
+  /// No description provided for @directModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型'**
+  String get directModel;
+
+  /// No description provided for @directProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'供应商'**
+  String get directProvider;
+
+  /// No description provided for @directSwitchProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换供应商'**
+  String get directSwitchProvider;
+
+  /// No description provided for @directAnimatedPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态预览'**
+  String get directAnimatedPreview;
+
+  /// No description provided for @directSvgPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'SVG 预览'**
+  String get directSvgPreview;
+
+  /// No description provided for @directSvgClosed.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览已关闭'**
+  String get directSvgClosed;
+
+  /// No description provided for @directProviderName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get directProviderName;
+
+  /// No description provided for @directBaseUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'Base URL'**
+  String get directBaseUrl;
+
+  /// No description provided for @directApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'API Key'**
+  String get directApiKey;
+
+  /// No description provided for @directProtocol.
+  ///
+  /// In zh, this message translates to:
+  /// **'协议'**
+  String get directProtocol;
+
+  /// No description provided for @directProtocolOpenAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'OpenAI 兼容'**
+  String get directProtocolOpenAi;
+
+  /// No description provided for @directModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型列表（逗号分隔）'**
+  String get directModels;
+
+  /// No description provided for @directImageModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'图像模型（可选）'**
+  String get directImageModel;
+
+  /// No description provided for @directImageModelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'配置后可在对话中直接生成图片，例如 gpt-image-1。'**
+  String get directImageModelHint;
+
+  /// No description provided for @directFetchModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'从接口拉取模型'**
+  String get directFetchModels;
+
+  /// No description provided for @directFetchVoiceModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取语音模型'**
+  String get directFetchVoiceModels;
+
+  /// No description provided for @directFetchEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'接口没有返回可用模型'**
+  String get directFetchEmpty;
+
+  /// No description provided for @directFetchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取失败，请检查地址与 API Key'**
+  String get directFetchFailed;
+
+  /// No description provided for @directNeedProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先填写 Base URL'**
+  String get directNeedProvider;
+
+  /// No description provided for @directVoiceNeedProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先在模型配置中激活一个供应商'**
+  String get directVoiceNeedProvider;
+
+  /// No description provided for @directVoiceModelsSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音模型（TTS / ASR）'**
+  String get directVoiceModelsSection;
+
+  /// No description provided for @directVoiceBase.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音服务地址'**
+  String get directVoiceBase;
+
+  /// No description provided for @directTtsModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'TTS 模型'**
+  String get directTtsModel;
+
+  /// No description provided for @directTtsVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'发音人'**
+  String get directTtsVoice;
+
+  /// No description provided for @directAsrModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'ASR 模型'**
+  String get directAsrModel;
+
+  /// No description provided for @directTtsPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'试听'**
+  String get directTtsPreview;
+
+  /// No description provided for @directTtsPreviewText.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好，我是如意 AI。'**
+  String get directTtsPreviewText;
+
+  /// No description provided for @directTtsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'试听失败，请检查语音模型与发音人'**
+  String get directTtsFailed;
+
+  /// No description provided for @directAddProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加供应商'**
+  String get directAddProvider;
+
+  /// No description provided for @directNewProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建供应商'**
+  String get directNewProvider;
+
+  /// No description provided for @directEditProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑供应商'**
+  String get directEditProvider;
+
+  /// No description provided for @directSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get directSave;
+
+  /// No description provided for @directDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get directDelete;
+
+  /// No description provided for @directActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用中'**
+  String get directActive;
+
+  /// No description provided for @directActivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'设为当前'**
+  String get directActivate;
+
+  /// No description provided for @directNoModelError.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先配置模型供应商与 API Key。'**
+  String get directNoModelError;
+
+  /// No description provided for @directRequestError.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求失败'**
+  String get directRequestError;
+
+  /// No description provided for @directNetworkError.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络错误，请检查连接。'**
+  String get directNetworkError;
+
+  /// No description provided for @directEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始一段对话吧'**
+  String get directEmpty;
+
+  /// No description provided for @directCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get directCancel;
+
+  /// No description provided for @directConfirmDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定删除该供应商？'**
+  String get directConfirmDelete;
+
+  /// No description provided for @directRealtimeVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音'**
+  String get directRealtimeVoice;
+
+  /// No description provided for @directRealtimeVoiceSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'豆包 Realtime 接口对接中，暂回退流式通话'**
+  String get directRealtimeVoiceSubtitle;
+
+  /// No description provided for @directVoiceSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音设置'**
+  String get directVoiceSettings;
+
+  /// No description provided for @directRealtimeEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Realtime Endpoint'**
+  String get directRealtimeEndpoint;
+
+  /// No description provided for @directRealtimeAppId.
+  ///
+  /// In zh, this message translates to:
+  /// **'App ID'**
+  String get directRealtimeAppId;
+
+  /// No description provided for @directRealtimeToken.
+  ///
+  /// In zh, this message translates to:
+  /// **'Access Token'**
+  String get directRealtimeToken;
+
+  /// No description provided for @directRealtimeModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音模型'**
+  String get directRealtimeModel;
+
+  /// No description provided for @directRealtimeEnable.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用实时语音（全双工）'**
+  String get directRealtimeEnable;
+
+  /// No description provided for @directClearChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空对话'**
+  String get directClearChat;
+
+  /// No description provided for @directImageGenerating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在生成图片…'**
+  String get directImageGenerating;
+
+  /// No description provided for @directConfigureModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'去配置模型'**
+  String get directConfigureModel;
+
+  /// No description provided for @directConversations.
+  ///
+  /// In zh, this message translates to:
+  /// **'历史对话'**
+  String get directConversations;
+
+  /// No description provided for @directUntitled.
+  ///
+  /// In zh, this message translates to:
+  /// **'未命名对话'**
+  String get directUntitled;
+
+  /// No description provided for @directVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音'**
+  String get directVoice;
+
+  /// No description provided for @directVoiceRealtime.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音'**
+  String get directVoiceRealtime;
+
+  /// No description provided for @directVoiceEnable.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用实时语音'**
+  String get directVoiceEnable;
+
+  /// No description provided for @directVoiceEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'接入点'**
+  String get directVoiceEndpoint;
+
+  /// No description provided for @directVoiceAppId.
+  ///
+  /// In zh, this message translates to:
+  /// **'App ID'**
+  String get directVoiceAppId;
+
+  /// No description provided for @directVoiceToken.
+  ///
+  /// In zh, this message translates to:
+  /// **'令牌'**
+  String get directVoiceToken;
+
+  /// No description provided for @directRealtimeTest.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试连接'**
+  String get directRealtimeTest;
+
+  /// No description provided for @directRealtimeTestOk.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音已接通，正在播放问候'**
+  String get directRealtimeTestOk;
+
+  /// No description provided for @directRealtimeTestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音连接失败'**
+  String get directRealtimeTestFailed;
+
+  /// No description provided for @directRealtimeNeedConfig.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先填写接入点与凭据'**
+  String get directRealtimeNeedConfig;
+
+  /// No description provided for @directRealtimeProbeText.
+  ///
+  /// In zh, this message translates to:
+  /// **'请用一句话跟我打个招呼。'**
+  String get directRealtimeProbeText;
+
+  /// No description provided for @directVoiceModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型'**
+  String get directVoiceModel;
+
+  /// No description provided for @directVoiceSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get directVoiceSave;
+
+  /// No description provided for @directVoiceSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存'**
+  String get directVoiceSaved;
+
+  /// No description provided for @directVoiceFallback.
+  ///
+  /// In zh, this message translates to:
+  /// **'未配置时，通话将自动回落到流式话轮模式（key 直连 ASR / TTS）。'**
+  String get directVoiceFallback;
+
+  /// No description provided for @directVoiceNotConfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音未配置——通话将使用流式话轮回落'**
+  String get directVoiceNotConfigured;
+
+  /// No description provided for @directVoiceConfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音已就绪'**
+  String get directVoiceConfigured;
+
+  /// No description provided for @directVoiceStartCall.
+  ///
+  /// In zh, this message translates to:
+  /// **'发起语音通话'**
+  String get directVoiceStartCall;
+
+  /// No description provided for @directCallReconnecting.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接断了，正在重连…'**
+  String get directCallReconnecting;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:
@@ -23897,6 +24383,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'导入角色卡，开始一段故事'**
   String get modeTavernSubtitle;
+
+  /// No description provided for @modeDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连'**
+  String get modeDirect;
+
+  /// No description provided for @modeDirectSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连自定义大模型，无需安装 DSH'**
+  String get modeDirectSubtitle;
+
+  /// No description provided for @modeDirectShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连'**
+  String get modeDirectShort;
 
   /// No description provided for @modeStartup.
   ///

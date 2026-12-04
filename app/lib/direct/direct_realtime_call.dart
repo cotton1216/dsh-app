@@ -1,0 +1,368 @@
+// 直连模式的实时通话：把豆包 Realtime 传输、原生麦克风与通话播放接在一起。
+//
+// 麦克风：原生通话采集（dsh/speech 的 callStart，带回声消除与降噪）负责开麦；
+// 连续帧来自 dsh/voice 的 streamingPcm 抽取（source=call），20 ms 16 kHz PCM
+// 直接送实时接口，由服务端自己判停、自己回答（全双工）。
+//
+// 播放：incomingAudio（24 kHz PCM）交给 dsh/speech 的 call 流边收边播；人说话
+// 盖过它时原生会先把它压低并通知 speechStart(over)，这里稍后恢复音量。
+//
+// 连接断了（网关上游不可用、网络切换等）不结束通话：保留麦克风与播放，
+// 退避重连；几轮都连不上才把原因交给通话页。
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../speech/call/voice_call.dart' show CallPhase;
+import '../speech/realtime/realtime_transport.dart';
+import '../speech/speech_audio.dart';
+import '../voice/streaming_pcm.dart';
+import 'direct_voice_settings.dart';
+import 'doubao_realtime.dart';
+
+enum DirectCallEnd { hungUp, notConfigured, permission, microphone, failed }
+
+class DirectRealtimeCall extends ChangeNotifier {
+  DirectRealtimeCall({
+    required this.audio,
+    RealtimeTransport Function()? transport,
+    StreamingPcmCapture? microphone,
+    this.reconnectDelay = const Duration(milliseconds: 600),
+  }) : _transportFactory = transport ?? DoubaoRealtimeTransport.new,
+       _mic = microphone ?? StreamingPcmCapture();
+
+  static const _streamId = 'direct-realtime-call';
+
+  /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
+  static const _reconnectRounds = 8;
+
+  final SpeechAudio audio;
+  final RealtimeTransport Function() _transportFactory;
+  final StreamingPcmCapture _mic;
+
+  /// 每轮重连前的等待基数（第 n 轮等 n 倍）。
+  final Duration reconnectDelay;
+
+  DirectRealtimeConfig? _settings;
+  RealtimeTransport? _transport;
+
+  CallPhase _phase = CallPhase.starting;
+  DirectCallEnd? _ended;
+  bool _muted = false;
+  bool _speaker = true;
+  double _micLevel = 0;
+  double _voiceLevel = 0;
+  String _caption = '';
+  String? _error;
+  DateTime? _since;
+  bool _ending = false;
+  bool _disposed = false;
+  bool _reconnecting = false;
+  String? _closeReason;
+
+  /// 这一轮人说话之后，模型是否已经开始出声/出字（决定 utterance 后要不要显示想一想）。
+  bool _answered = false;
+
+  Timer? _idle;
+  Timer? _duck;
+
+  StreamSubscription<SpeechAudioEvent>? _audioSub;
+  StreamSubscription<Uint8List>? _framesSub;
+  StreamSubscription<Uint8List>? _inAudioSub;
+  StreamSubscription<String>? _textSub;
+  StreamSubscription<RealtimeState>? _stateSub;
+
+  CallPhase get phase => _phase;
+  DirectCallEnd? get ended => _ended;
+  bool get muted => _muted;
+  bool get speaker => _speaker;
+  double get micLevel => _micLevel;
+  double get voiceLevel => _voiceLevel;
+
+  /// 连接断了，正在退避重连。
+  bool get reconnecting => _reconnecting;
+
+  /// 模型这次回家说了什么（当前这一轮，人开口时清空）。
+  String get caption => _caption;
+
+  /// 最近一次出错（连不上、连接中断）；通话结束前都可以展示。
+  String? get error => _error;
+
+  /// 接通的那一刻，通话页用它走计时。
+  DateTime? get since => _since;
+
+  Future<void> start(DirectRealtimeConfig settings) async {
+    _settings = settings;
+    if (!settings.configured) {
+      _end(DirectCallEnd.notConfigured);
+      return;
+    }
+    _audioSub = audio.events.listen(_onAudio);
+    _framesSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
+    try {
+      await audio.stop();
+      // 先开播放流：有的会话一连上就打招呼，早到的音频也能排队播出来。
+      if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
+        throw StateError('audio unavailable');
+      }
+      await _connect(settings);
+      if (_ending || _disposed) {
+        await _closeTransport();
+        return;
+      }
+      var called = await audio.startCall(bargeIn: true);
+      if (called == CallStart.permission && await _requestMicrophone()) {
+        called = await audio.startCall(bargeIn: true);
+      }
+      if (_disposed || _phase == CallPhase.ended) {
+        if (called == CallStart.ok) await audio.stopCall();
+        return;
+      }
+      switch (called) {
+        case CallStart.ok:
+          await _mic.start(StreamingPcmSource.call);
+          if (_disposed || _phase == CallPhase.ended) return;
+          _since = DateTime.now();
+          _set(CallPhase.listening);
+          return;
+        case CallStart.permission:
+          _end(DirectCallEnd.permission);
+        case CallStart.microphone || CallStart.unavailable:
+          _end(DirectCallEnd.microphone);
+      }
+    } on Object catch (e) {
+      _error = _friendly(e);
+      await _end(DirectCallEnd.failed);
+    }
+  }
+
+  /// 建立一个实时会话，并把它的音频、文字与状态接进来。
+  Future<void> _connect(DirectRealtimeConfig settings) async {
+    final transport = _transportFactory();
+    _transport = transport;
+    _inAudioSub = transport.incomingAudio.listen(_onAudioDelta);
+    _textSub = transport.incomingText.listen(_onText);
+    _stateSub = transport.state.listen(_onTransportState, onError: (Object error, StackTrace _) => _onTransportError(error));
+    await transport.connect(
+      endpoint: settings.endpoint,
+      appId: settings.appId,
+      token: settings.token,
+      model: settings.model,
+    );
+  }
+
+  void _onTransportState(RealtimeState state) {
+    if (state == RealtimeState.error || state == RealtimeState.closed) _dropConnection();
+  }
+
+  void _onTransportError(Object error) {
+    _closeReason = '$error';
+    _dropConnection();
+  }
+
+  /// 通话中的连接断了：不挂断，退避重连。
+  void _dropConnection() {
+    if (_phase == CallPhase.ended || _ending || _disposed) return;
+    // 还没接通就失败：交给 start() 的 catch 结束，不在后台反复重连。
+    if (_since == null) {
+      _lastCloseReason = _transport?.closeReason;
+      return;
+    }
+    if (_reconnecting) return;
+    _closeReason = _transport?.closeReason;
+    _reconnecting = true;
+    _error = null;
+    _phase = CallPhase.starting;
+    notifyListeners();
+    unawaited(_reconnect());
+  }
+
+  String? _lastCloseReason;
+
+  Future<void> _reconnect() async {
+    for (var round = 1; round <= _reconnectRounds; round++) {
+      await Future<void>.delayed(reconnectDelay * (round > 5 ? 5 : round));
+      if (_ending || _disposed || _phase == CallPhase.ended) return;
+      await _closeTransport();
+      try {
+        await _connect(_settings!);
+        if (_ending || _disposed || _phase == CallPhase.ended) {
+          await _closeTransport();
+          return;
+        }
+        _reconnecting = false;
+        _error = null;
+        _caption = '';
+        _answered = false;
+        _set(CallPhase.listening);
+        return;
+      } on Object catch (e) {
+        _closeReason = '$e';
+      }
+    }
+    _reconnecting = false;
+    final reason = _closeReason ?? _lastCloseReason;
+    _error = reason == null || reason.trim().isEmpty ? '实时语音连接已断开' : '实时语音连接已断开（${_friendly(reason)}）';
+    await _end(DirectCallEnd.failed);
+  }
+
+  /// 网络类异常（DNS、断网、超时）换成人话；服务端给的原因原样保留。
+  static String _friendly(Object? error) {
+    final text = '$error';
+    final lower = text.toLowerCase();
+    if (lower.contains('upstream usage unavailable')) return '上游语音服务暂时不可用';
+    if (lower.contains('socketexception') ||
+        lower.contains('failed host lookup') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('connection refused') ||
+        lower.contains('connection reset') ||
+        lower.contains('timed out') ||
+        lower.contains('timeout')) {
+      return '网络不可用，请检查连接';
+    }
+    return text;
+  }
+
+  /// Android: 麦克风被拒时补一次系统授权。
+  Future<bool> _requestMicrophone() async {
+    try {
+      return await const MethodChannel('dsh/voice').invokeMethod<String>('requestPermission') == 'granted';
+    } on Object {
+      return false;
+    }
+  }
+
+  void _onAudio(SpeechAudioEvent event) {
+    if (_phase == CallPhase.ended) return;
+    switch (event) {
+      case SpeechStart(:final over):
+        // 人开口：上一轮的字幕让位。
+        _caption = '';
+        _answered = false;
+        _idle?.cancel();
+        _set(CallPhase.hearing);
+        if (over) {
+          // 原生已经把它压低；服务端会自己判断是否打断回答。
+          _duck?.cancel();
+          _duck = Timer(const Duration(milliseconds: 1600), () => audio.duck(_streamId, false));
+        }
+      case MicLevel(:final value):
+        _micLevel = value;
+      case PlayLevel(:final value):
+        _voiceLevel = value;
+      case Utterance():
+        // 人这边一句话说完：模型还没开口时，显示「想一想」；
+        // 一直没回应就回到「在听」，别把状态卡在想一想。
+        if (!_answered && (_phase == CallPhase.hearing || _phase == CallPhase.listening)) {
+          _set(CallPhase.thinking);
+          _idle?.cancel();
+          _idle = Timer(const Duration(seconds: 5), () {
+            if (_phase == CallPhase.thinking) _set(CallPhase.listening);
+          });
+        }
+      case CallError():
+        _error = '麦克风不可用';
+        unawaited(_end(DirectCallEnd.failed));
+      case PlayEvent():
+        break;
+    }
+  }
+
+  void _onAudioDelta(Uint8List bytes) {
+    if (_phase == CallPhase.ended || bytes.isEmpty || _reconnecting) return;
+    unawaited(audio.write(_streamId, bytes));
+    _answered = true;
+    _set(CallPhase.speaking);
+    _idle?.cancel();
+    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+  }
+
+  void _onText(String text) {
+    if (_phase == CallPhase.ended || text.isEmpty || _reconnecting) return;
+    _caption += text;
+    _answered = true;
+    if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
+    _idle?.cancel();
+    _idle = Timer(const Duration(milliseconds: 1600), _heardNothing);
+    notifyListeners();
+  }
+
+  void _heardNothing() {
+    if (_phase == CallPhase.speaking) _set(CallPhase.listening);
+  }
+
+  void setMuted(bool on) {
+    if (_muted == on || _phase == CallPhase.ended) return;
+    _muted = on;
+    unawaited(audio.mute(on));
+    notifyListeners();
+  }
+
+  Future<void> setSpeaker(bool on) async {
+    if (_phase == CallPhase.ended) return;
+    _speaker = await audio.speaker(on);
+    notifyListeners();
+  }
+
+  Future<void> hangUp() => _end(DirectCallEnd.hungUp);
+
+  void _set(CallPhase phase) {
+    if (_phase == phase || _phase == CallPhase.ended) return;
+    _phase = phase;
+    notifyListeners();
+  }
+
+  Future<void> _end(DirectCallEnd reason) async {
+    if (_ending) return;
+    _ending = true;
+    _reconnecting = false;
+    _ended = reason;
+    if (_phase != CallPhase.ended) {
+      _phase = CallPhase.ended;
+      notifyListeners();
+    }
+    await _teardown();
+  }
+
+  Future<void> _closeTransport() async {
+    await _inAudioSub?.cancel();
+    await _textSub?.cancel();
+    await _stateSub?.cancel();
+    _inAudioSub = null;
+    _textSub = null;
+    _stateSub = null;
+    final transport = _transport;
+    _transport = null;
+    await transport?.close();
+  }
+
+  Future<void> _teardown() async {
+    _idle?.cancel();
+    _duck?.cancel();
+    await _mic.stop();
+    await _audioSub?.cancel();
+    await _framesSub?.cancel();
+    _audioSub = null;
+    _framesSub = null;
+    await _closeTransport();
+    await _mic.dispose();
+    await audio.stopCall();
+    await audio.stop();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _idle?.cancel();
+    _duck?.cancel();
+    if (!_ending) {
+      _ending = true;
+      _ended = DirectCallEnd.hungUp;
+      _phase = CallPhase.ended;
+      unawaited(_teardown());
+    }
+    super.dispose();
+  }
+}

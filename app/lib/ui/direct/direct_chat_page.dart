@@ -1,0 +1,401 @@
+// 直连聊天页：复用纯展示组件（UserBubble / MarkdownBody），状态来自 direct_chat.dart。
+// 输入条为自建轻量组件，不引入引擎语音 / 附件 / 审批，保持直连模式隔离。
+// 对话内生成的图片直接渲染在 assistant 气泡里，点击可保存 / 分享。
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../../direct/direct_chat.dart';
+import '../../direct/direct_markdown.dart';
+import '../../direct/direct_models.dart';
+import '../../l10n/l10n.dart';
+import '../chat/render/markdown_body.dart';
+import '../chat/voice/voice_bridge.dart';
+import '../chat/widgets/image_actions.dart' show showImageActions;
+import '../chat/widgets/user_bubble.dart';
+import 'direct_call_page.dart';
+import 'direct_model_settings_page.dart';
+import 'direct_svg_preview_dialog.dart';
+
+class DirectChatPage extends ConsumerStatefulWidget {
+  const DirectChatPage({super.key});
+
+  @override
+  ConsumerState<DirectChatPage> createState() => _DirectChatPageState();
+}
+
+class _DirectChatPageState extends ConsumerState<DirectChatPage> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+
+  /// 输入框语音：系统识别器的实时结果直接写进输入框。
+  final _voice = MethodChannelVoiceBridge();
+  StreamSubscription<VoiceEvent>? _voiceSub;
+  bool _listening = false;
+
+  /// 开始听之前输入框里已有的文字；识别结果接在它后面。
+  String _voicePrefix = '';
+
+  @override
+  void dispose() {
+    unawaited(_voiceSub?.cancel());
+    unawaited(_voice.cancel());
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _input.text;
+    if (text.trim().isEmpty) return;
+    if (_listening) {
+      unawaited(_voice.cancel());
+      _stopListening();
+    }
+    _input.clear();
+    await ref.read(directChatProvider.notifier).send(text);
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// 点麦克风开始听，再点一次结束；识别结果直接写进输入框。
+  Future<void> _toggleVoiceInput() async {
+    final l10n = context.l10n;
+    if (_listening) {
+      await _voice.stop();
+      return;
+    }
+    try {
+      final caps = await _voice.capabilities();
+      if (!caps.recognizer) {
+        _toast(l10n.chatVoiceUnavailable);
+        return;
+      }
+      final permission = await _voice.requestPermission();
+      if (permission != VoicePermission.granted) {
+        _toast(permission == VoicePermission.blocked ? l10n.chatVoicePermissionOff : l10n.chatVoicePermissionNeeded);
+        return;
+      }
+      _voicePrefix = _input.text;
+      await _voiceSub?.cancel();
+      _voiceSub = _voice.events.listen(_onVoiceEvent);
+      setState(() => _listening = true);
+      await _voice.startRecognizer();
+    } on Object {
+      _toast(l10n.chatVoiceRecognitionFailed);
+      _stopListening();
+    }
+  }
+
+  void _onVoiceEvent(VoiceEvent event) {
+    switch (event) {
+      case VoicePartial(:final text):
+        _showRecognized(text);
+      case VoiceFinal(:final text):
+        _showRecognized(text);
+        _stopListening();
+      case VoiceError(:final code):
+        _toast(_voiceErrorText(code));
+        _stopListening();
+      case VoiceEnd():
+        _stopListening();
+      case VoiceLevel() || VoiceLimit():
+        break;
+    }
+  }
+
+  void _showRecognized(String text) {
+    _input.text = '$_voicePrefix$text';
+    _input.selection = TextSelection.collapsed(offset: _input.text.length);
+  }
+
+  void _stopListening() {
+    unawaited(_voiceSub?.cancel());
+    _voiceSub = null;
+    if (mounted && _listening) setState(() => _listening = false);
+  }
+
+  String _voiceErrorText(int code) {
+    final l10n = context.l10n;
+    if (code == VoiceError.permission) return l10n.chatVoicePermissionNeeded;
+    if (VoiceError.noSpeech.contains(code)) return l10n.chatVoiceNotHeard;
+    if (VoiceError.network.contains(code)) return l10n.chatVoiceNetworkFailed;
+    if (code == VoiceError.busy) return l10n.chatVoiceBusy;
+    if (code == VoiceError.audio || code == VoiceError.recorderFailed) return l10n.chatVoiceMicrophoneFailed;
+    if (VoiceError.language.contains(code)) return l10n.chatVoiceLanguageUnsupported;
+    return l10n.chatVoiceRecognitionFailed;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final messages = ref.watch(directChatProvider);
+    final sending = ref.watch(directChatProvider.notifier).sending;
+    final active = ref.watch(directActiveProviderProvider);
+    final providers = ref.watch(directProvidersProvider).providers;
+    final selectedModel = ref.watch(directSelectedModelProvider);
+    final models = active == null
+        ? const <String>[]
+        : [
+            ...active.models,
+            if (active.imageModel.isNotEmpty && !active.models.contains(active.imageModel)) active.imageModel,
+          ];
+    ref.listen(directChatProvider, (_, _) => _scrollToBottom());
+
+    return Scaffold(
+      appBar: AppBar(
+        title: providers.length > 1
+            ? PopupMenuButton<String>(
+                tooltip: l10n.directSwitchProvider,
+                initialValue: active?.id,
+                onSelected: (id) {
+                  ref.read(directProvidersProvider.notifier).setActive(id);
+                  // 模型属于供应商，切换后回到新供应商的首个模型。
+                  ref.read(directSelectedModelProvider.notifier).set(null);
+                },
+                itemBuilder: (_) => [
+                  for (final p in providers)
+                    PopupMenuItem(
+                      value: p.id,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            child: p.id == active?.id ? const Icon(Icons.check, size: 18) : null,
+                          ),
+                          Expanded(
+                            child: Text(
+                              p.displayName.isEmpty ? p.baseUrl : p.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(active?.displayName ?? l10n.modeDirect, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
+              )
+            : Text(active?.displayName ?? l10n.modeDirect),
+        actions: [
+          if (active != null && models.length > 1)
+            PopupMenuButton<String>(
+              tooltip: l10n.directModel,
+              initialValue: selectedModel ?? models.first,
+              onSelected: (m) => ref.read(directSelectedModelProvider.notifier).set(m),
+              itemBuilder: (_) => [
+                for (final m in models) PopupMenuItem(value: m, child: Text(m)),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(child: Text(selectedModel ?? models.first, style: Theme.of(context).textTheme.titleSmall)),
+              ),
+            ),
+          IconButton(icon: const Icon(Icons.phone_outlined), tooltip: l10n.directVoiceStartCall, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectCallPage()))),
+          IconButton(icon: const Icon(Icons.delete_outline), tooltip: l10n.directClearChat, onPressed: () => ref.read(directChatProvider.notifier).clear()),
+          IconButton(icon: const Icon(Icons.settings_outlined), tooltip: l10n.directModelSettings, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage()))),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (active == null)
+            MaterialBanner(
+              content: Text(l10n.directNoModelError),
+              actions: [TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())), child: Text(l10n.directConfigureModel))],
+            ),
+          Expanded(
+            child: messages.isEmpty
+                ? Center(child: Text(l10n.directEmpty, style: Theme.of(context).textTheme.bodyMedium))
+                : ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(12),
+                    itemCount: messages.length,
+                    itemBuilder: (context, i) {
+                      final m = messages[i];
+                      if (m.role == DirectRole.user) {
+                        return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: UserBubble(text: m.text));
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: m.error != null
+                            ? Text('${l10n.directRequestError}: ${m.error}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error))
+                            : _AssistantMessage(message: m, generatingLabel: l10n.directImageGenerating),
+                      );
+                    },
+                  ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  IconButton(
+                    onPressed: _toggleVoiceInput,
+                    tooltip: _listening ? l10n.directStop : l10n.chatVoiceInput,
+                    color: _listening ? Theme.of(context).colorScheme.error : null,
+                    icon: Icon(_listening ? Icons.stop_circle_outlined : Icons.mic_none),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      minLines: 1,
+                      maxLines: 6,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
+                      decoration: InputDecoration(hintText: l10n.directChatHint),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: sending ? () => ref.read(directChatProvider.notifier).cancel() : _send,
+                    icon: Icon(sending ? Icons.stop : Icons.send),
+                    tooltip: sending ? l10n.directStop : l10n.directSend,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// assistant 气泡：文本（可流式）+ 对话内生成的图片；出图期间展示生成中提示。
+class _AssistantMessage extends StatelessWidget {
+  const _AssistantMessage({required this.message, required this.generatingLabel});
+
+  final DirectMessage message;
+  final String generatingLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasText = message.text.trim().isNotEmpty;
+    final generating = message.pending && message.images.isEmpty;
+    final svg = extractSvgSource(message.text);
+    final animatedSvg = !message.pending && svg != null && svgHasAnimation(svg);
+    if (!hasText && !generating && message.images.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasText) MarkdownBody(text: renderSvgAsImage(message.text), streaming: message.pending, replyTypography: true),
+        if (generating)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 8),
+                Text(generatingLabel, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        for (final source in message.images)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 420),
+              child: _DirectChatImage(source: source),
+            ),
+          ),
+        if (animatedSvg)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => showDirectSvgPreview(context, svg),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: Text(context.l10n.directAnimatedPreview),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 对话内图片：data URL 解码为内存图，http(s) 走网络图；点击可保存 / 分享。
+class _DirectChatImage extends StatefulWidget {
+  const _DirectChatImage({required this.source});
+
+  final String source;
+
+  @override
+  State<_DirectChatImage> createState() => _DirectChatImageState();
+}
+
+class _DirectChatImageState extends State<_DirectChatImage> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _bytes = _decode(widget.source);
+  }
+
+  @override
+  void didUpdateWidget(_DirectChatImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source) _bytes = _decode(widget.source);
+  }
+
+  static Uint8List? _decode(String source) {
+    if (!source.startsWith('data:image/')) return null;
+    final comma = source.indexOf(',');
+    if (comma < 0) return null;
+    try {
+      return base64Decode(source.substring(comma + 1));
+    } on Object {
+      return null;
+    }
+  }
+
+  String get _name => 'direct_${DateTime.now().millisecondsSinceEpoch}';
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes != null) {
+      return GestureDetector(
+        onTap: () => showImageActions(context, image: MemoryImage(bytes), load: () async => bytes, name: _name),
+        child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(bytes, fit: BoxFit.contain, width: double.infinity)),
+      );
+    }
+    if (widget.source.startsWith('http')) {
+      return GestureDetector(
+        onTap: () => showImageActions(
+          context,
+          image: NetworkImage(widget.source),
+          load: () async => (await http.get(Uri.parse(widget.source))).bodyBytes,
+          name: _name,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(widget.source, fit: BoxFit.contain, width: double.infinity, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
