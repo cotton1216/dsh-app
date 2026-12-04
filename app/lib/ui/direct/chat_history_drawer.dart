@@ -39,7 +39,11 @@ class ChatHistoryDrawer extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final provider = ref.watch(directActiveProviderProvider);
-    final conversations = ref.watch(directConversationsProvider);
+    // 空会话（未发过消息）不列在历史里。
+    final conversations = [
+      for (final c in ref.watch(directConversationsProvider))
+        if (c.title.trim().isNotEmpty) c,
+    ];
     final voice = ref.watch(directRealtimeSettingsProvider);
 
     void close() => Navigator.of(context).pop();

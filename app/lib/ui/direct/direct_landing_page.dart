@@ -49,7 +49,11 @@ class DirectLandingPage extends ConsumerWidget {
     // 老安装：语音目录补齐进语音配置（只补空项）。
     ref.watch(ruyiVoiceBootstrapProvider);
     final active = ref.watch(directActiveProviderProvider);
-    final conversations = ref.watch(directConversationsProvider);
+    // 只列有内容的会话（首条消息发出才写入标题），空会话不上首页。
+    final conversations = [
+      for (final c in ref.watch(directConversationsProvider))
+        if (c.title.trim().isNotEmpty) c,
+    ];
     final selectedModel = ref.watch(directSelectedModelProvider);
     final voice = ref.watch(directRealtimeSettingsProvider);
 
