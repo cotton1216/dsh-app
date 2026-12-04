@@ -137,6 +137,8 @@ class DirectRealtimeCall extends ChangeNotifier {
     // 上行音频用通话自己那路采集（带回声消除），iOS 与 Android 都在 callStart 里
     // 打开；原来是 dsh/voice 的 streamingPcm，iOS 没实现会抛 MissingPluginException。
     _framesSub = audio.pcm.listen((frame) {
+      // 双保险：原生 muted 是主闸门，这里再拦一次，静音就绝不上行。
+      if (_muted) return;
       _sentFrames++;
       _transport?.sendAudio(frame);
     });

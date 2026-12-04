@@ -542,19 +542,17 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     switch call.method {
     case "callStart": reply(startCall(args))
     case "callStop": stopCall(); reply(nil)
-    case "callMute": muted = args["on"] as? Bool == true; reply(nil)
+    case "callMute":
+      muted = args["on"] as? Bool == true
+      trace("call-mute-\(muted ? "on" : "off")")
+      reply(nil)
     case "callBargeIn": bargeIn = args["on"] as? Bool != false; reply(nil)
     case "callPlaying": externalPlaying = args["on"] as? Bool == true; reply(nil)
     case "callPause": setPause(args["pause"] as? String); reply(nil)
     case "callSpeaker":
       let requested = args["on"] as? Bool != false
       speakerOn = requested
-      if callActive {
-        // 先激活再改路由：只有激活态下的 override 才会立即生效。
-        try? AVAudioSession.sharedInstance().setActive(true)
-        try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none)
-        trace("call-speaker-\(requested ? "on" : "off")")
-      }
+      if callActive { applySpeaker(requested) }
       reply(callActive ? speakerOn : requested)
     case "speak":
       if let text = args["text"] as? String, !text.isEmpty {
@@ -636,6 +634,22 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       stopCall()
       return "microphone"
     }
+  }
+
+  /// 切输出路由：voice processing 的 VPIO 会把输出锁在扬声器，
+  /// override 被忽略时先关掉语音处理再切，否则免提按钮点了不生效。
+  private func applySpeaker(_ on: Bool) {
+    let session = AVAudioSession.sharedInstance()
+    try? session.setActive(true)
+    try? session.overrideOutputAudioPort(on ? .speaker : .none)
+    var ports = session.currentRoute.outputs.map(\.portType)
+    if ports.contains(.builtInSpeaker) != on {
+      trace("call-speaker-locked")
+      try? engine.inputNode.setVoiceProcessingEnabled(false)
+      try? session.overrideOutputAudioPort(on ? .speaker : .none)
+      ports = session.currentRoute.outputs.map(\.portType)
+    }
+    trace("call-speaker-\(on ? "on" : "off")-route-\(ports.map(\.rawValue).joined(separator: ","))")
   }
 
   private func stopCall(error: String? = nil) {
