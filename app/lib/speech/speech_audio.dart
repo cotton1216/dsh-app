@@ -138,6 +138,11 @@ class SpeechAudio {
   /// the stream is gone.
   Future<int> write(String id, Uint8List bytes) async => await _invoke<int>('write', {'id': id, 'bytes': bytes}) ?? -1;
 
+  /// 系统语音（不联网、不依赖服务端）：TTS 合成不出来时兜底朗读。
+  Future<bool> speakSystem(String text) async => await _invoke<bool>('speak', {'text': text}) ?? false;
+
+  Future<void> stopSystem() async => await _invoke<void>('speakStop');
+
   /// The bytes waiting to play on stream [id], or -1 when it is gone.
   Future<int> waiting(String id) async => await _invoke<int>('waiting', {'id': id}) ?? -1;
 

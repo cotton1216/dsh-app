@@ -505,6 +505,8 @@ final class IOSSpeechChannel: NSObject {
   private var oldIdleTimer = false
   /// 非 0 时把通话采集到的 16 kHz PCM 按 20 ms 切片实时发给 Dart（直连实时语音用）。
   private var pcmSessionId = 0
+  /// 系统朗读（兜底）：网络 TTS 合成失败时，直接用手机语音把文字念出来。
+  private var synthesizer: AVSpeechSynthesizer?
 
   /// A bounded, content-free record of where native playback stopped.
   private func trace(_ stage: String) {
@@ -545,6 +547,16 @@ final class IOSSpeechChannel: NSObject {
       if callActive { try? AVAudioSession.sharedInstance().overrideOutputAudioPort(requested ? .speaker : .none) }
       let speaker = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
       reply(callActive ? speaker : requested)
+    case "speak":
+      if let text = args["text"] as? String, !text.isEmpty {
+        speak(text)
+        reply(true)
+      } else {
+        reply(false)
+      }
+    case "speakStop":
+      stopSpeaking()
+      reply(nil)
     case "open": reply(open(args))
     case "write": reply(write(args))
     case "waiting":
@@ -663,6 +675,23 @@ final class IOSSpeechChannel: NSObject {
       ])
       offset = end
     }
+  }
+
+  /// 系统朗读：手机自带语音，离线也能出声，只用于兜底。
+  private func speak(_ text: String) {
+    stopSpeaking()
+    let utterance = AVSpeechUtterance(string: text)
+    utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+    utterance.rate = 0.5
+    let synth = AVSpeechSynthesizer()
+    synthesizer = synth
+    synth.speak(utterance)
+    trace("system-speak")
+  }
+
+  private func stopSpeaking() {
+    synthesizer?.stopSpeaking(at: .immediate)
+    synthesizer = nil
   }
 
   private func open(_ args: [String: Any]) -> Bool {

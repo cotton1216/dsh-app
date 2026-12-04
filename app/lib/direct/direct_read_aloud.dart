@@ -3,10 +3,13 @@
 //  - 取直连语音设置里的音色（direct.realtime.ttsVoice）
 //  - 用当前供应商的 API Key 调豆包 TTS，拿到 24kHz PCM
 //  - 交给同一个原生音频通道播放（一次只读一条，再点即停）
+// 网络 TTS 不通时自动降级到手机自带语音（离线也能出声），保证"点了有声音"。
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../speech/read_aloud.dart' show ReadAloudPhase, ReadAloudState;
 import '../speech/speech_audio.dart';
@@ -27,12 +30,17 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
     ref.onDispose(() {
       _finish?.cancel();
       unawaited(ref.read(speechAudioProvider).stop());
+      unawaited(ref.read(speechAudioProvider).stopSystem());
     });
     return const ReadAloudState();
   }
 
   /// 读 [markdown]（回复 [messageId]）；正在读同一条时停下。
-  Future<void> toggle(String messageId, String markdown, {void Function(Object error)? onError}) async {
+  Future<void> toggle(
+    String messageId,
+    String markdown, {
+    void Function(Object error)? onError,
+  }) async {
     final reading = state.id;
     stop();
     if (reading == messageId) return;
@@ -40,12 +48,11 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
     if (text.isEmpty) return;
     final run = ++_run;
     state = ReadAloudState(id: messageId, phase: ReadAloudPhase.loading);
+    Object? failure;
     try {
       final settings = ref.read(directRealtimeSettingsProvider);
       final provider = ref.read(directActiveProviderProvider);
-      if (provider == null || provider.apiKey.isEmpty) {
-        throw StateError('no provider');
-      }
+      if (provider == null || provider.apiKey.isEmpty) throw StateError('no provider');
       final bytes = await ref
           .read(directTtsClientProvider)
           .synthesize(
@@ -60,29 +67,59 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
       final audio = ref.read(speechAudioProvider);
       if (!await audio.open(_readAloudId, rate: 24000)) throw StateError('audio unavailable');
       if (run != _run || !ref.mounted) return;
-      await audio.write(_readAloudId, bytes);
+      final queued = await audio.write(_readAloudId, bytes);
+      if (queued < 0) throw StateError('write rejected');
       await audio.end(_readAloudId);
       if (run != _run || !ref.mounted) return;
-      state = ReadAloudState(id: messageId, phase: ReadAloudPhase.playing);
-      // 原生通道不回播放完成事件，按 24kHz/16bit 单声道估个时长来复位。
-      _finish?.cancel();
-      final ms = bytes.lengthInBytes ~/ 48 + 400;
-      _finish = Timer(Duration(milliseconds: ms), () {
-        if (_run == run && ref.mounted) state = const ReadAloudState();
-      });
+      _playing(run, bytes.lengthInBytes ~/ 48 + 400);
+      unawaited(_record('ok pcm=${bytes.lengthInBytes} model=${settings.ttsModel} base=${settings.voiceBaseUrl}'));
+      return;
     } on Object catch (e) {
-      if (run != _run || !ref.mounted) return;
-      state = const ReadAloudState();
-      onError?.call(e);
+      failure = e;
+      debugPrint('[read-aloud] tts failed: $e');
     }
+    if (run != _run || !ref.mounted) return;
+    // 网络 TTS 不通（没网、Key 失效、资源没开）：用手机自带语音念，先保证有声。
+    final audio = ref.read(speechAudioProvider);
+    final fallback = await audio.speakSystem(text);
+    if (run != _run || !ref.mounted) return;
+    unawaited(_record('fallback system=$fallback error=$failure'));
+    if (!fallback) {
+      state = const ReadAloudState();
+      onError?.call(failure);
+      return;
+    }
+    // 中文约 4 字/秒，加上起播与停顿时延。
+    _playing(run, text.runes.length * 250 + 1200);
+  }
+
+  void _playing(int run, int ms) {
+    state = ReadAloudState(id: state.id, phase: ReadAloudPhase.playing);
+    _finish?.cancel();
+    _finish = Timer(Duration(milliseconds: ms), () {
+      if (_run == run && ref.mounted) state = const ReadAloudState();
+    });
   }
 
   void stop() {
     _run++;
     _finish?.cancel();
     _finish = null;
-    if (state.id != null) unawaited(ref.read(speechAudioProvider).stop());
+    if (state.id != null) {
+      unawaited(ref.read(speechAudioProvider).stop());
+      unawaited(ref.read(speechAudioProvider).stopSystem());
+    }
     if (state.id != null) state = const ReadAloudState();
+  }
+
+  /// 最近一次朗读的结果落在 prefs（direct.readAloud.last），排查"没声音"用。
+  Future<void> _record(String message) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('direct.readAloud.last', message);
+    } on Object {
+      // 诊断不影响朗读。
+    }
   }
 }
 
