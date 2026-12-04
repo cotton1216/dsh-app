@@ -14892,6 +14892,36 @@ abstract class L10n {
   /// **'令牌'**
   String get directVoiceToken;
 
+  /// No description provided for @directRealtimeTest.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试连接'**
+  String get directRealtimeTest;
+
+  /// No description provided for @directRealtimeTestOk.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音已接通，正在播放问候'**
+  String get directRealtimeTestOk;
+
+  /// No description provided for @directRealtimeTestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时语音连接失败'**
+  String get directRealtimeTestFailed;
+
+  /// No description provided for @directRealtimeNeedConfig.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先填写接入点与凭据'**
+  String get directRealtimeNeedConfig;
+
+  /// No description provided for @directRealtimeProbeText.
+  ///
+  /// In zh, this message translates to:
+  /// **'请用一句话跟我打个招呼。'**
+  String get directRealtimeProbeText;
+
   /// No description provided for @directVoiceModel.
   ///
   /// In zh, this message translates to:

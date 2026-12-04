@@ -8445,6 +8445,21 @@ class L10nEn extends L10n {
   String get directVoiceToken => 'Access Token';
 
   @override
+  String get directRealtimeTest => 'Test connection';
+
+  @override
+  String get directRealtimeTestOk => 'Realtime voice connected, playing a greeting';
+
+  @override
+  String get directRealtimeTestFailed => 'Realtime voice connection failed';
+
+  @override
+  String get directRealtimeNeedConfig => 'Fill in the endpoint and credentials first';
+
+  @override
+  String get directRealtimeProbeText => 'Say hello to me in one short sentence.';
+
+  @override
   String get directVoiceModel => 'Model';
 
   @override

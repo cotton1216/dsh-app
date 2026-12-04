@@ -14,6 +14,7 @@ import '../../direct/direct_model_catalog.dart';
 import '../../direct/direct_models.dart';
 import '../../direct/direct_tts.dart';
 import '../../direct/direct_voice_settings.dart';
+import '../../direct/doubao_realtime.dart';
 import '../../l10n/l10n.dart';
 import '../../speech/speech_audio.dart';
 
@@ -37,8 +38,11 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   bool _saving = false;
   bool _fetching = false;
   bool _previewing = false;
+  bool _testingRealtime = false;
+  StreamSubscription<Uint8List>? _realtimeSub;
 
   static const _previewId = 'direct-tts-preview';
+  static const _realtimeId = 'direct-realtime-probe';
 
   @override
   void initState() {
@@ -56,6 +60,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
 
   @override
   void dispose() {
+    unawaited(_realtimeSub?.cancel());
     unawaited(_audio.stop());
     _endpointCtrl.dispose();
     _appIdCtrl.dispose();
@@ -160,6 +165,46 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     }
   }
 
+  /// 用当前填写的接入点 / 凭据连一次豆包实时语音，让它说一句问候来验证链路。
+  Future<void> _testRealtime() async {
+    final l10n = context.l10n;
+    final endpoint = _endpointCtrl.text.trim();
+    final token = _tokenCtrl.text.trim();
+    if (endpoint.isEmpty || token.isEmpty) {
+      _toast(l10n.directRealtimeNeedConfig);
+      return;
+    }
+    setState(() => _testingRealtime = true);
+    final transport = DoubaoRealtimeTransport();
+    final gotAudio = Completer<void>();
+    try {
+      await _audio.stop();
+      _realtimeSub = transport.incomingAudio.listen((bytes) {
+        if (!gotAudio.isCompleted) gotAudio.complete();
+        unawaited(_audio.write(_realtimeId, bytes));
+      });
+      await transport.connect(
+        endpoint: endpoint,
+        appId: _appIdCtrl.text.trim(),
+        token: token,
+        model: _modelCtrl.text.trim(),
+      );
+      if (!await _audio.open(_realtimeId, rate: 24000)) throw StateError('audio unavailable');
+      transport.sendText(l10n.directRealtimeProbeText);
+      await gotAudio.future.timeout(const Duration(seconds: 15));
+      _toast(l10n.directRealtimeTestOk);
+      await Future<void>.delayed(const Duration(seconds: 3));
+    } on Object {
+      _toast(l10n.directRealtimeTestFailed);
+    } finally {
+      await _realtimeSub?.cancel();
+      _realtimeSub = null;
+      await _audio.stop();
+      await transport.close();
+      if (mounted) setState(() => _testingRealtime = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -208,6 +253,16 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
             controller: _tokenCtrl,
             obscureText: true,
             decoration: InputDecoration(labelText: l10n.directVoiceToken, border: const OutlineInputBorder()),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _testingRealtime ? null : _testRealtime,
+              icon: _testingRealtime
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.graphic_eq, size: 18),
+              label: Text(l10n.directRealtimeTest),
+            ),
           ),
           const Divider(height: 32),
           Text(l10n.directVoiceModelsSection, style: Theme.of(context).textTheme.titleSmall),

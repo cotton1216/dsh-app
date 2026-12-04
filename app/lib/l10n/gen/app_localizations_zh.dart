@@ -7979,6 +7979,21 @@ class L10nZh extends L10n {
   String get directVoiceToken => '令牌';
 
   @override
+  String get directRealtimeTest => '测试连接';
+
+  @override
+  String get directRealtimeTestOk => '实时语音已接通，正在播放问候';
+
+  @override
+  String get directRealtimeTestFailed => '实时语音连接失败';
+
+  @override
+  String get directRealtimeNeedConfig => '请先填写接入点与凭据';
+
+  @override
+  String get directRealtimeProbeText => '请用一句话跟我打个招呼。';
+
+  @override
   String get directVoiceModel => '模型';
 
   @override
