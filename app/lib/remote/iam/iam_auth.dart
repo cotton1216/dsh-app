@@ -14,10 +14,12 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// 站点根；IAM 与 AI-Server 都在它下面。
-const iamSiteOrigin = 'https://ai.thchengtay.com';
+/// 站点根。IAM 已迁到 `paas.thchengtay.com/iam`，AI-Server 仍在
+/// `ai.thchengtay.com/aiserver`（新域下 `/aiserver` 是 404），两者不能再共用一个根。
+const iamSiteOrigin = String.fromEnvironment('IAM_SITE_ORIGIN', defaultValue: 'https://paas.thchengtay.com');
 const iamOrigin = '$iamSiteOrigin/iam';
-const aiServerOrigin = '$iamSiteOrigin/aiserver';
+const aiServerSiteOrigin = String.fromEnvironment('AISERVER_SITE_ORIGIN', defaultValue: 'https://ai.thchengtay.com');
+const aiServerOrigin = '$aiServerSiteOrigin/aiserver';
 
 /// 默认中继（Harness 同款部署）。自建中继可在 [IamAuth] 里覆盖。
 const iamRelayBase = 'https://ai-relay.thchengtay.com';
@@ -25,9 +27,11 @@ const iamRelayBase = 'https://ai-relay.thchengtay.com';
 /// 中继侧的 IAM 客户端：授权码由中继用自带的 client_secret 换票，
 /// 所以第一次授权必须用中继配置的同一个 client_id。
 const iamRelayClientId = String.fromEnvironment('IAM_RELAY_CLIENT_ID', defaultValue: 'dsh-remote-mobile');
-const iamRelayRedirectUriDefault = 'dshgo://auth/callback';
+
+/// 中继段回调两端统一用 `ruyiaiapp`：不再和桌面端、Mika 抢 `ruyiai` / `dshgo`，
+/// IAM 那边只需要给这个 client 登记这一条。
+const iamRelayRedirectUriDefault = 'ruyiaiapp://auth/callback';
 const iamRelayRedirectUri = String.fromEnvironment('IAM_RELAY_REDIRECT_URI', defaultValue: iamRelayRedirectUriDefault);
-const iamRelayRedirectUriIos = 'ruyiai://auth/callback';
 
 /// 模型侧的 IAM 客户端：App 自己带 code_verifier 换票，必须是公开客户端。
 /// 复用 Mika 已登记的 `ruyi-android`，回调按平台走 App 已注册的 scheme。
@@ -37,12 +41,11 @@ const iamModelRedirectUri = String.fromEnvironment('IAM_MODEL_REDIRECT_URI', def
 const iamModelRedirectUriIos = 'ruyiai://iam/callback';
 const iamModelRedirectUriAndroid = 'dshgo://iam/callback';
 
-/// iOS 用如意 AI 已注册的 `ruyiai` scheme；Android 复用已注册的 `dshgo`。
+/// 中继段回调两端一致，环境变量可覆盖。
+String get iamRelayRedirectUriForPlatform => iamRelayRedirectUri;
+
+/// 模型段：iOS 用如意 AI 已注册的 `ruyiai` scheme，Android 复用已注册的 `dshgo`。
 /// 环境变量可覆盖两端，覆盖后不再按平台切换。
-String get iamRelayRedirectUriForPlatform =>
-    defaultTargetPlatform == TargetPlatform.iOS && iamRelayRedirectUri == iamRelayRedirectUriDefault
-    ? iamRelayRedirectUriIos
-    : iamRelayRedirectUri;
 String get iamModelRedirectUriForPlatform => iamModelRedirectUri == iamModelRedirectUriDefault
     ? (defaultTargetPlatform == TargetPlatform.iOS ? iamModelRedirectUriIos : iamModelRedirectUriAndroid)
     : iamModelRedirectUri;

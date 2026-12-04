@@ -29,6 +29,23 @@ void main() {
       expect(uri.queryParameters['prompt'], 'none');
     });
 
+    test('authorize goes to the IAM host while the key API stays on AI-Server', () {
+      final uri = iamAuthorizeUri(
+        newIamAttempt(clientId: 'dsh-remote-mobile', redirectUri: 'dshgo://auth/callback'),
+      );
+      // IAM 迁到 paas；AI-Server 没搬，两者的站点根必须分开。
+      expect(uri.host, 'paas.thchengtay.com');
+      expect(iamApiBase, 'https://ai.thchengtay.com/aiserver/v1');
+    });
+
+    test('relay callback is the same ruyiaiapp scheme on both platforms', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(iamRelayRedirectUriForPlatform, 'ruyiaiapp://auth/callback');
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(iamRelayRedirectUriForPlatform, 'ruyiaiapp://auth/callback');
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     test('model callback uses the scheme registered on each mobile platform', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       expect(iamModelRedirectUriForPlatform, 'ruyiai://iam/callback');
