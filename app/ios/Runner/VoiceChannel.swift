@@ -473,7 +473,7 @@ struct IOSPCMChunkJoiner {
 // The call UI uses dsh/speech, while dictation uses dsh/voice above. Keep a
 // single native input/output graph for calls so the microphone and reply can
 // coexist under iOS voice processing. Android's channel owns the same wire ABI.
-final class IOSSpeechChannel: NSObject {
+final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   private final class Playback {
     let id: String
     let format: AVAudioFormat
@@ -678,12 +678,18 @@ final class IOSSpeechChannel: NSObject {
   }
 
   /// 系统朗读：手机自带语音，离线也能出声，只用于兜底。
+  /// 会先把音频会话切到 playback — 通话/朗读 PCM 期间会话可能是
+  /// playAndRecord，声音会走听筒，听上去就是"没声音"。
   private func speak(_ text: String) {
     stopSpeaking()
+    let session = AVAudioSession.sharedInstance()
+    try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+    try? session.setActive(true)
     let utterance = AVSpeechUtterance(string: text)
     utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
     utterance.rate = 0.5
     let synth = AVSpeechSynthesizer()
+    synth.delegate = self
     synthesizer = synth
     synth.speak(utterance)
     trace("system-speak")
@@ -692,6 +698,19 @@ final class IOSSpeechChannel: NSObject {
   private func stopSpeaking() {
     synthesizer?.stopSpeaking(at: .immediate)
     synthesizer = nil
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+    trace("system-speak-start")
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    trace("system-speak-done")
+    if self.synthesizer === synthesizer { self.synthesizer = nil }
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    trace("system-speak-cancel")
   }
 
   private func open(_ args: [String: Any]) -> Bool {

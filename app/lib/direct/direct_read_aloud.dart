@@ -72,7 +72,7 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
       await audio.end(_readAloudId);
       if (run != _run || !ref.mounted) return;
       _playing(run, bytes.lengthInBytes ~/ 48 + 400);
-      unawaited(_record('ok pcm=${bytes.lengthInBytes} model=${settings.ttsModel} base=${settings.voiceBaseUrl}'));
+      await _record('ok pcm=${bytes.lengthInBytes} model=${settings.ttsModel} base=${settings.voiceBaseUrl}');
       return;
     } on Object catch (e) {
       failure = e;
@@ -83,7 +83,7 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
     final audio = ref.read(speechAudioProvider);
     final fallback = await audio.speakSystem(text);
     if (run != _run || !ref.mounted) return;
-    unawaited(_record('fallback system=$fallback error=$failure'));
+    await _record('fallback system=$fallback error=$failure');
     if (!fallback) {
       state = const ReadAloudState();
       onError?.call(failure);
