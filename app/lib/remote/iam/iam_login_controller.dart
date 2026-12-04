@@ -14,6 +14,7 @@ import '../../links/app_links.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/onboarding_state.dart';
+import '../../direct/direct_ruyi_account.dart';
 import '../../state/providers_state.dart';
 import '../../state/settings_state.dart';
 import 'iam_auth.dart';
@@ -270,6 +271,14 @@ class IamLoginController extends Notifier<IamLoginState> {
       );
       final result = await auth.finish(modelCallback, modelAttempt);
       debugPrint('[iam] finish ok account=${result.account.label} models=${result.models.length}');
+
+      // 先把 Key 与模型落进直连模式的本地供应商：没有引擎、没连主机也能立刻用。
+      try {
+        await importRuyiSignIn(ref, result);
+        await rememberRuyiVoiceModels(ref, result.voiceModels);
+      } catch (error) {
+        debugPrint('[iam] direct import failed: $error');
+      }
 
       _pending = result;
       _pendingRelayAccount = relayAccount;

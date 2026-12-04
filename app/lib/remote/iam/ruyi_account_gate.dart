@@ -4,23 +4,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../state/providers_state.dart';
+import '../../direct/direct_models.dart';
+import '../../direct/direct_ruyi_account.dart';
 import 'ruyi_models_sync.dart';
 
 enum RuyiAccountState {
-  /// 还没看过（引擎没连上、或刚启动）。
+  /// 还没看过（刚启动）。
   unknown,
 
-  /// 正在核对已存 Key。
+  /// 正在核对本地这把 Key。
   checking,
 
-  /// 引擎里有「如意账号」服务商，端点接受了它的 Key。
+  /// 本地有如意账号，端点也接受了它的 Key。
   signedIn,
 
-  /// 没有如意服务商，或端点拒绝了 Key：需要走一次如意登录。
+  /// 没有如意账号，或端点拒绝了 Key：需要走一次如意登录。
   signedOut,
 
-  /// 有服务商但这次核对没得到结论（离线、引擎还没起来）。
+  /// 有账号但这次核对没得到结论（离线）。
   ///
   /// 不能因为网络抖动就把用户挡在登录页外面。
   unreachable,
@@ -38,104 +39,63 @@ class RuyiAccountStatus {
 
 /// 启动后判断「如意账号是否登录」。
 ///
-/// 判定口径：引擎里有 `ruyi-account` 服务商、Key 已存，并且端点接受了它。
-/// 只做一次联网核对；之后由 [RuyiModelsSync] 的刷新结果顺带维持状态。
+/// 判定口径：直连模式的本地供应商里有如意账号、Key 非空，并且端点接受了它。
+/// 只看手机自己的存储，与有没有引擎、有没有连远程主机都无关。
 class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
-  /// 这台手机成功登录过一次如意账号（重装或清数据后才消失）。
-  ///
-  /// 引擎还没连上时靠它区分「新装、从没登录过」和「老用户、这次只是没联网」：
-  /// 前者先请登录，后者不拿网络抖动挡人。
-  static const _signedInKey = 'ruyi_account_signed_in';
-
   bool _verified = false;
-
-  Future<bool> _signedInBefore() async {
-    try {
-      return (await SharedPreferences.getInstance()).getBool(_signedInKey) ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
 
   @override
   RuyiAccountStatus build() {
-    // 引擎/远程主机可能在启动门决定之后才连上：连上那一刻再核对。
-    ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
-      if (next != null && previous == null) unawaited(verify());
-    });
-    // 启动就判一次：引擎还没连上时按「有没有登录过」判，不干等连接。
+    // 本地配置是同步可读的，启动就判一次。
     Future.microtask(() => unawaited(verify()));
     return const RuyiAccountStatus();
   }
 
   Future<void> verify({bool force = false}) async {
     if (state.state == RuyiAccountState.checking) return;
-    if (_verified && !force && state.state == RuyiAccountState.signedIn) return;
+    if (_verified && !force && state.state != RuyiAccountState.unknown) return;
     _verified = true;
     state = RuyiAccountStatus(state: RuyiAccountState.checking, modelCount: state.modelCount);
 
-    if (ref.read(providerBackendProvider) == null) {
-      final seen = await _signedInBefore();
-      debugPrint('[ruyi-gate] no engine yet, signed in before=$seen');
-      state = RuyiAccountStatus(state: seen ? RuyiAccountState.unreachable : RuyiAccountState.signedOut);
-      return;
-    }
-
-    final ProvidersSnapshot? snapshot;
+    final notifier = ref.read(directProvidersProvider.notifier);
     try {
-      snapshot = await ref.read(customProvidersProvider.future);
+      await notifier.load();
     } catch (error) {
       debugPrint('[ruyi-gate] providers unreadable: $error');
       state = RuyiAccountStatus(state: RuyiAccountState.unreachable, error: '$error');
       return;
     }
-    if (snapshot == null) {
-      // 引擎在，但服务商快照还没读到：当作暂时不可达，不拿它拦人。
-      state = const RuyiAccountStatus(state: RuyiAccountState.unreachable);
-      return;
-    }
 
-    final provider = ruyiProviderOf(snapshot);
+    final provider = directRuyiProviderOf(ref.read(directProvidersProvider));
     if (provider == null) {
-      debugPrint('[ruyi-gate] no ruyi provider: signed out');
+      debugPrint('[ruyi-gate] no ruyi account stored: signed out');
       state = const RuyiAccountStatus(state: RuyiAccountState.signedOut);
       return;
     }
-    if (!snapshot.keyStored(provider)) {
-      debugPrint('[ruyi-gate] ruyi provider has no key: signed out');
+    if (provider.apiKey.isEmpty) {
+      debugPrint('[ruyi-gate] ruyi account has no key: signed out');
       state = const RuyiAccountStatus(state: RuyiAccountState.signedOut, error: 'missing-key');
       return;
     }
 
-    // 用已存 Key 拉一次目录：既核对了 Key，也顺手把模型清单同步成最新的。
+    // 顺便用这把 Key 拉一次目录：既核对了 Key，也把模型清单同步成最新的。
     final refresh = await ref.read(ruyiModelsSyncProvider).refresh(reason: RuyiRefreshReason.launch, force: true);
     if (refresh.signedOut) {
       state = RuyiAccountStatus(state: RuyiAccountState.signedOut, error: refresh.error);
       return;
     }
-    if (refresh.error != null) {
-      state = RuyiAccountStatus(
-        state: RuyiAccountState.unreachable,
-        modelCount: provider.models.length,
-        error: refresh.error,
-      );
-      return;
-    }
+    // 离线拿到不了结论时，只要本地还有配置和清单就算登录着，照常用。
     state = RuyiAccountStatus(
       state: RuyiAccountState.signedIn,
       modelCount: refresh.modelCount > 0 ? refresh.modelCount : provider.models.length,
+      error: refresh.error,
     );
   }
 
-  /// 登录页走完授权、模型已写进引擎。
+  /// 登录页走完授权：配置已经写进直连供应商。
   void markSignedIn({required int modelCount}) {
     _verified = true;
     state = RuyiAccountStatus(state: RuyiAccountState.signedIn, modelCount: modelCount);
-    unawaited(
-      SharedPreferences.getInstance()
-          .then((prefs) => prefs.setBool(_signedInKey, true))
-          .catchError((Object _) => false),
-    );
   }
 }
 
