@@ -20652,29 +20652,17 @@ abstract class L10n {
   /// **'关于如意AI'**
   String get hubAbout;
 
-  /// No description provided for @hubAboutAuthor.
+  /// No description provided for @hubAboutIntro.
   ///
   /// In zh, this message translates to:
-  /// **'上游 DSH Go 作者'**
-  String get hubAboutAuthor;
+  /// **'如意AI 是面向手机端的智能体客户端，连接你自己的主机，随时继续会话、调用插件和处理文件。'**
+  String get hubAboutIntro;
 
-  /// No description provided for @hubAboutBilibili.
+  /// No description provided for @hubAboutDeveloper.
   ///
   /// In zh, this message translates to:
-  /// **'B站主页'**
-  String get hubAboutBilibili;
-
-  /// No description provided for @hubAboutX.
-  ///
-  /// In zh, this message translates to:
-  /// **'X 主页'**
-  String get hubAboutX;
-
-  /// No description provided for @hubAboutGithub.
-  ///
-  /// In zh, this message translates to:
-  /// **'GitHub 主页'**
-  String get hubAboutGithub;
+  /// **'开发者'**
+  String get hubAboutDeveloper;
 
   /// No description provided for @hubAboutNewVersion.
   ///
@@ -36342,12 +36330,6 @@ abstract class L10n {
   /// **'交流群,QQ 群,论坛,反馈'**
   String get searchKwCommunity;
 
-  /// No description provided for @searchKwStar.
-  ///
-  /// In zh, this message translates to:
-  /// **'GitHub,星标,点赞'**
-  String get searchKwStar;
-
   /// No description provided for @searchKwLicenses.
   ///
   /// In zh, this message translates to:
@@ -36687,7 +36669,7 @@ abstract class L10n {
   /// No description provided for @searchKwAbout.
   ///
   /// In zh, this message translates to:
-  /// **'关于,版本,更新,许可,dsh-go'**
+  /// **'关于,版本,更新,许可,如意,ruyi'**
   String get searchKwAbout;
 
   /// No description provided for @searchKwPhoneConfirmEntry.
@@ -36731,6 +36713,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口'**
   String get searchKwQuickPanel;
+
+  /// No description provided for @searchKwDeveloper.
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者,公司,厂商,出品方,主体'**
+  String get searchKwDeveloper;
 
   /// No description provided for @selfUpdateTransport.
   ///
@@ -39851,12 +39839,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'下次再说'**
   String get starPromptLater;
-
-  /// No description provided for @starSettingsTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'给 DSH Go 项目点个 star（上游）'**
-  String get starSettingsTitle;
 
   /// The one-month anniversary ask's title (shown once to everyone, the public beta's first month). The word joiner keeps the ~ with the word before it.
   ///

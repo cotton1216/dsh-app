@@ -59,6 +59,9 @@ import 'share_consumption.dart';
 /// Scheme of the app's own links.
 const appLinkScheme = 'dshgo';
 
+/// IAM's registered iOS callback scheme; ordinary links still use [appLinkScheme].
+const authLinkScheme = 'ruyiai';
+
 /// The native bridge: a broadcast stream of incoming links.
 class AppLinks {
   AppLinks({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('dsh/links') {
@@ -285,7 +288,7 @@ class LinkRouter {
 
   LinkHandler? _handlerFor(Uri uri) {
     switch (uri.scheme.toLowerCase()) {
-      case appLinkScheme || 'https' || 'http':
+      case appLinkScheme || authLinkScheme || 'https' || 'http':
         for (final route in _routes) {
           if (route.matches(uri)) return route.handle;
         }
@@ -301,7 +304,7 @@ class LinkRouter {
   }
 
   static bool _canWait(Uri uri) => switch (uri.scheme.toLowerCase()) {
-    appLinkScheme || 'https' || 'http' || 'file' => true,
+    appLinkScheme || authLinkScheme || 'https' || 'http' || 'file' => true,
     _ => false,
   };
 
@@ -378,7 +381,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
       session: () => ref.read(currentSessionProvider),
       page: ref.read(pageLinkResolverProvider),
     );
-    // 如意账号登录的 `dshgo://auth/callback`: the IAM login controller takes
+    // 如意账号登录的 `ruyiai://auth/callback`: the IAM login controller takes
     // it from [AppLinks] itself; this only keeps the router from toasting it
     // when the person starts a sign-in from settings.
     _offAuth = _router.registerLinkHandler('auth', (uri) async => true);

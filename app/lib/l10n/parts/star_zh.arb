@@ -33,7 +33,6 @@
   "starPromptStar": "去 GitHub 点 Star",
   "starPromptDone": "已经点过啦",
   "starPromptLater": "下次再说",
-  "starSettingsTitle": "给 DSH Go 项目点个 star（上游）",
   "starMonthTitle": "DSH Go 满月啦⁠~",
   "@starMonthTitle": {
     "description": "The one-month anniversary ask's title (shown once to everyone, the public beta's first month). The word joiner keeps the ~ with the word before it."

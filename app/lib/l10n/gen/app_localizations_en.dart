@@ -11768,16 +11768,11 @@ class L10nEn extends L10n {
   String get hubAbout => 'About Ruyi AI';
 
   @override
-  String get hubAboutAuthor => 'Upstream DSH Go author';
+  String get hubAboutIntro =>
+      'Ruyi AI is a mobile agent client that connects to your own host, so you can continue conversations, run plugins, and work with files wherever you are.';
 
   @override
-  String get hubAboutBilibili => 'Bilibili profile';
-
-  @override
-  String get hubAboutX => 'X profile';
-
-  @override
-  String get hubAboutGithub => 'GitHub profile';
+  String get hubAboutDeveloper => 'Developer';
 
   @override
   String get hubAboutNewVersion => 'Update available';
@@ -20817,9 +20812,6 @@ class L10nEn extends L10n {
   String get searchKwCommunity => 'group,forum,feedback,chat group';
 
   @override
-  String get searchKwStar => 'github,star';
-
-  @override
   String get searchKwLicenses => 'license,open source';
 
   @override
@@ -20992,7 +20984,7 @@ class L10nEn extends L10n {
   String get searchKwPrivacy => 'privacy,data,logs,sharing,statistics';
 
   @override
-  String get searchKwAbout => 'about,version,update,licenses';
+  String get searchKwAbout => 'about,version,update,licenses,ruyi';
 
   @override
   String get searchKwPhoneConfirmEntry => 'confirmation,phone control,don\'t ask';
@@ -21014,6 +21006,9 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwQuickPanel => 'swipe,left swipe,shortcuts,gesture,quick panel,quick access';
+
+  @override
+  String get searchKwDeveloper => 'developer,company,publisher,organisation';
 
   @override
   String get selfUpdateTransport => 'Installation route';
@@ -22868,9 +22863,6 @@ class L10nEn extends L10n {
 
   @override
   String get starPromptLater => 'Maybe later';
-
-  @override
-  String get starSettingsTitle => 'Star the upstream DSH Go project';
 
   @override
   String get starMonthTitle => 'DSH Go is one month old⁠~';

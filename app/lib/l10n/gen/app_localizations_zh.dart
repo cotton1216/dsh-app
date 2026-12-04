@@ -11134,16 +11134,10 @@ class L10nZh extends L10n {
   String get hubAbout => '关于如意AI';
 
   @override
-  String get hubAboutAuthor => '上游 DSH Go 作者';
+  String get hubAboutIntro => '如意AI 是面向手机端的智能体客户端，连接你自己的主机，随时继续会话、调用插件和处理文件。';
 
   @override
-  String get hubAboutBilibili => 'B站主页';
-
-  @override
-  String get hubAboutX => 'X 主页';
-
-  @override
-  String get hubAboutGithub => 'GitHub 主页';
+  String get hubAboutDeveloper => '开发者';
 
   @override
   String get hubAboutNewVersion => '有新版本';
@@ -19782,9 +19776,6 @@ class L10nZh extends L10n {
   String get searchKwCommunity => '交流群,QQ 群,论坛,反馈';
 
   @override
-  String get searchKwStar => 'GitHub,星标,点赞';
-
-  @override
   String get searchKwLicenses => '许可证,开源,License';
 
   @override
@@ -19955,7 +19946,7 @@ class L10nZh extends L10n {
   String get searchKwPrivacy => '隐私,数据,日志,分享,统计';
 
   @override
-  String get searchKwAbout => '关于,版本,更新,许可,dsh-go';
+  String get searchKwAbout => '关于,版本,更新,许可,如意,ruyi';
 
   @override
   String get searchKwPhoneConfirmEntry => '确认方式,手机操控,免确认';
@@ -19977,6 +19968,9 @@ class L10nZh extends L10n {
 
   @override
   String get searchKwQuickPanel => '左滑,快捷入口,手势,滑动,目录,自定义目录,快捷,常用入口';
+
+  @override
+  String get searchKwDeveloper => '开发者,公司,厂商,出品方,主体';
 
   @override
   String get selfUpdateTransport => '安装路线';
@@ -21682,9 +21676,6 @@ class L10nZh extends L10n {
 
   @override
   String get starPromptLater => '下次再说';
-
-  @override
-  String get starSettingsTitle => '给 DSH Go 项目点个 star（上游）';
 
   @override
   String get starMonthTitle => 'DSH Go 满月啦⁠~';

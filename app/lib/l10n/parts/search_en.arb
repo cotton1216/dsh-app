@@ -53,7 +53,6 @@
   "searchKwUpdateAuto": "auto update,updates",
   "searchKwHelp": "help,guide,ask ai,how to",
   "searchKwCommunity": "group,forum,feedback,chat group",
-  "searchKwStar": "github,star",
   "searchKwLicenses": "license,open source",
   "searchKwDarkMode": "dark,light,dark mode,night,theme,system,appearance",
   "searchKwAccent": "color,colour,accent,palette,wallpaper",
@@ -117,12 +116,13 @@
   "searchKwPersonalization": "personalization,preferences,style",
   "searchKwInterface": "native,web,web mode,web app,general",
   "searchKwPrivacy": "privacy,data,logs,sharing,statistics",
-  "searchKwAbout": "about,version,update,licenses",
+  "searchKwAbout": "about,version,update,licenses,ruyi",
   "searchKwPhoneConfirmEntry": "confirmation,phone control,don't ask",
   "searchKwWebCodingView": "coding view,work view,web",
   "searchKwWebCollapse": "work steps,collapse,web",
   "searchKwWebBusySend": "send,queue,while AI works",
   "searchKwPluginsMarket": "plugin market,install plugins,marketplace",
   "searchKwUsageStats": "statistics,stats,usage data,analytics,telemetry,anonymous,privacy,data",
-  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access"
+  "searchKwQuickPanel": "swipe,left swipe,shortcuts,gesture,quick panel,quick access",
+  "searchKwDeveloper": "developer,company,publisher,organisation"
 }
