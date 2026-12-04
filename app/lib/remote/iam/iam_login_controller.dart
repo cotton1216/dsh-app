@@ -310,7 +310,18 @@ class IamLoginController extends Notifier<IamLoginState> {
       if (backend != null) {
         await _importPending(backend);
       } else {
-        debugPrint('[iam] models ready=${result.models.length}; waiting for backend');
+        // 直连供应商已经拿到 Key 与完整目录：没有引擎也等于登录完成，
+        // 不再把「等主机连接」当成一次登录没做完。
+        debugPrint('[iam] direct provider saved, engine absent: done');
+        state = IamLoginState(
+          stage: IamLoginStage.done,
+          accountName: result.account.label,
+          modelCount: result.models.length,
+          relayAccountName: relayAccount,
+          relayHostCount: hostCount,
+          relaySignedIn: relayAccount != null,
+          error: relayError,
+        );
       }
     } on TimeoutException {
       state = IamLoginState(

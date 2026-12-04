@@ -12,6 +12,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'build_features.dart';
+
 enum AppMode { work, companion, tavern, direct }
 
 class AppModeState {
@@ -39,6 +41,8 @@ class AppModeController extends Notifier<AppModeState> {
     } catch (_) {
       // No preferences backend (tests) or an unreadable store: 工作.
     }
+    // 本机引擎隐藏期间，工作（dsh 主页）不承接启动：直接落在直连。
+    if (kLocalEngineHidden && startup == AppMode.work) startup = AppMode.direct;
     // A choice made while reading back wins over the stored value.
     if (!state.loaded) state = AppModeState(startup: startup, loaded: true);
   }
