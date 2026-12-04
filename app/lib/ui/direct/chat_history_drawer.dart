@@ -58,7 +58,7 @@ class ChatHistoryDrawer extends ConsumerWidget {
                 children: [
                   const BrandMark(size: 24),
                   const SizedBox(width: 10),
-                  Text(l10n.modeDirect, style: theme.textTheme.titleLarge),
+                  Text('如意AI', style: theme.textTheme.titleLarge),
                   const Spacer(),
                   if (provider != null)
                     Flexible(

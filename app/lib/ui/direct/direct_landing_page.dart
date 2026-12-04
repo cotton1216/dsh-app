@@ -119,6 +119,7 @@ class DirectLandingPage extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                // 只展示当前账号与模型；改模型走 设置 › 账号与模型。
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.check_circle_outline),
@@ -127,11 +128,6 @@ class DirectLandingPage extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     subtitle: Text('${l10n.directModel}: ${selectedModel ?? active.models.first}'),
-                    trailing: TextButton(
-                      onPressed: () =>
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectModelSettingsPage())),
-                      child: Text(l10n.directModelSettings),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
