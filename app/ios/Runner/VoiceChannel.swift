@@ -503,6 +503,8 @@ final class IOSSpeechChannel: NSObject {
   private var speaking = false
   private var utterance = Data()
   private var oldIdleTimer = false
+  /// 非 0 时把通话采集到的 16 kHz PCM 按 20 ms 切片实时发给 Dart（直连实时语音用）。
+  private var pcmSessionId = 0
 
   /// A bounded, content-free record of where native playback stopped.
   private func trace(_ stage: String) {
@@ -598,6 +600,7 @@ final class IOSSpeechChannel: NSObject {
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
       bargeIn = args["bargeIn"] as? Bool != false
+      pcmSessionId = args["pcmSession"] as? Int ?? 0
       setPause(args["pause"] as? String)
       oldIdleTimer = UIApplication.shared.isIdleTimerDisabled
       UIApplication.shared.isIdleTimerDisabled = true
@@ -617,6 +620,7 @@ final class IOSSpeechChannel: NSObject {
     callAudio.release()
     if wasActive { UIApplication.shared.isIdleTimerDisabled = oldIdleTimer }
     speaking = false; utterance = Data(); silenceMilliseconds = 0
+    pcmSessionId = 0
     if wasActive, let error { event(["type": "callError", "reason": error]) }
   }
 
@@ -627,6 +631,7 @@ final class IOSSpeechChannel: NSObject {
   private func heard(_ pcm: Data, level: Double) {
     guard callActive, !muted else { return }
     event(["type": "micLevel", "value": level])
+    if pcmSessionId != 0 { emitPcm(pcm) }
     let milliseconds = pcm.count * 1_000 / (16_000 * 2)
     let voiced = level > (playback != nil || externalPlaying ? 0.34 : 0.13)
     if voiced {
@@ -643,6 +648,20 @@ final class IOSSpeechChannel: NSObject {
       let duration = utterance.count * 1_000 / (16_000 * 2)
       if duration >= 250 { event(["type": "utterance", "wav": Self.wav(utterance), "ms": duration]) }
       utterance = Data(); speaking = false; silenceMilliseconds = 0
+    }
+  }
+
+  /// 通话采集的 PCM 原样切 20 ms（640 字节）一帧发给 Dart，供直连实时语音上行。
+  private func emitPcm(_ data: Data) {
+    let size = 640
+    var offset = 0
+    while offset < data.count {
+      let end = min(offset + size, data.count)
+      event([
+        "type": "pcm", "rate": 16_000, "pcmSession": pcmSessionId,
+        "bytes": FlutterStandardTypedData(bytes: data.subdata(in: offset..<end)),
+      ])
+      offset = end
     }
   }
 

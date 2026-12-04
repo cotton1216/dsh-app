@@ -11,6 +11,7 @@
 // 退避重连；几轮都连不上才把原因交给通话页。
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,9 @@ class DirectRealtimeCall extends ChangeNotifier {
        _mic = microphone ?? StreamingPcmCapture();
 
   static const _streamId = 'direct-realtime-call';
+
+  /// 通话上行 PCM 的会话号，非 0 时原生才会把采集帧发过来。
+  static const _pcmSession = 1;
 
   /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
   static const _reconnectRounds = 8;
@@ -70,6 +74,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   StreamSubscription<SpeechAudioEvent>? _audioSub;
   StreamSubscription<Uint8List>? _framesSub;
+  StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<Uint8List>? _inAudioSub;
   StreamSubscription<String>? _textSub;
   StreamSubscription<RealtimeState>? _stateSub;
@@ -100,14 +105,20 @@ class DirectRealtimeCall extends ChangeNotifier {
       return;
     }
     _audioSub = audio.events.listen(_onAudio);
-    _framesSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
+    // 上行音频用通话自己那路采集（带回声消除），iOS 与 Android 都在 callStart 里
+    // 打开；原来是 dsh/voice 的 streamingPcm，iOS 没实现会抛 MissingPluginException。
+    _framesSub = audio.pcm.listen((frame) => _transport?.sendAudio(frame));
+    // Android 的上行仍走 dsh/voice 的 streamingPcm（通话那路不发帧）。
+    if (Platform.isAndroid) {
+      _micSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
+    }
     try {
       await audio.stop();
       // 先进入通话态：原生只允许在通话里开播放流（call 模式的 open 会校验
       // callActive），所以麦克风先就位，再开播放，最后连线。
-      var called = await audio.startCall(bargeIn: true);
+      var called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
       if (called == CallStart.permission && await _requestMicrophone()) {
-        called = await audio.startCall(bargeIn: true);
+        called = await audio.startCall(bargeIn: true, pcmSession: _pcmSession);
       }
       if (_disposed || _phase == CallPhase.ended) {
         if (called == CallStart.ok) await audio.stopCall();
@@ -126,7 +137,7 @@ class DirectRealtimeCall extends ChangeNotifier {
         await _closeTransport();
         return;
       }
-      await _mic.start(StreamingPcmSource.call);
+      if (Platform.isAndroid) await _mic.start(StreamingPcmSource.call);
       if (_disposed || _phase == CallPhase.ended) return;
       _since = DateTime.now();
       _set(CallPhase.listening);
@@ -345,6 +356,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     await _mic.stop();
     await _audioSub?.cancel();
     await _framesSub?.cancel();
+    await _micSub?.cancel();
     _audioSub = null;
     _framesSub = null;
     await _closeTransport();
