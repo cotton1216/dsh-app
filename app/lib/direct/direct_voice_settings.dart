@@ -16,6 +16,9 @@ class DirectRealtimeConfig {
     this.appId = '',
     this.token = '',
     this.model = '',
+    this.ttsModel = '',
+    this.ttsVoice = '',
+    this.asrModel = '',
   });
 
   final bool enabled;
@@ -24,15 +27,35 @@ class DirectRealtimeConfig {
   final String token;
   final String model;
 
+  /// 语音模型：复用当前供应商的 baseUrl / apiKey，直调 OpenAI 兼容语音接口。
+  final String ttsModel;
+  final String ttsVoice;
+  final String asrModel;
+
   /// 配置完整、可发起 realtime 连接。
   bool get configured => enabled && endpoint.isNotEmpty && token.isNotEmpty;
 
-  DirectRealtimeConfig copyWith({bool? enabled, String? endpoint, String? appId, String? token, String? model}) => DirectRealtimeConfig(
+  bool get ttsConfigured => ttsModel.isNotEmpty;
+
+  DirectRealtimeConfig copyWith({
+    bool? enabled,
+    String? endpoint,
+    String? appId,
+    String? token,
+    String? model,
+    String? ttsModel,
+    String? ttsVoice,
+    String? asrModel,
+  }) =>
+      DirectRealtimeConfig(
         enabled: enabled ?? this.enabled,
         endpoint: endpoint ?? this.endpoint,
         appId: appId ?? this.appId,
         token: token ?? this.token,
         model: model ?? this.model,
+        ttsModel: ttsModel ?? this.ttsModel,
+        ttsVoice: ttsVoice ?? this.ttsVoice,
+        asrModel: asrModel ?? this.asrModel,
       );
 }
 
@@ -40,6 +63,9 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
   static const _enabledKey = 'direct.realtime.enabled.v1';
   static const _endpointKey = 'direct.realtime.endpoint.v1';
   static const _modelKey = 'direct.realtime.model.v1';
+  static const _ttsModelKey = 'direct.realtime.ttsModel.v1';
+  static const _ttsVoiceKey = 'direct.realtime.ttsVoice.v1';
+  static const _asrModelKey = 'direct.realtime.asrModel.v1';
   static const _appIdSecret = 'direct.realtime.appId';
   static const _tokenSecret = 'direct.realtime.token';
 
@@ -61,6 +87,9 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
         enabled: prefs.getBool(_enabledKey) ?? false,
         endpoint: prefs.getString(_endpointKey) ?? '',
         model: prefs.getString(_modelKey) ?? '',
+        ttsModel: prefs.getString(_ttsModelKey) ?? '',
+        ttsVoice: prefs.getString(_ttsVoiceKey) ?? '',
+        asrModel: prefs.getString(_asrModelKey) ?? '',
         appId: await _secrets.read(key: _appIdSecret) ?? '',
         token: await _secrets.read(key: _tokenSecret) ?? '',
       );
@@ -78,6 +107,9 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
     await prefs.setBool(_enabledKey, next.enabled);
     await prefs.setString(_endpointKey, next.endpoint);
     await prefs.setString(_modelKey, next.model);
+    await prefs.setString(_ttsModelKey, next.ttsModel);
+    await prefs.setString(_ttsVoiceKey, next.ttsVoice);
+    await prefs.setString(_asrModelKey, next.asrModel);
     await _secrets.write(key: _appIdSecret, value: next.appId);
     await _secrets.write(key: _tokenSecret, value: next.token);
     state = next;

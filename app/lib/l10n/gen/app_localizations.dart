@@ -14592,6 +14592,84 @@ abstract class L10n {
   /// **'配置后可在对话中直接生成图片，例如 gpt-image-1。'**
   String get directImageModelHint;
 
+  /// No description provided for @directFetchModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'从接口拉取模型'**
+  String get directFetchModels;
+
+  /// No description provided for @directFetchVoiceModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取语音模型'**
+  String get directFetchVoiceModels;
+
+  /// No description provided for @directFetchEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'接口没有返回可用模型'**
+  String get directFetchEmpty;
+
+  /// No description provided for @directFetchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取失败，请检查地址与 API Key'**
+  String get directFetchFailed;
+
+  /// No description provided for @directNeedProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先填写 Base URL'**
+  String get directNeedProvider;
+
+  /// No description provided for @directVoiceNeedProvider.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先在模型配置中激活一个供应商'**
+  String get directVoiceNeedProvider;
+
+  /// No description provided for @directVoiceModelsSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音模型（TTS / ASR）'**
+  String get directVoiceModelsSection;
+
+  /// No description provided for @directTtsModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'TTS 模型'**
+  String get directTtsModel;
+
+  /// No description provided for @directTtsVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'发音人'**
+  String get directTtsVoice;
+
+  /// No description provided for @directAsrModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'ASR 模型'**
+  String get directAsrModel;
+
+  /// No description provided for @directTtsPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'试听'**
+  String get directTtsPreview;
+
+  /// No description provided for @directTtsPreviewText.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好，我是如意 AI。'**
+  String get directTtsPreviewText;
+
+  /// No description provided for @directTtsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'试听失败，请检查语音模型与发音人'**
+  String get directTtsFailed;
+
   /// No description provided for @directAddProvider.
   ///
   /// In zh, this message translates to:

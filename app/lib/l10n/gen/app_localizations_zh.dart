@@ -7829,6 +7829,45 @@ class L10nZh extends L10n {
   String get directImageModelHint => '配置后可在对话中直接生成图片，例如 gpt-image-1。';
 
   @override
+  String get directFetchModels => '从接口拉取模型';
+
+  @override
+  String get directFetchVoiceModels => '拉取语音模型';
+
+  @override
+  String get directFetchEmpty => '接口没有返回可用模型';
+
+  @override
+  String get directFetchFailed => '拉取失败，请检查地址与 API Key';
+
+  @override
+  String get directNeedProvider => '请先填写 Base URL';
+
+  @override
+  String get directVoiceNeedProvider => '请先在模型配置中激活一个供应商';
+
+  @override
+  String get directVoiceModelsSection => '语音模型（TTS / ASR）';
+
+  @override
+  String get directTtsModel => 'TTS 模型';
+
+  @override
+  String get directTtsVoice => '发音人';
+
+  @override
+  String get directAsrModel => 'ASR 模型';
+
+  @override
+  String get directTtsPreview => '试听';
+
+  @override
+  String get directTtsPreviewText => '你好，我是如意 AI。';
+
+  @override
+  String get directTtsFailed => '试听失败，请检查语音模型与发音人';
+
+  @override
   String get directAddProvider => '添加供应商';
 
   @override

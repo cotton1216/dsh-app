@@ -8295,6 +8295,45 @@ class L10nEn extends L10n {
   String get directImageModelHint => 'When set, images can be generated right in the chat, e.g. gpt-image-1.';
 
   @override
+  String get directFetchModels => 'Fetch models from API';
+
+  @override
+  String get directFetchVoiceModels => 'Fetch voice models';
+
+  @override
+  String get directFetchEmpty => 'The API returned no usable models';
+
+  @override
+  String get directFetchFailed => 'Fetch failed — check the URL and API key';
+
+  @override
+  String get directNeedProvider => 'Enter a Base URL first';
+
+  @override
+  String get directVoiceNeedProvider => 'Activate a provider in model settings first';
+
+  @override
+  String get directVoiceModelsSection => 'Voice models (TTS / ASR)';
+
+  @override
+  String get directTtsModel => 'TTS model';
+
+  @override
+  String get directTtsVoice => 'Voice';
+
+  @override
+  String get directAsrModel => 'ASR model';
+
+  @override
+  String get directTtsPreview => 'Preview';
+
+  @override
+  String get directTtsPreviewText => 'Hello, I am Ruyi AI.';
+
+  @override
+  String get directTtsFailed => 'Preview failed — check the TTS model and voice';
+
+  @override
   String get directAddProvider => 'Add provider';
 
   @override
