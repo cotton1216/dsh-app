@@ -17,7 +17,7 @@ import '../chat/render/markdown_body.dart';
 import '../chat/widgets/image_actions.dart' show showImageActions;
 import '../chat/widgets/user_bubble.dart';
 import 'direct_model_settings_page.dart';
-import 'direct_svg_preview_page.dart';
+import 'direct_svg_preview_dialog.dart';
 
 class DirectChatPage extends ConsumerStatefulWidget {
   const DirectChatPage({super.key});
@@ -228,7 +228,7 @@ class _AssistantMessage extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(DirectSvgPreviewPage.route(svg)),
+              onPressed: () => showDirectSvgPreview(context, svg),
               icon: const Icon(Icons.play_circle_outline, size: 18),
               label: Text(context.l10n.directAnimatedPreview),
             ),
