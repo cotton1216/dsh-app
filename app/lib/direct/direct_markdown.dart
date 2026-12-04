@@ -29,6 +29,25 @@ String renderSvgAsImage(String text) {
 
 final _fence = RegExp(r'```([^\n`]*)\n([\s\S]*?)```');
 final _bareSvg = RegExp(r'<svg\b[\s\S]*?</svg>', caseSensitive: false);
+final _animationTag = RegExp(r'<animate', caseSensitive: false);
+
+/// 取出 [text] 里第一段 SVG 源码（svg / xml 围栏或围栏外的裸 `<svg>`）；没有则 null。
+/// 其他语言的围栏（如 html 示例）里的 svg 不算，和 [renderSvgAsImage] 一致。
+String? extractSvgSource(String text) {
+  var last = 0;
+  for (final match in _fence.allMatches(text)) {
+    final bare = _bareSvg.firstMatch(text.substring(last, match.start));
+    if (bare != null) return bare.group(0);
+    final info = (match.group(1) ?? '').trim().split(RegExp(r'\s+')).first.toLowerCase();
+    final body = (match.group(2) ?? '').trim();
+    if ((info == 'svg' || info == 'xml') && body.toLowerCase().contains('<svg')) return body;
+    last = match.end;
+  }
+  return _bareSvg.firstMatch(text.substring(last))?.group(0);
+}
+
+/// [svg] 是否带 SMIL 动画（`<animate>` / `<animateTransform>` / `<animateMotion>`）。
+bool svgHasAnimation(String svg) => _animationTag.hasMatch(svg);
 
 String _bareSvgToImage(String chunk) => chunk.replaceAllMapped(_bareSvg, (match) => '\n\n${_svgImage(match.group(0)!)}\n\n');
 

@@ -17,6 +17,7 @@ import '../chat/render/markdown_body.dart';
 import '../chat/widgets/image_actions.dart' show showImageActions;
 import '../chat/widgets/user_bubble.dart';
 import 'direct_model_settings_page.dart';
+import 'direct_svg_preview_page.dart';
 
 class DirectChatPage extends ConsumerStatefulWidget {
   const DirectChatPage({super.key});
@@ -196,6 +197,8 @@ class _AssistantMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasText = message.text.trim().isNotEmpty;
     final generating = message.pending && message.images.isEmpty;
+    final svg = extractSvgSource(message.text);
+    final animatedSvg = !message.pending && svg != null && svgHasAnimation(svg);
     if (!hasText && !generating && message.images.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,6 +222,15 @@ class _AssistantMessage extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 420),
               child: _DirectChatImage(source: source),
+            ),
+          ),
+        if (animatedSvg)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(DirectSvgPreviewPage.route(svg)),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: Text(context.l10n.directAnimatedPreview),
             ),
           ),
       ],

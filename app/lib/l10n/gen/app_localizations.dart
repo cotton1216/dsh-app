@@ -14556,6 +14556,24 @@ abstract class L10n {
   /// **'切换供应商'**
   String get directSwitchProvider;
 
+  /// No description provided for @directAnimatedPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态预览'**
+  String get directAnimatedPreview;
+
+  /// No description provided for @directSvgPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'SVG 预览'**
+  String get directSvgPreview;
+
+  /// No description provided for @directSvgClosed.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览已关闭'**
+  String get directSvgClosed;
+
   /// No description provided for @directProviderName.
   ///
   /// In zh, this message translates to:

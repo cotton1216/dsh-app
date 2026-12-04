@@ -8277,6 +8277,15 @@ class L10nEn extends L10n {
   String get directSwitchProvider => 'Switch provider';
 
   @override
+  String get directAnimatedPreview => 'Animated preview';
+
+  @override
+  String get directSvgPreview => 'SVG preview';
+
+  @override
+  String get directSvgClosed => 'Preview closed';
+
+  @override
   String get directProviderName => 'Name';
 
   @override

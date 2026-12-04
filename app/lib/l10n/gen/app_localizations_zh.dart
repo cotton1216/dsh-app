@@ -7811,6 +7811,15 @@ class L10nZh extends L10n {
   String get directSwitchProvider => '切换供应商';
 
   @override
+  String get directAnimatedPreview => '动态预览';
+
+  @override
+  String get directSvgPreview => 'SVG 预览';
+
+  @override
+  String get directSvgClosed => '预览已关闭';
+
+  @override
   String get directProviderName => '名称';
 
   @override
