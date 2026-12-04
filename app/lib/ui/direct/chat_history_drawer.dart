@@ -10,8 +10,17 @@ import '../../direct/direct_models.dart';
 import '../../direct/direct_voice_settings.dart';
 import '../../l10n/l10n.dart';
 import '../remote/remote_screen.dart';
+import '../shell/brand_mark.dart';
 import '../theme/app_icons.dart';
 import 'direct_settings_page.dart';
+
+/// 列表里的时间：当天写到分钟，跨天写月/日。
+String _when(DateTime t) {
+  final now = DateTime.now();
+  final sameDay = t.year == now.year && t.month == now.month && t.day == now.day;
+  if (sameDay) return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  return '${t.month}/${t.day}';
+}
 
 class ChatHistoryDrawer extends ConsumerWidget {
   const ChatHistoryDrawer({
@@ -40,9 +49,11 @@ class ChatHistoryDrawer extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Row(
                 children: [
+                  const BrandMark(size: 24),
+                  const SizedBox(width: 10),
                   Text(l10n.modeDirect, style: theme.textTheme.titleLarge),
                   const Spacer(),
                   if (provider != null)
@@ -101,45 +112,45 @@ class ChatHistoryDrawer extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_when(c.updatedAt), style: theme.textTheme.labelSmall),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline, size: 18),
+                                onPressed: () => ref.read(directConversationsProvider.notifier).remove(c.id),
+                              ),
+                            ],
+                          ),
                           onTap: () {
                             close();
                             onOpenConversation(c.id);
                           },
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline, size: 18),
-                            onPressed: () => ref.read(directConversationsProvider.notifier).remove(c.id),
-                          ),
                         );
                       },
                     ),
             ),
             const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        close();
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const RemoteScreen()));
-                      },
-                      icon: const Icon(AppIcons.computer, size: 18),
-                      label: Text(l10n.commonRemoteHost, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        close();
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectSettingsPage()));
-                      },
-                      icon: const Icon(Icons.settings_outlined, size: 18),
-                      label: Text(l10n.directSettingsTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ),
-                  ),
-                ],
+            // 和 dsh 抽屉的底部一致：主机入口靠左一条，设置是行尾的圆钮。
+            ListTile(
+              leading: CircleAvatar(
+                radius: 16,
+                backgroundColor: theme.colorScheme.primaryContainer,
+                child: Icon(AppIcons.computer, size: 18, color: theme.colorScheme.onPrimaryContainer),
+              ),
+              title: Text(l10n.commonRemoteHost),
+              subtitle: Text(l10n.localEnvRemoteDetail, maxLines: 1, overflow: TextOverflow.ellipsis),
+              onTap: () {
+                close();
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const RemoteScreen()));
+              },
+              trailing: IconButton(
+                tooltip: l10n.directSettingsTitle,
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () {
+                  close();
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectSettingsPage()));
+                },
               ),
             ),
           ],

@@ -19,6 +19,14 @@ import 'direct_model_settings_page.dart';
 import 'direct_settings_page.dart';
 import 'direct_voice_settings_page.dart';
 
+/// 列表里的时间：当天只写到分钟，跨天写月/日。
+String _when(DateTime t) {
+  final now = DateTime.now();
+  final sameDay = t.year == now.year && t.month == now.month && t.day == now.day;
+  if (sameDay) return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  return '${t.month}/${t.day}';
+}
+
 class DirectLandingPage extends ConsumerWidget {
   const DirectLandingPage({super.key});
 
@@ -152,6 +160,7 @@ class DirectLandingPage extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      trailing: Text(_when(c.updatedAt), style: Theme.of(context).textTheme.labelSmall),
                       onTap: () => _openConversation(context, ref, c.id),
                     ),
               ],
