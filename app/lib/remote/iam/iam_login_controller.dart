@@ -196,6 +196,7 @@ class IamLoginController extends Notifier<IamLoginState> {
       } else if (!await auth.isClientRegistered(
         clientId: iamRelayClientId,
         redirectUri: iamRelayRedirectUriForPlatform,
+        scope: iamRelayScope,
       )) {
         // 中继的 IAM 客户端在服务端没注册：内嵌浏览器只会停在一页 invalid_client，
         // 用户退不出来。跳过中继，先把如意账号和模型登录做完。
@@ -203,7 +204,8 @@ class IamLoginController extends Notifier<IamLoginState> {
         debugPrint('[iam] relay client unregistered, models only');
       } else {
         final relayAttempt = newIamAttempt(clientId: iamRelayClientId, redirectUri: iamRelayRedirectUriForPlatform);
-        final relayCallback = await _authorize(relayAttempt, prompt: 'login');
+        // 中继是机密客户端，scope 只用它在 IAM 后台登记的 openid profile email。
+        final relayCallback = await _authorize(relayAttempt, prompt: 'login', scope: iamRelayScope);
         debugPrint(
           '[iam] relay callback error=${relayCallback.queryParameters['error']} code=${relayCallback.queryParameters['code'] != null}',
         );
@@ -251,13 +253,13 @@ class IamLoginController extends Notifier<IamLoginState> {
         error: relayError,
       );
       var modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUriForPlatform);
-      var modelCallback = await _authorize(modelAttempt, prompt: 'none');
+      var modelCallback = await _authorize(modelAttempt, prompt: 'none', scope: iamModelScope);
       debugPrint(
         '[iam] model none error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
       );
       if (_needsInteraction(modelCallback)) {
         modelAttempt = newIamAttempt(clientId: iamModelClientId, redirectUri: iamModelRedirectUriForPlatform);
-        modelCallback = await _authorize(modelAttempt, prompt: 'login');
+        modelCallback = await _authorize(modelAttempt, prompt: 'login', scope: iamModelScope);
         debugPrint(
           '[iam] model login error=${modelCallback.queryParameters['error']} code=${modelCallback.queryParameters['code'] != null}',
         );
@@ -466,8 +468,8 @@ class IamLoginController extends Notifier<IamLoginState> {
 
   /// 打开系统登录框等回调。iOS 用 `ASWebAuthenticationSession`，授权结束
   /// 自动回跳；没有该 channel 的平台回退到外部浏览器 + AppLinks。
-  Future<Uri> _authorize(IamAttempt attempt, {required String prompt}) async {
-    final authorize = iamAuthorizeUri(attempt, prompt: prompt);
+  Future<Uri> _authorize(IamAttempt attempt, {required String prompt, required String scope}) async {
+    final authorize = iamAuthorizeUri(attempt, prompt: prompt, scope: scope);
     const browser = IamWebAuth();
     try {
       return await browser.authorize(authorize, callbackUri: attempt.redirectUri).timeout(const Duration(minutes: 5));
