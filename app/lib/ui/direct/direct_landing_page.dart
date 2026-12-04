@@ -75,18 +75,17 @@ class DirectLandingPage extends ConsumerWidget {
         onOpenCall: openCall,
       ),
       appBar: AppBar(
-        // 首页是启动页，不给返回箭头；抽屉按钮交给 actions 里的菜单。
+        // 首页是启动页，不给返回箭头；左上角是抽屉入口，右侧只留设置。
         automaticallyImplyLeading: false,
-        leading: const SizedBox.shrink(),
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: l10n.directConversations,
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
         title: Text(l10n.modeDirect),
         actions: [
-          Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu),
-              tooltip: l10n.directConversations,
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: l10n.directSettingsTitle,
