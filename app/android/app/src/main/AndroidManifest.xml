@@ -181,6 +181,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="dshgo" />
+                <!-- 如意账号（IAM）登录回调；与 iOS 同名，IAM 只需登记这一条。 -->
+                <data android:scheme="ruyiaiapp" />
             </intent-filter>
             <!-- Opened from a file manager / chat app. (Shared ones come through ShareActivity:
                  one share target, not two.) -->
