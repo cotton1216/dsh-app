@@ -24,6 +24,13 @@ const directRealtimeModelDefault = '1.2.6.1';
 /// 但鉴权要求火山账号的 AppId / AccessKey（X-Api-* 头），不是如意账号的 Key。
 const directRealtimeDoubaoEndpoint = 'wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue';
 
+/// 豆包语音控制台的 AppId（公开标识，不是密钥）。
+const directRealtimeDoubaoAppId = '2284702408';
+
+/// 构建期内测注入的火山 AccessKey：`flutter build --dart-define=DIRECT_VOLC_ACCESS_KEY=…`。
+/// 源码与仓库都不落密钥，正式发版不传即可退回「由用户自己填」。
+const _volcAccessKeyFromBuild = String.fromEnvironment('DIRECT_VOLC_ACCESS_KEY');
+
 class DirectRealtimeConfig {
   const DirectRealtimeConfig({
     this.enabled = false,
@@ -111,16 +118,25 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final endpoint = (prefs.getString(_endpointKey) ?? '').trim();
+      final appId = (await _secrets.read(key: _appIdSecret) ?? '').trim();
+      final token = (await _secrets.read(key: _tokenSecret) ?? '').trim();
+      // 旧配置里的网关地址与「如意 Key + 空 appId」自动迁到豆包官方入口。
+      final useDoubao =
+          endpoint.isEmpty || endpoint == directRealtimeDoubaoEndpoint || endpoint == directRealtimeEndpointDefault;
+      final fillFromBuild = useDoubao && appId.isEmpty;
       state = DirectRealtimeConfig(
-        enabled: prefs.getBool(_enabledKey) ?? false,
-        endpoint: prefs.getString(_endpointKey) ?? '',
-        model: prefs.getString(_modelKey) ?? '',
+        enabled: prefs.getBool(_enabledKey) ?? true,
+        // 没配过就走豆包官方入口（网关那条用如意 Key 走不通）。
+        endpoint: useDoubao ? directRealtimeDoubaoEndpoint : endpoint,
+        model: (prefs.getString(_modelKey) ?? '').trim().isEmpty ? directRealtimeModelDefault : prefs.getString(_modelKey) ?? '',
         ttsModel: prefs.getString(_ttsModelKey) ?? '',
         ttsVoice: prefs.getString(_ttsVoiceKey) ?? '',
         asrModel: prefs.getString(_asrModelKey) ?? '',
         voiceBase: prefs.getString(_voiceBaseKey) ?? '',
-        appId: await _secrets.read(key: _appIdSecret) ?? '',
-        token: await _secrets.read(key: _tokenSecret) ?? '',
+        // 豆包官方入口的空位用构建期注入的火山凭据补齐，用户手填覆盖。
+        appId: fillFromBuild ? directRealtimeDoubaoAppId : appId,
+        token: fillFromBuild && _volcAccessKeyFromBuild.isNotEmpty ? _volcAccessKeyFromBuild : token,
       );
     } on Object {
       // 配置损坏降级为空，不崩溃。
