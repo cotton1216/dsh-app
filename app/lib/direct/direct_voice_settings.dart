@@ -12,6 +12,14 @@ import '../secrets/secure_storage.dart';
 /// 豆包（火山）语音服务根：TTS / ASR 走这里，而不是聊天接口的 baseUrl。
 const directVoiceBaseDefault = 'https://ai.thchengtay.com/aiserver/v1/volc/api/v3';
 
+/// 如意网关的实时语音入口：同一把推理 Key 鉴权，不填 appId 时走 Bearer。
+/// （探测过 /aiserver/v1/realtime 存在并要 API Key；火山官方地址需要 AppId/AccessKey，
+/// 账号体系里拿不到，所以默认走网关。）
+const directRealtimeEndpointDefault = 'wss://ai.thchengtay.com/aiserver/v1/realtime';
+
+/// 网关实时语音的模型名，与 mika 用的是同一个。
+const directRealtimeModelDefault = '1.2.6.1';
+
 class DirectRealtimeConfig {
   const DirectRealtimeConfig({
     this.enabled = false,

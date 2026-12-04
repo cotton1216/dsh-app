@@ -127,6 +127,8 @@ Future<void> rememberRuyiVoiceModels(Ref ref, List<IamVoiceModel> models, {Strin
     await notifier.update(
       current.copyWith(
         voiceBase: current.voiceBase.trim().isEmpty ? ruyiVolcVoiceBase : current.voiceBase,
+        endpoint: current.endpoint.trim().isEmpty ? directRealtimeEndpointDefault : current.endpoint,
+        model: current.model.trim().isEmpty ? directRealtimeModelDefault : current.model,
         ttsModel: current.ttsModel.trim().isEmpty ? (tts?.id ?? '') : current.ttsModel,
         ttsVoice: current.ttsVoice.trim().isEmpty ? ruyiVoiceDefault : current.ttsVoice,
         asrModel: current.asrModel.trim().isEmpty ? (asr?.id ?? '') : current.asrModel,
