@@ -49,10 +49,11 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   void initState() {
     super.initState();
     final s = ref.read(directRealtimeSettingsProvider);
-    _endpointCtrl.text = s.endpoint;
+    // 接入点与模型给一个默认值：网关地址用如意 Key 就能连，豆包官方地址要 AppId/AccessKey。
+    _endpointCtrl.text = s.endpoint.trim().isEmpty ? directRealtimeEndpointDefault : s.endpoint;
     _appIdCtrl.text = s.appId;
     _tokenCtrl.text = s.token;
-    _modelCtrl.text = s.model;
+    _modelCtrl.text = s.model.trim().isEmpty ? directRealtimeModelDefault : s.model;
     _voiceBaseCtrl.text = s.voiceBaseUrl;
     _ttsModelCtrl.text = s.ttsModel;
     _ttsVoiceCtrl.text = s.ttsVoice.isEmpty ? directTtsVoiceDefault : s.ttsVoice;
@@ -254,7 +255,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
           ),
           TextField(
             controller: _endpointCtrl,
-            decoration: InputDecoration(labelText: l10n.directVoiceEndpoint, hintText: 'wss://…', border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: l10n.directVoiceEndpoint, hintText: 'wss://ai.thchengtay.com/aiserver/v1/realtime', border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 12),
           Row(
