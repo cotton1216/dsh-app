@@ -14862,6 +14862,24 @@ abstract class L10n {
   /// **'历史对话'**
   String get directConversations;
 
+  /// No description provided for @directVoiceSettingsEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音设置'**
+  String get directVoiceSettingsEntry;
+
+  /// No description provided for @directRealtimeEntryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'接入点、模型与音色'**
+  String get directRealtimeEntryHint;
+
+  /// No description provided for @directConversationsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有对话'**
+  String get directConversationsEmpty;
+
   /// No description provided for @directUntitled.
   ///
   /// In zh, this message translates to:
@@ -24411,7 +24429,7 @@ abstract class L10n {
   /// No description provided for @modeDirect.
   ///
   /// In zh, this message translates to:
-  /// **'直连'**
+  /// **'Chat'**
   String get modeDirect;
 
   /// No description provided for @modeDirectSubtitle.

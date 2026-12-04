@@ -7964,6 +7964,15 @@ class L10nZh extends L10n {
   String get directConversations => '历史对话';
 
   @override
+  String get directVoiceSettingsEntry => '语音设置';
+
+  @override
+  String get directRealtimeEntryHint => '接入点、模型与音色';
+
+  @override
+  String get directConversationsEmpty => '还没有对话';
+
+  @override
   String get directUntitled => '未命名对话';
 
   @override
@@ -13102,7 +13111,7 @@ class L10nZh extends L10n {
   String get modeTavernSubtitle => '导入角色卡，开始一段故事';
 
   @override
-  String get modeDirect => '直连';
+  String get modeDirect => 'Chat';
 
   @override
   String get modeDirectSubtitle => '直连自定义大模型，无需安装 DSH';

@@ -5,7 +5,7 @@
   "modeWorkSubtitle": "Get things done with Ruyi AI",
   "modeCompanionShort": "Companion",
   "modeTavernSubtitle": "Import a character card and start a story",
-  "modeDirect": "Direct",
+  "modeDirect": "Chat",
   "modeDirectSubtitle": "Connect to your own model, no DSH needed",
   "modeDirectShort": "Direct",
   "modeStartup": "Open on launch"

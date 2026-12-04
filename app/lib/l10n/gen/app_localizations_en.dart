@@ -8430,6 +8430,15 @@ class L10nEn extends L10n {
   String get directConversations => 'Conversations';
 
   @override
+  String get directVoiceSettingsEntry => 'Voice settings';
+
+  @override
+  String get directRealtimeEntryHint => 'Endpoint, model and voice';
+
+  @override
+  String get directConversationsEmpty => 'No conversations yet';
+
+  @override
   String get directUntitled => 'Untitled chat';
 
   @override
@@ -13803,7 +13812,7 @@ class L10nEn extends L10n {
   String get modeTavernSubtitle => 'Import a character card and start a story';
 
   @override
-  String get modeDirect => 'Direct';
+  String get modeDirect => 'Chat';
 
   @override
   String get modeDirectSubtitle => 'Connect to your own model, no DSH needed';

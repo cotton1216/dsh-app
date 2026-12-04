@@ -5,7 +5,7 @@
   "modeWorkSubtitle": "和如意AI一起干活",
   "modeCompanionShort": "伙伴",
   "modeTavernSubtitle": "导入角色卡，开始一段故事",
-  "modeDirect": "直连",
+  "modeDirect": "Chat",
   "modeDirectSubtitle": "直连自定义大模型，无需安装 DSH",
   "modeDirectShort": "直连",
   "modeStartup": "启动时进入"
