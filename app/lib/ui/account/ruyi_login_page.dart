@@ -46,7 +46,7 @@ class _RuyiLoginPageState extends ConsumerState<RuyiLoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Spacer(flex: 2),
+                      const Spacer(),
                       const Center(child: BrandMark(size: 84, tile: true)),
                       const SizedBox(height: 28),
                       Text(
@@ -90,7 +90,7 @@ class _RuyiLoginPageState extends ConsumerState<RuyiLoginPage> {
                           style: theme.textTheme.bodySmall?.copyWith(color: colors.danger),
                         ),
                       ],
-                      const Spacer(flex: 3),
+                      const Spacer(),
                       TextButton(
                         onPressed: state.busy ? null : widget.onSkip,
                         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),

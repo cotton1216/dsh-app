@@ -41,7 +41,21 @@ class RuyiAccountStatus {
 /// 判定口径：引擎里有 `ruyi-account` 服务商、Key 已存，并且端点接受了它。
 /// 只做一次联网核对；之后由 [RuyiModelsSync] 的刷新结果顺带维持状态。
 class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
+  /// 这台手机成功登录过一次如意账号（重装或清数据后才消失）。
+  ///
+  /// 引擎还没连上时靠它区分「新装、从没登录过」和「老用户、这次只是没联网」：
+  /// 前者先请登录，后者不拿网络抖动挡人。
+  static const _signedInKey = 'ruyi_account_signed_in';
+
   bool _verified = false;
+
+  Future<bool> _signedInBefore() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_signedInKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   RuyiAccountStatus build() {
@@ -49,10 +63,8 @@ class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
     ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
       if (next != null && previous == null) unawaited(verify());
     });
-    if (ref.read(providerBackendProvider) != null) {
-      // build 期间不能同步写 state，挪到下一帧。
-      Future.microtask(() => unawaited(verify()));
-    }
+    // 启动就判一次：引擎还没连上时按「有没有登录过」判，不干等连接。
+    Future.microtask(() => unawaited(verify()));
     return const RuyiAccountStatus();
   }
 
@@ -61,6 +73,13 @@ class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
     if (_verified && !force && state.state == RuyiAccountState.signedIn) return;
     _verified = true;
     state = RuyiAccountStatus(state: RuyiAccountState.checking, modelCount: state.modelCount);
+
+    if (ref.read(providerBackendProvider) == null) {
+      final seen = await _signedInBefore();
+      debugPrint('[ruyi-gate] no engine yet, signed in before=$seen');
+      state = RuyiAccountStatus(state: seen ? RuyiAccountState.unreachable : RuyiAccountState.signedOut);
+      return;
+    }
 
     final ProvidersSnapshot? snapshot;
     try {
@@ -71,6 +90,7 @@ class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
       return;
     }
     if (snapshot == null) {
+      // 引擎在，但服务商快照还没读到：当作暂时不可达，不拿它拦人。
       state = const RuyiAccountStatus(state: RuyiAccountState.unreachable);
       return;
     }
@@ -111,6 +131,11 @@ class RuyiAccountGate extends Notifier<RuyiAccountStatus> {
   void markSignedIn({required int modelCount}) {
     _verified = true;
     state = RuyiAccountStatus(state: RuyiAccountState.signedIn, modelCount: modelCount);
+    unawaited(
+      SharedPreferences.getInstance()
+          .then((prefs) => prefs.setBool(_signedInKey, true))
+          .catchError((Object _) => false),
+    );
   }
 }
 
