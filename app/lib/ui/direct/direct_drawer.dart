@@ -8,6 +8,7 @@ import '../../direct/direct_chat.dart';
 import '../../direct/direct_models.dart';
 import '../../direct/direct_voice_settings.dart';
 import '../../l10n/l10n.dart';
+import '../remote/remote_screen.dart';
 import '../theme/app_icons.dart';
 
 class DirectDrawer extends ConsumerWidget {
@@ -85,6 +86,15 @@ class DirectDrawer extends ConsumerWidget {
               onTap: () {
                 close();
                 onOpenCall();
+              },
+            ),
+            ListTile(
+              leading: const Icon(AppIcons.computer),
+              title: Text(l10n.commonRemoteHost),
+              subtitle: Text(l10n.localEnvRemoteDetail, maxLines: 1, overflow: TextOverflow.ellipsis),
+              onTap: () {
+                close();
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const RemoteScreen()));
               },
             ),
             ListTile(
