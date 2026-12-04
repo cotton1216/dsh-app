@@ -17,6 +17,7 @@ import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../companion/companion_page.dart';
 import '../settings/settings_widgets.dart';
+import '../direct/direct_home_page.dart';
 import '../shell/page_frame.dart';
 import '../tavern/tavern_home_page.dart';
 import '../fx/waves/distortion_wave.dart';
@@ -27,6 +28,7 @@ import '../theme/theme.dart';
 Widget appModePage(AppMode mode) => switch (mode) {
   AppMode.companion => const CompanionPage(sections: true),
   AppMode.tavern => const TavernHomePage(),
+  AppMode.direct => const DirectHomePage(),
   AppMode.work => throw ArgumentError.value(mode, 'mode', '工作 is the home, not a page'),
 };
 
@@ -69,18 +71,21 @@ void feelAppMode(AppMode mode) => switch (mode) {
   AppMode.work => Feel.moment(Haptic.modeWork, Cue.modeWork),
   AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
   AppMode.tavern => Feel.moment(Haptic.modeTavern, Cue.modeTavern),
+  AppMode.direct => Feel.moment(Haptic.modeWork, Cue.modeWork),
 };
 
 String appModeLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
   AppMode.companion => l10n.companionTitle,
   AppMode.tavern => l10n.tavernTitle,
+  AppMode.direct => l10n.modeDirect,
 };
 
 IconData appModeIcon(AppMode mode) => switch (mode) {
   AppMode.work => AppIcons.chat,
   AppMode.companion => AppIcons.pet,
   AppMode.tavern => AppIcons.tavern,
+  AppMode.direct => AppIcons.cloud,
 };
 
 /// 模式: the three modes, [current] marked, and which one a launch opens in.
@@ -105,6 +110,7 @@ class ModeSheet extends ConsumerWidget {
       AppMode.work => l10n.modeWorkSubtitle,
       AppMode.companion => l10n.companionEntrySubtitle,
       AppMode.tavern => l10n.modeTavernSubtitle,
+      AppMode.direct => l10n.modeDirectSubtitle,
     };
     return SafeArea(
       top: false,
@@ -159,6 +165,7 @@ String appModeShortLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
   AppMode.companion => l10n.modeCompanionShort,
   AppMode.tavern => l10n.tavernTitle,
+  AppMode.direct => l10n.modeDirectShort,
 };
 
 /// The drawer's key to 模式, beside 网页模式.

@@ -1,0 +1,80 @@
+// 实时语音传输抽象（直连模式）。
+//
+// 真实豆包 Realtime 接口由另一工作树对接，本文件只定义窄接口与一个 stub：
+// stub 的 connect() 抛出 UnimplementedError，使 [DirectRealtimeConversation]
+// 能捕获并回落到「流式话轮」（key 直连 ASR/TTS + 直连聊天），保证通话页不崩溃。
+// 豆包适配完成后，把 [directRealtimeTransportProvider] 的实现替换为真正的适配即可，
+// 通话页与回落逻辑无需改动。
+//
+// TODO(doubao-realtime): 接入豆包 Realtime（火山方舟）——确认协议形态（WebSocket / WebRTC）
+// 与鉴权后，实现 DoubaoRealtimeTransport，在 directRealtimeTransportProvider 中按需返回。
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+enum RealtimeState { disconnected, connecting, connected, error, closed }
+
+/// 全双工实时语音传输：发音频帧、收音频帧与文本事件、状态流。
+abstract class RealtimeTransport {
+  Stream<RealtimeState> get state;
+  Stream<Uint8List> get incomingAudio;
+  Stream<String> get incomingText;
+
+  Future<void> connect({
+    required String endpoint,
+    required String appId,
+    required String token,
+    required String model,
+  });
+
+  void sendAudio(Uint8List frame);
+  void sendText(String text);
+  Future<void> close();
+
+  /// 服务端给出的断开原因（如有），用于重连失败时说明情况。
+  String? get closeReason => null;
+}
+
+/// 占位实现：connect 直接抛出，触发回落；音频/文本流为空。
+class StubRealtimeTransport implements RealtimeTransport {
+  final _stateCtrl = StreamController<RealtimeState>.broadcast();
+  final _audioCtrl = StreamController<Uint8List>.broadcast();
+  final _textCtrl = StreamController<String>.broadcast();
+
+  @override
+  Stream<RealtimeState> get state => _stateCtrl.stream;
+  @override
+  Stream<Uint8List> get incomingAudio => _audioCtrl.stream;
+  @override
+  Stream<String> get incomingText => _textCtrl.stream;
+
+  @override
+  String? get closeReason => null;
+
+  @override
+  Future<void> connect({required String endpoint, required String appId, required String token, required String model}) async {
+    // TODO(doubao-realtime): 真正建立连接。当前 stub 始终失败，驱动回落路径。
+    _stateCtrl.add(RealtimeState.connecting);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    _stateCtrl.addError(UnimplementedError('doubao realtime adapter not integrated yet'));
+    _stateCtrl.add(RealtimeState.error);
+    throw UnimplementedError('doubao realtime adapter not integrated yet');
+  }
+
+  @override
+  void sendAudio(Uint8List frame) {}
+  @override
+  void sendText(String text) {}
+
+  @override
+  Future<void> close() async {
+    await _stateCtrl.close();
+    await _audioCtrl.close();
+    await _textCtrl.close();
+  }
+}
+
+/// 传输实例：默认返回 stub，可被测试 / 未来适配 override。
+final directRealtimeTransportProvider = Provider<RealtimeTransport>((ref) => StubRealtimeTransport());
