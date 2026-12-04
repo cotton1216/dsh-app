@@ -160,6 +160,16 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
                         padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                         child: Row(
                           children: [
+                            // 明确的返回：连不上时用户也能退出去，不必等挂断。
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                unawaited(_call.hangUp());
+                                Navigator.of(context).maybePop();
+                              },
+                              icon: Icon(Icons.close, color: ink.fg.withValues(alpha: 0.92)),
+                            ),
                             Flexible(
                               child: Text(
                                 l10n.directVoiceRealtime,

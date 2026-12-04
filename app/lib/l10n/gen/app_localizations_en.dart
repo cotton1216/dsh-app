@@ -8510,6 +8510,12 @@ class L10nEn extends L10n {
   String get directCallReconnecting => 'Connection lost, reconnecting…';
 
   @override
+  String get directVoiceUseDoubaoEndpoint => 'Use Doubao endpoint';
+
+  @override
+  String get directVoiceUseGatewayEndpoint => 'Use Ruyi gateway';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override

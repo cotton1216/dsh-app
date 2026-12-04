@@ -2484,6 +2484,8 @@
   "directRealtimeNeedsVolc": "Full-duplex realtime voice needs a Volc AppId and AccessKey; the Ruyi account only delivers TTS/ASR models.",
   "directVoiceStartCall": "Start voice call",
   "directCallReconnecting": "Connection lost, reconnecting…",
+  "directVoiceUseDoubaoEndpoint": "Use Doubao endpoint",
+  "directVoiceUseGatewayEndpoint": "Use Ruyi gateway",
   "engineNewChatDefaultsLast": "New chat defaults (last choice)",
   "engineNewChatDefaultsFixed": "New chat defaults (fixed)",
   "engineNewChatUseLast": "Last choice",

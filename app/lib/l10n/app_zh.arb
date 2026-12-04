@@ -4658,6 +4658,8 @@
   "directRealtimeNeedsVolc": "全双工实时语音需要火山语音的 AppId 与 AccessKey；如意账号目前只下发朗读与识别模型。",
   "directVoiceStartCall": "发起语音通话",
   "directCallReconnecting": "连接断了，正在重连…",
+  "directVoiceUseDoubaoEndpoint": "填入豆包官方接入点",
+  "directVoiceUseGatewayEndpoint": "改回如意网关",
   "engineNewChatDefaultsLast": "新对话默认（上次选择）",
   "engineNewChatDefaultsFixed": "新对话默认（固定）",
   "engineNewChatUseLast": "沿用上次",

@@ -20,6 +20,10 @@ const directRealtimeEndpointDefault = 'wss://ai.thchengtay.com/aiserver/v1/realt
 /// 网关实时语音的模型名，与 mika 用的是同一个。
 const directRealtimeModelDefault = '1.2.6.1';
 
+/// 豆包（火山）官方端到端实时对话入口。协议与网关同一个 duplex realtime，
+/// 但鉴权要求火山账号的 AppId / AccessKey（X-Api-* 头），不是如意账号的 Key。
+const directRealtimeDoubaoEndpoint = 'wss://openspeech.bytedance.com/api/v3/duplex/realtime/dialogue';
+
 class DirectRealtimeConfig {
   const DirectRealtimeConfig({
     this.enabled = false,

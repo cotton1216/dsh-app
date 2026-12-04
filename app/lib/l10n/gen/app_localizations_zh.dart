@@ -8042,6 +8042,12 @@ class L10nZh extends L10n {
   String get directCallReconnecting => '连接断了，正在重连…';
 
   @override
+  String get directVoiceUseDoubaoEndpoint => '填入豆包官方接入点';
+
+  @override
+  String get directVoiceUseGatewayEndpoint => '改回如意网关';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override

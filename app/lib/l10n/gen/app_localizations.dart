@@ -15018,6 +15018,18 @@ abstract class L10n {
   /// **'连接断了，正在重连…'**
   String get directCallReconnecting;
 
+  /// No description provided for @directVoiceUseDoubaoEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'填入豆包官方接入点'**
+  String get directVoiceUseDoubaoEndpoint;
+
+  /// No description provided for @directVoiceUseGatewayEndpoint.
+  ///
+  /// In zh, this message translates to:
+  /// **'改回如意网关'**
+  String get directVoiceUseGatewayEndpoint;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:

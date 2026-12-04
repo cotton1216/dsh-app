@@ -87,5 +87,7 @@
   "directVoiceFallbackTurn": "Realtime voice is off",
   "directRealtimeNeedsVolc": "Full-duplex realtime voice needs a Volc AppId and AccessKey; the Ruyi account only delivers TTS/ASR models.",
   "directVoiceStartCall": "Start voice call",
-  "directCallReconnecting": "Connection lost, reconnecting…"
+  "directCallReconnecting": "Connection lost, reconnecting…",
+  "directVoiceUseDoubaoEndpoint": "Use Doubao endpoint",
+  "directVoiceUseGatewayEndpoint": "Use Ruyi gateway"
 }

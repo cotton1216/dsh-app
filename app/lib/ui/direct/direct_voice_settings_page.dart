@@ -221,7 +221,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     final provider = ref.watch(directActiveProviderProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.directVoiceRealtime)),
+      appBar: AppBar(title: Text(l10n.directVoiceRealtime), leading: const BackButton()),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -256,6 +256,25 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
           TextField(
             controller: _endpointCtrl,
             decoration: InputDecoration(labelText: l10n.directVoiceEndpoint, hintText: 'wss://ai.thchengtay.com/aiserver/v1/realtime', border: const OutlineInputBorder()),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.public, size: 16),
+                  label: Text(l10n.directVoiceUseDoubaoEndpoint),
+                  onPressed: () => setState(() => _endpointCtrl.text = directRealtimeDoubaoEndpoint),
+                ),
+                if (settings.endpoint.trim() == directRealtimeDoubaoEndpoint)
+                  ActionChip(
+                    avatar: const Icon(Icons.hub_outlined, size: 16),
+                    label: Text(l10n.directVoiceUseGatewayEndpoint),
+                    onPressed: () => setState(() => _endpointCtrl.text = directRealtimeEndpointDefault),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Row(
