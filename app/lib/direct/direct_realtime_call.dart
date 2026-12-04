@@ -89,6 +89,9 @@ class DirectRealtimeCall extends ChangeNotifier {
   Timer? _silence;
   int _silenceLeft = 0;
 
+  /// 下行音频的写入队列（保序）。
+  Future<void> _writes = Future<void>.value();
+
   StreamSubscription<SpeechAudioEvent>? _audioSub;
   StreamSubscription<Uint8List>? _framesSub;
   StreamSubscription<Uint8List>? _micSub;
@@ -158,6 +161,8 @@ class DirectRealtimeCall extends ChangeNotifier {
       if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
         throw StateError('audio channel busy');
       }
+      // 通话默认外放：playAndRecord 不走这一步会一直从听筒出很小的声音。
+      _speaker = await audio.speaker(_speaker);
       await _connect(settings);
       if (_ending || _disposed) {
         await _closeTransport();
@@ -312,6 +317,15 @@ class DirectRealtimeCall extends ChangeNotifier {
     }
   }
 
+  /// 写一块下行 PCM；播放流被上一轮 end 收掉时重开再写。
+  Future<void> _writeAudio(Uint8List bytes) async {
+    if (await audio.write(_streamId, bytes) < 0) {
+      if (await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
+        await audio.write(_streamId, bytes);
+      }
+    }
+  }
+
   /// 一轮回答的整句文本（有的会话只发 done，不发 delta）。
   void _onFullText(String text) {
     if (_phase == CallPhase.ended || _reconnecting || text.isEmpty) return;
@@ -326,6 +340,8 @@ class DirectRealtimeCall extends ChangeNotifier {
   /// 服务端一轮回答结束：回「在听」，不等本地计时器。
   void _onTurnDone(void _) {
     if (_phase == CallPhase.ended || _reconnecting) return;
+    // 收掉这一轮的播放流：把缓冲播完再停，下一轮重开。
+    _writes = _writes.then((_) => audio.end(_streamId));
     _idle?.cancel();
     if (_phase == CallPhase.speaking || _phase == CallPhase.thinking) _set(CallPhase.listening);
   }
@@ -349,7 +365,8 @@ class DirectRealtimeCall extends ChangeNotifier {
   void _onAudioDelta(Uint8List bytes) {
     if (_phase == CallPhase.ended || bytes.isEmpty || _reconnecting) return;
     _gotAudio++;
-    unawaited(audio.write(_streamId, bytes));
+    // 写入按到达顺序排队：跨 await 交错会让 PCM 顺序错乱，听感上就是杂音。
+    _writes = _writes.then((_) => _writeAudio(bytes));
     _answered = true;
     _set(CallPhase.speaking);
     _idle?.cancel();

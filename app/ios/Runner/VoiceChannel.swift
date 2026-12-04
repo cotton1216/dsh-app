@@ -610,6 +610,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       tapInstalled = true
       engine.prepare()
       try engine.start()
+      // playAndRecord 默认走听筒（还叠加了语音处理），不放外放等于没声音。
+      try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
       guard callAudio.isValid else { throw NoMicrophone() }
       callActive = true
       muted = false; speaking = false; silenceMilliseconds = 0; utterance = Data()
@@ -799,7 +801,8 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     guard let playback, !playback.started else { return }
     // Network TTS arrives in small PCM chunks. Starting with the first one
     // makes every network pause audible; keep a short queue before resuming.
-    let ready = playback.format.sampleRate * 2 * 0.35
+    // 0.12 秒就起播：实时对话的回答常常只有一两百毫秒，门槛定太高会一直不出声。
+    let ready = playback.format.sampleRate * 2 * 0.12
     guard force || Double(playback.pending) >= ready else { return }
     playback.started = true
     player.play()
