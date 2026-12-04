@@ -14,6 +14,8 @@ runtime/.build-*.log
 app/build/
 # Gradle writes reports (problems-report.html) here even though Flutter moves the build dir
 app/android/build/
+# Gradle daemon toolchain pins written by `gradle updateDaemonJvm` on each machine
+app/android/gradle/gradle-daemon-jvm.properties
 # build outputs never belong in git
 *.apk
 *.aab
@@ -25,6 +27,10 @@ app/android/build/
 app/assets/companion/whale-girl.zip
 .harness-tmp*/
 .claude/
+# local agent / IDE scratch dirs (notes, specs, drafts)
+.workbuddy/
+.trae/
+.artifacts/
 # bridge PDF extraction dependency; install from the committed npm lock
 runtime/bridge/dsh-go-bridge/node_modules/
 # the media plugin carries its own JS package
