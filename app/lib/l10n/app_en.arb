@@ -5940,8 +5940,6 @@
   "remoteForumSemanticsSeparator": ", ",
   "remoteHostKeyVerifyCommand": "Run {command} on the host to verify this fingerprint. Ruyi AI will block connections if it ever changes.",
   "remoteSshInstallCommand": "Ruyi AI not installed? Run {command} on the host.",
-  "remoteRelayProvider": "Service by {project}",
-  "remoteRelayProviderServer": "Service by {project} · Current server: {server}",
   "remoteQuotedHostName": "“{name}”",
   "remoteErrorDetail": "{message} ({detail})",
   "remotePathLan": "LAN",

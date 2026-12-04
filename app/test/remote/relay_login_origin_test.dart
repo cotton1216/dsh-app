@@ -434,12 +434,10 @@ Future<void> _withScreen(
 }
 
 Future<void> _openSheet(WidgetTester tester, Uri origin) async {
-  final entry = find.descendant(
-    of: find.byType(RemoteScreen),
-    matching: find.text(appL10n.remoteSelfHostedEmailSignIn),
+  // 账号卡片上的自建服务器入口已下线：这里直接拉起登录弹层，只验证换源与登录流程。
+  await tester.runAsync(
+    () => showSelfHostedLogin(tester.element(find.byType(RemoteScreen)), initialServer: origin.origin),
   );
-  expect(entry, findsOneWidget);
-  await tester.runAsync(() => tester.tap(entry));
   await _frames(tester);
   expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
   final fields = find.descendant(

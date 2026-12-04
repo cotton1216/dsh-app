@@ -19460,16 +19460,6 @@ class L10nZh extends L10n {
   }
 
   @override
-  String remoteRelayProvider(String project) {
-    return '服务由 $project 提供';
-  }
-
-  @override
-  String remoteRelayProviderServer(String project, String server) {
-    return '服务由 $project 提供 · 当前服务器 $server';
-  }
-
-  @override
   String remoteQuotedHostName(String name) {
     return '「$name」';
   }

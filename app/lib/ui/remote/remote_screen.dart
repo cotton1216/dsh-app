@@ -28,7 +28,6 @@ import 'host_status.dart';
 import 'link_progress.dart';
 import 'network_details_sheet.dart';
 import 'pairing_page.dart';
-import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
 import 'session_backup_page.dart';
@@ -125,19 +124,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
 
   /// A host added while this phone has nothing to run on (no runtime, first
   /// run) is the one to use: take it at once instead of a second tap.
-  Future<void> _addSsh() async {
-    final saved = await Navigator.of(context)
-        .push<SshHostConfig>(MaterialPageRoute(builder: (_) => const SshHostFormPage()));
-    if (saved == null || !mounted) return;
-    final nothingHere = ref.read(localRuntimeProvider).status.runtimeMissing;
-    if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
-    final readFailed = ref.watch(hostsProvider.select((s) => s.readError != null));
     final active = ref.watch(activeHostProvider);
     final (signedIn, refreshing) = ref.watch(
       relayAccountProvider.select((a) => (a.value?.signedIn ?? false, a.value?.refreshing ?? false)),
@@ -160,38 +149,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         _ActiveCard(active: active),
         if (signedIn) _RelayHostsSection(onUse: (h) => unawaited(_use(h)), onOffline: _useOffline),
         SettingsSection(
-          title: l10n.remoteSshHosts,
-          footer: Text(l10n.remoteSshRequirements),
-          children: [
-            if (readFailed)
-              SettingsTile(
-                key: const ValueKey('retry-ssh-host-list'),
-                icon: AppIcons.refresh,
-                title: l10n.commonRetry,
-                subtitle: l10n.commonFailedTryAgain,
-                onTap: () => unawaited(ref.read(hostsProvider.notifier).ready),
-              ),
-            for (final h in ssh)
-              _SshRow(
-                config: h,
-                active: active == HostRef.ssh(h.id),
-                onTap: () => unawaited(_use(HostRef.ssh(h.id))),
-                onEdit: () => push(SshHostFormPage(existing: h)),
-              ),
-            SettingsTile(
-              icon: AppIcons.add,
-              tinted: false,
-              spot: Spots.addSshHost,
-              subtitle: ssh.isEmpty ? l10n.remoteSshDirect : null,
-              onTap: () => unawaited(_addSsh()),
-            ),
-          ],
-        ),
-        SettingsSection(
           title: l10n.remoteConnectionSettings,
           children: [
             // Only meaningful once there is a host to come back to.
-            if (ssh.isNotEmpty || signedIn)
+            if (signedIn)
               SettingsSwitchTile(
                 key: const ValueKey('remote-auto-connect'),
                 spot: Spots.remoteAutoConnect,
@@ -250,32 +211,14 @@ class _AccountCard extends ConsumerWidget {
       // 官方中继支持 IAM：登录、设备注册、模型授权都走同一个如意账号。
       // 自建旧服务器仍保留原来的邮箱/浏览器登录入口。
       if (available && (server.isEmpty || server == defaultRelayHost)) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const IamLoginCard(),
-              const SizedBox(height: 2),
-              Center(
-                child: TextButton(
-                  onPressed: () => showSelfHostedLogin(context),
-                  child: Text(l10n.remoteSelfHostedEmailSignIn),
-                ),
-              ),
-              const SizedBox(height: 2),
-              RelayCredit(server: null),
-            ],
-          ),
+        return const Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: IamLoginCard(),
         );
       }
       return SettingsSection(
         title: 'DSH Remote',
-        // The credit's link takes taps in the margin below it, so it carries it.
-        margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
-        footer: available
-            ? RelayCredit(server: server.isEmpty || server == defaultRelayHost ? null : server)
-            : Text(l10n.remoteUnavailable),
+        footer: available ? null : Text(l10n.remoteUnavailable),
         children: [_LoginCard(account: account, available: available, loading: async.isLoading && !async.hasValue)],
       );
     }
@@ -547,62 +490,6 @@ class _EdgeTextButton extends StatelessWidget {
   }
 }
 
-/// A trailing 20dp icon button whose glyph ends at the row's 16dp edge.
-class _EdgeIconButton extends StatelessWidget {
-  const _EdgeIconButton({required this.icon, required this.tooltip, required this.onPressed});
-
-  final Widget icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    // Compact box 40, glyph 20: 10 of air; row padding 12 → nudge 6.
-    return Transform.translate(
-      offset: const Offset(SettingsMetrics.trailingPad + 10 - SettingsMetrics.inset, 0),
-      child: IconButton(
-        tooltip: tooltip,
-        visualDensity: VisualDensity.compact,
-        color: DshColors.of(context).textTertiary,
-        icon: icon,
-        onPressed: onPressed,
-      ),
-    );
-  }
-}
-
-class _SshRow extends ConsumerWidget {
-  const _SshRow({required this.config, required this.active, required this.onTap, required this.onEdit});
-
-  final SshHostConfig config;
-  final bool active;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : null;
-    return Semantics(
-      selected: active,
-      inMutuallyExclusiveGroup: true,
-      child: SettingsTile(
-        icon: hostKindIcon(HostKind.ssh),
-        tinted: false,
-        title: config.name,
-        subtitle: config.address,
-        onTap: onTap,
-        value: view == null ? null : _HostState(view),
-        trailing: _EdgeIconButton(
-          icon: const Icon(AppIcons.configure, size: 20),
-          tooltip: l10n.commonEdit,
-          onPressed: onEdit,
-        ),
-      ),
-    );
-  }
-}
-
 // ── DSH Remote hosts ─────────────────────────────────────────────────────────
 
 /// The signed-in account's hosts (the account itself is [_AccountCard]).
@@ -738,21 +625,6 @@ class _LoginCard extends ConsumerWidget {
             const SizedBox(height: 10),
             Text(e, style: theme.textTheme.bodySmall?.copyWith(color: colors.danger)),
           ],
-          if (available)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textTertiary,
-                    minimumSize: const Size(0, 36),
-                    textStyle: theme.textTheme.labelMedium,
-                  ),
-                  onPressed: account.loggingIn ? null : () => showSelfHostedLogin(context),
-                  child: Text(l10n.remoteSelfHostedEmailSignIn),
-                ),
-              ),
-            ),
         ],
       ),
     );
