@@ -802,6 +802,26 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     } catch {
       trace("play-open-failed-\((error as NSError).code)")
       stopPlayback(phase: "error")
+      // 上一通通话异常退出时通话租约可能还挂着，媒体永远开不起来：
+      // 这里把残留收掉、重试一次，避免「试听/朗读一律报占用」。
+      if !callActive {
+        if callAudio.isHeld { stopCall() }
+        IOSAudioSessionCoordinator.shared.retry(userInitiated: true)
+        do {
+          try mediaAudio.acquire()
+          engine.connect(player, to: engine.mainMixerNode, format: format)
+          if !engine.isRunning { try engine.start() }
+          if mediaAudio.isValid {
+            playback = Playback(id: id, format: format, levels: args["levels"] as? Bool == true)
+            player.volume = outputMuted ? 0 : 1
+            event(["type": "play", "id": id, "what": "start"])
+            trace("play-open-recovered")
+            return true
+          }
+        } catch {
+          trace("play-open-retry-failed-\((error as NSError).code)")
+        }
+      }
       return false
     }
   }

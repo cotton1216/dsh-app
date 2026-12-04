@@ -142,6 +142,8 @@ class DirectRealtimeCall extends ChangeNotifier {
       _micSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
     }
     try {
+      // 上一通异常退出可能留下通话租约，先收干净再开新的。
+      await _quietly(audio.stopCall);
       await audio.stop();
       // 先进入通话态：原生只允许在通话里开播放流（call 模式的 open 会校验
       // callActive），所以麦克风先就位，再开播放，最后连线。
@@ -483,17 +485,30 @@ class DirectRealtimeCall extends ChangeNotifier {
     _idle?.cancel();
     _duck?.cancel();
     _silence?.cancel();
-    await _mic.stop();
-    await _audioSub?.cancel();
-    await _framesSub?.cancel();
-    await _micSub?.cancel();
+    // 每一步都独立兜住：任何一步抛异常/卡住，都不能挡住 stopCall ——
+    // 通话租约没归还，播放（试听、朗读）和下一通都会判「被占用」。
+    await _quietly(_mic.stop);
+    await _quietly(() async {
+      await _audioSub?.cancel();
+      await _framesSub?.cancel();
+      await _micSub?.cancel();
+    });
     _audioSub = null;
     _framesSub = null;
     _userSub = null;
-    await _closeTransport();
-    await _mic.dispose();
-    await audio.stopCall();
-    await audio.stop();
+    await _quietly(_closeTransport);
+    await _quietly(_mic.dispose);
+    await _quietly(audio.stopCall);
+    await _quietly(audio.stop);
+  }
+
+  /// 收尾动作单独限时执行，失败只记不给上层抛。
+  Future<void> _quietly(Future<void> Function() action) async {
+    try {
+      await action().timeout(const Duration(milliseconds: 1500));
+    } on Object catch (e) {
+      _closeReason ??= '$e';
+    }
   }
 
   @override
