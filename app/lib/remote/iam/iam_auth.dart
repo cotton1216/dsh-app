@@ -193,7 +193,9 @@ IamAttempt newIamAttempt({required String clientId, required String redirectUri}
 /// the model-side attempt so an existing IAM session can complete silently.
 /// 规范入口在 /iam/api/oidc/authorize；/api/oidc/authorize 只是 302 到这里，
 /// 探测时不跟随后就会把 302+HTML 误判成「客户端已注册」。
-Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/iam/api/oidc/authorize')
+/// 注意 [iamOrigin] 已经带 `/iam`，这里只补 `/api/oidc/authorize`：
+/// 拼成 `/iam/iam/...` 会落到 IAM 前端页面（200 HTML），登录后报「没有操作权限」。
+Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
     .replace(
       queryParameters: {
         'client_id': attempt.clientId,
