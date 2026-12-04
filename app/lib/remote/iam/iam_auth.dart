@@ -191,7 +191,9 @@ IamAttempt newIamAttempt({required String clientId, required String redirectUri}
 
 /// [prompt] is `login` for the first (relay) authorization, and `none` for
 /// the model-side attempt so an existing IAM session can complete silently.
-Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/api/oidc/authorize')
+/// 规范入口在 /iam/api/oidc/authorize；/api/oidc/authorize 只是 302 到这里，
+/// 探测时不跟随后就会把 302+HTML 误判成「客户端已注册」。
+Uri iamAuthorizeUri(IamAttempt attempt, {String prompt = 'login'}) => Uri.parse('$iamOrigin/iam/api/oidc/authorize')
     .replace(
       queryParameters: {
         'client_id': attempt.clientId,
@@ -461,7 +463,7 @@ class IamAuth {
   /// 所以授权前先问一句，避免把人困在错误页里。
   Future<bool> isClientRegistered({required String clientId, required String redirectUri}) async {
     final probe = newIamAttempt(clientId: clientId, redirectUri: redirectUri);
-    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none'))..followRedirects = false;
+    final request = http.Request('GET', iamAuthorizeUri(probe, prompt: 'none'))..followRedirects = true;
     try {
       final response = await _client.send(request).timeout(const Duration(seconds: 10));
       final body = await response.stream.bytesToString();
