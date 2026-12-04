@@ -60,15 +60,26 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
       final settings = ref.read(directRealtimeSettingsProvider);
       final provider = ref.read(directActiveProviderProvider);
       if (provider == null || provider.apiKey.isEmpty) throw StateError('no provider');
-      final bytes = await ref
-          .read(directTtsClientProvider)
-          .synthesize(
-            baseUrl: settings.voiceBaseUrl,
-            apiKey: provider.apiKey,
-            model: settings.ttsModel.trim().isEmpty ? directTtsModelDefault : settings.ttsModel.trim(),
-            voice: settings.ttsVoice.trim().isEmpty ? directTtsVoiceDefault : settings.ttsVoice.trim(),
-            text: text,
-          );
+      // 有火山 AppId + AccessKey 就直连官方 TTS（实测可用）；否则退回如意网关。
+      final useVolc = settings.appId.trim().isNotEmpty && settings.token.trim().isNotEmpty;
+      final model = settings.ttsModel.trim().isEmpty ? directTtsModelDefault : settings.ttsModel.trim();
+      final voice = settings.ttsVoice.trim().isEmpty ? directTtsVoiceDefault : settings.ttsVoice.trim();
+      final client = ref.read(directTtsClientProvider);
+      Future<Uint8List> synth(String speaker) => client.synthesize(
+        baseUrl: useVolc ? directTtsVolcBase : settings.voiceBaseUrl,
+        apiKey: useVolc ? settings.token.trim() : provider.apiKey,
+        appId: useVolc ? settings.appId.trim() : '',
+        model: model,
+        voice: speaker,
+        text: text,
+      );
+      var bytes = await synth(voice);
+      // 音色不在这个 AppId 的授权列表时服务端会回 `code:0, data:null`，
+      // 看着成功其实没声音：换默认音色再合成一次。
+      if (bytes.isEmpty && voice != directTtsVoiceDefault) {
+        debugPrint('[read-aloud] voice $voice returned no audio, retry default');
+        bytes = await synth(directTtsVoiceDefault);
+      }
       if (run != _run || !ref.mounted) return;
       if (bytes.isEmpty) throw StateError('empty audio');
       final audio = ref.read(speechAudioProvider);

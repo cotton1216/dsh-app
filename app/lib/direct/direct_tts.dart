@@ -13,6 +13,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'direct_voice_settings.dart' show directTtsVolcAppKey;
+
 /// 豆包 TTS 2.0 的默认发音人（与 `seed-tts-2.0` 资源匹配）。
 const directTtsVoiceDefault = 'zh_female_vv_uranus_bigtts';
 
@@ -40,15 +42,17 @@ class DirectTtsClient {
   static const _successCodes = {0, 20000000};
 
   /// 合成 [text]，返回 24kHz、16-bit、单声道 PCM。
+  /// [appId] 只在直连火山官方 TTS 时用（`openspeech.bytedance.com`）。
   Future<Uint8List> synthesize({
     required String baseUrl,
     required String apiKey,
     required String model,
     required String voice,
     required String text,
+    String appId = '',
   }) async {
     final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
-    if (_isVolc(base, model)) return _volcTts(base, apiKey, model, voice, text);
+    if (_isVolc(base, model)) return _volcTts(base, apiKey, appId, model, voice, text);
     return _openAi(base, apiKey, model, voice, text);
   }
 
@@ -72,15 +76,25 @@ class DirectTtsClient {
     return response.bodyBytes;
   }
 
-  Future<Uint8List> _volcTts(String base, String apiKey, String model, String voice, String text) async {
+  Future<Uint8List> _volcTts(String base, String apiKey, String appId, String model, String voice, String text) async {
+    // 直连火山官方走它自己的头（AppId + AccessKey）；走如意网关则用 Bearer Key。
+    final official = base.contains('openspeech.bytedance.com');
     final response = await _client
         .post(
           Uri.parse('$base/tts/unidirectional'),
           headers: {
             'Content-Type': 'application/json',
             'Accept': '*/*',
-            'x-api-resource-id': model,
-            if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+            if (official) ...{
+              'X-Api-App-Id': appId,
+              'X-Api-Access-Key': apiKey,
+              'X-Api-Resource-Id': model,
+              'X-Api-App-Key': directTtsVolcAppKey,
+              'X-Api-Connect-Id': '${DateTime.now().microsecondsSinceEpoch}',
+            } else ...{
+              'x-api-resource-id': model,
+              if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+            },
           },
           body: jsonEncode({
             'req_params': {
