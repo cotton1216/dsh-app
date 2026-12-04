@@ -42,6 +42,7 @@ class DirectRealtimeConfig {
     this.ttsModel = '',
     this.ttsVoice = '',
     this.asrModel = '',
+    this.autoRead = true,
   });
 
   final bool enabled;
@@ -57,6 +58,9 @@ class DirectRealtimeConfig {
   final String ttsModel;
   final String ttsVoice;
   final String asrModel;
+
+  /// 回复生成完自动朗读（不用再点气泡下的按钮）。
+  final bool autoRead;
 
   /// TTS / ASR 实际使用的服务地址。
   String get voiceBaseUrl => voiceBase.trim().isEmpty ? directVoiceBaseDefault : voiceBase.trim();
@@ -76,6 +80,7 @@ class DirectRealtimeConfig {
     String? ttsModel,
     String? ttsVoice,
     String? asrModel,
+    bool? autoRead,
   }) =>
       DirectRealtimeConfig(
         enabled: enabled ?? this.enabled,
@@ -87,6 +92,7 @@ class DirectRealtimeConfig {
         ttsModel: ttsModel ?? this.ttsModel,
         ttsVoice: ttsVoice ?? this.ttsVoice,
         asrModel: asrModel ?? this.asrModel,
+        autoRead: autoRead ?? this.autoRead,
       );
 }
 
@@ -98,6 +104,7 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
   static const _ttsVoiceKey = 'direct.realtime.ttsVoice.v1';
   static const _asrModelKey = 'direct.realtime.asrModel.v1';
   static const _voiceBaseKey = 'direct.realtime.voiceBase.v1';
+  static const _autoReadKey = 'direct.realtime.autoRead.v1';
   static const _appIdSecret = 'direct.realtime.appId';
   static const _tokenSecret = 'direct.realtime.token';
 
@@ -134,6 +141,7 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
         ttsVoice: prefs.getString(_ttsVoiceKey) ?? '',
         asrModel: prefs.getString(_asrModelKey) ?? '',
         voiceBase: prefs.getString(_voiceBaseKey) ?? '',
+        autoRead: prefs.getBool(_autoReadKey) ?? true,
         // 豆包官方入口的空位用构建期注入的火山凭据补齐，用户手填覆盖。
         appId: fillFromBuild ? directRealtimeDoubaoAppId : appId,
         token: fillFromBuild && _volcAccessKeyFromBuild.isNotEmpty ? _volcAccessKeyFromBuild : token,
@@ -156,6 +164,7 @@ class DirectRealtimeSettingsNotifier extends Notifier<DirectRealtimeConfig> {
     await prefs.setString(_ttsVoiceKey, next.ttsVoice);
     await prefs.setString(_asrModelKey, next.asrModel);
     await prefs.setString(_voiceBaseKey, next.voiceBase);
+    await prefs.setBool(_autoReadKey, next.autoRead);
     await _secrets.write(key: _appIdSecret, value: next.appId);
     await _secrets.write(key: _tokenSecret, value: next.token);
     state = next;

@@ -93,5 +93,7 @@
   "directAnimatedPlay": "Play",
   "directReadAloud": "Read aloud",
   "directReadAloudStop": "Stop reading",
-  "directReadAloudFailed": "Could not read aloud"
+  "directReadAloudFailed": "Could not read aloud",
+  "directAutoRead": "Read replies automatically",
+  "directAutoReadHint": "Speak each reply as soon as it finishes, no tap needed"
 }

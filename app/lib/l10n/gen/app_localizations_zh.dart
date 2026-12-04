@@ -8060,6 +8060,12 @@ class L10nZh extends L10n {
   String get directReadAloudFailed => '朗读失败';
 
   @override
+  String get directAutoRead => '回复自动朗读';
+
+  @override
+  String get directAutoReadHint => '回复生成完就用语音读出来，不用再点气泡下的按钮';
+
+  @override
   String get engineNewChatDefaultsLast => '新对话默认（上次选择）';
 
   @override

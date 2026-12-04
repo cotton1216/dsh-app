@@ -15054,6 +15054,18 @@ abstract class L10n {
   /// **'朗读失败'**
   String get directReadAloudFailed;
 
+  /// No description provided for @directAutoRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'回复自动朗读'**
+  String get directAutoRead;
+
+  /// No description provided for @directAutoReadHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'回复生成完就用语音读出来，不用再点气泡下的按钮'**
+  String get directAutoReadHint;
+
   /// No description provided for @engineNewChatDefaultsLast.
   ///
   /// In zh, this message translates to:

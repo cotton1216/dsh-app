@@ -36,7 +36,7 @@ class DirectTtsClient {
   DirectTtsClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  static const _timeout = Duration(seconds: 30);
+  static const _timeout = Duration(seconds: 8);
   static const _successCodes = {0, 20000000};
 
   /// 合成 [text]，返回 24kHz、16-bit、单声道 PCM。

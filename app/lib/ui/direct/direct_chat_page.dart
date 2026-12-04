@@ -15,6 +15,7 @@ import '../../direct/direct_chat.dart';
 import '../../direct/direct_markdown.dart';
 import '../../direct/direct_models.dart';
 import '../../direct/direct_read_aloud.dart';
+import '../../direct/direct_voice_settings.dart';
 import '../../direct/direct_tts.dart' show DirectTtsException;
 import '../../l10n/l10n.dart';
 import '../chat/render/markdown_body.dart';
@@ -46,6 +47,9 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
   /// 开始听之前输入框里已有的文字；识别结果接在它后面。
   String _voicePrefix = '';
 
+  /// 已经自动读过的回复（同一条不重复读）。
+  String _autoReadKey = '';
+
   @override
   void dispose() {
     unawaited(_voiceSub?.cancel());
@@ -76,9 +80,29 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
       _stopListening();
     }
     _input.clear();
+    // 新问题进来就停掉上一条的朗读，别和回复抢声音。
+    ref.read(directReadAloudProvider.notifier).stop();
     // 发送后收起键盘，避免键盘一直悬在会话上方收不回来。
     _focus.unfocus();
     await ref.read(directChatProvider.notifier).send(text);
+  }
+
+  /// 自动朗读：一条回复从「生成中」变成「写完」的那一刻读一次。
+  void _onChatChanged(List<DirectMessage>? prev, List<DirectMessage> next) {
+    _scrollToBottom();
+    if (next.isEmpty) return;
+    final last = next.last;
+    if (last.role != DirectRole.assistant || last.pending || last.error != null) return;
+    final text = last.text.trim();
+    if (text.isEmpty) return;
+    final key = 'a${text.hashCode}';
+    if (key == _autoReadKey) return;
+    // 只在"刚刚写完"时读，重进页面不重读历史。
+    final justFinished = prev != null && prev.length == next.length && prev.last.pending;
+    if (!justFinished) return;
+    _autoReadKey = key;
+    if (!ref.read(directRealtimeSettingsProvider).autoRead) return;
+    unawaited(ref.read(directReadAloudProvider.notifier).toggle(key, text));
   }
 
   void _toast(String message) {
@@ -168,7 +192,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
             ...active.models,
             if (active.imageModel.isNotEmpty && !active.models.contains(active.imageModel)) active.imageModel,
           ];
-    ref.listen(directChatProvider, (_, _) => _scrollToBottom());
+    ref.listen(directChatProvider, _onChatChanged);
 
     return Scaffold(
       appBar: AppBar(

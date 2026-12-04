@@ -36,6 +36,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
   final _asrModelCtrl = TextEditingController();
   final _audio = SpeechAudio();
   bool _enabled = false;
+  bool _autoRead = true;
   bool _saving = false;
   bool _fetching = false;
   bool _previewing = false;
@@ -59,6 +60,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     _ttsVoiceCtrl.text = s.ttsVoice.isEmpty ? directTtsVoiceDefault : s.ttsVoice;
     _asrModelCtrl.text = s.asrModel;
     _enabled = s.enabled;
+    _autoRead = s.autoRead;
   }
 
   @override
@@ -87,6 +89,7 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
     try {
       await ref.read(directRealtimeSettingsProvider.notifier).update(DirectRealtimeConfig(
             enabled: _enabled,
+            autoRead: _autoRead,
             endpoint: _endpointCtrl.text.trim(),
             appId: _appIdCtrl.text.trim(),
             token: _tokenCtrl.text.trim(),
@@ -251,6 +254,13 @@ class _DirectVoiceSettingsPageState extends ConsumerState<DirectVoiceSettingsPag
             title: Text(l10n.directVoiceEnable),
             value: _enabled,
             onChanged: (v) => setState(() => _enabled = v),
+            contentPadding: EdgeInsets.zero,
+          ),
+          SwitchListTile(
+            title: Text(l10n.directAutoRead),
+            subtitle: Text(l10n.directAutoReadHint),
+            value: _autoRead,
+            onChanged: (v) => setState(() => _autoRead = v),
             contentPadding: EdgeInsets.zero,
           ),
           TextField(

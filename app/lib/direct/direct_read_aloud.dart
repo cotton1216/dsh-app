@@ -25,6 +25,12 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
   int _run = 0;
   Timer? _finish;
 
+  /// 豆包 TTS 刚失败过：接下来几条直接走系统语音，
+  /// 不然每条都要先等一次网络超时，用户体感就是"点了好久才出声"。
+  static DateTime? _ttsDownUntil;
+
+  static bool get _ttsCoolingDown => _ttsDownUntil?.isAfter(DateTime.now()) ?? false;
+
   @override
   ReadAloudState build() {
     ref.onDispose(() {
@@ -50,6 +56,7 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
     state = ReadAloudState(id: messageId, phase: ReadAloudPhase.loading);
     Object? failure;
     try {
+      if (_ttsCoolingDown) throw StateError('tts cooling down');
       final settings = ref.read(directRealtimeSettingsProvider);
       final provider = ref.read(directActiveProviderProvider);
       if (provider == null || provider.apiKey.isEmpty) throw StateError('no provider');
@@ -76,6 +83,7 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
       return;
     } on Object catch (e) {
       failure = e;
+      _ttsDownUntil = DateTime.now().add(const Duration(minutes: 3));
       debugPrint('[read-aloud] tts failed: $e');
     }
     if (run != _run || !ref.mounted) return;

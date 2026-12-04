@@ -93,5 +93,7 @@
   "directAnimatedPlay": "播放",
   "directReadAloud": "朗读",
   "directReadAloudStop": "停止朗读",
-  "directReadAloudFailed": "朗读失败"
+  "directReadAloudFailed": "朗读失败",
+  "directAutoRead": "回复自动朗读",
+  "directAutoReadHint": "回复生成完就用语音读出来，不用再点气泡下的按钮"
 }

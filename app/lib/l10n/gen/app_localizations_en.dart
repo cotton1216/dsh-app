@@ -8528,6 +8528,12 @@ class L10nEn extends L10n {
   String get directReadAloudFailed => 'Could not read aloud';
 
   @override
+  String get directAutoRead => 'Read replies automatically';
+
+  @override
+  String get directAutoReadHint => 'Speak each reply as soon as it finishes, no tap needed';
+
+  @override
   String get engineNewChatDefaultsLast => 'New chat defaults (last choice)';
 
   @override

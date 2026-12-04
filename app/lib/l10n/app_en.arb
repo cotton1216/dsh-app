@@ -2490,6 +2490,8 @@
   "directReadAloud": "Read aloud",
   "directReadAloudStop": "Stop reading",
   "directReadAloudFailed": "Could not read aloud",
+  "directAutoRead": "Read replies automatically",
+  "directAutoReadHint": "Speak each reply as soon as it finishes, no tap needed",
   "engineNewChatDefaultsLast": "New chat defaults (last choice)",
   "engineNewChatDefaultsFixed": "New chat defaults (fixed)",
   "engineNewChatUseLast": "Last choice",
