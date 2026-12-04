@@ -13,6 +13,8 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -38,6 +40,11 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   /// 通话上行 PCM 的会话号，非 0 时原生才会把采集帧发过来。
   static const _pcmSession = 1;
+
+  /// 诊断计数：上行帧 / 收到的文字增量 / 收到的音频块。挂断时落盘，方便事后查。
+  int _sentFrames = 0;
+  int _gotTexts = 0;
+  int _gotAudio = 0;
 
   /// 断线后最多重连几轮（约 18 秒，够一次网络切换回来）。
   static const _reconnectRounds = 8;
@@ -107,7 +114,10 @@ class DirectRealtimeCall extends ChangeNotifier {
     _audioSub = audio.events.listen(_onAudio);
     // 上行音频用通话自己那路采集（带回声消除），iOS 与 Android 都在 callStart 里
     // 打开；原来是 dsh/voice 的 streamingPcm，iOS 没实现会抛 MissingPluginException。
-    _framesSub = audio.pcm.listen((frame) => _transport?.sendAudio(frame));
+    _framesSub = audio.pcm.listen((frame) {
+      _sentFrames++;
+      _transport?.sendAudio(frame);
+    });
     // Android 的上行仍走 dsh/voice 的 streamingPcm（通话那路不发帧）。
     if (Platform.isAndroid) {
       _micSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
@@ -284,6 +294,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   void _onAudioDelta(Uint8List bytes) {
     if (_phase == CallPhase.ended || bytes.isEmpty || _reconnecting) return;
+    _gotAudio++;
     unawaited(audio.write(_streamId, bytes));
     _answered = true;
     _set(CallPhase.speaking);
@@ -293,6 +304,7 @@ class DirectRealtimeCall extends ChangeNotifier {
 
   void _onText(String text) {
     if (_phase == CallPhase.ended || text.isEmpty || _reconnecting) return;
+    _gotTexts++;
     _caption += text;
     _answered = true;
     if (_phase != CallPhase.speaking) _set(CallPhase.speaking);
@@ -329,6 +341,7 @@ class DirectRealtimeCall extends ChangeNotifier {
   Future<void> _end(DirectCallEnd reason) async {
     if (_ending) return;
     _ending = true;
+    unawaited(_recordDiagnostics(reason));
     _reconnecting = false;
     _ended = reason;
     if (_phase != CallPhase.ended) {
@@ -336,6 +349,23 @@ class DirectRealtimeCall extends ChangeNotifier {
       notifyListeners();
     }
     await _teardown();
+  }
+
+  /// 挂断时把这一通的收发计数落到 prefs（direct.realtime.lastCall），
+  /// 连不上、听不到时不用抓 Xcode 日志也能判断是上行没发还是下行没回。
+  Future<void> _recordDiagnostics(DirectCallEnd reason) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'direct.realtime.lastCall',
+        'end=${reason.name} sent=$_sentFrames gotText=$_gotTexts gotAudio=$_gotAudio '
+            'endpoint=${_settings?.endpoint ?? ''} model=${_settings?.model ?? ''} '
+            'appId=${(_settings?.appId ?? '').isEmpty ? 'empty' : 'set'} '
+            'token=${(_settings?.token ?? '').isEmpty ? 'empty' : 'set'} error=${_error ?? _closeReason ?? ''}',
+      );
+    } on Object {
+      // 诊断不该影响通话收尾。
+    }
   }
 
   Future<void> _closeTransport() async {
