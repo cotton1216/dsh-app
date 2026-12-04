@@ -18,6 +18,7 @@ import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
 import '../../state/app_mode_state.dart';
+import '../../state/build_features.dart';
 import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
@@ -28,6 +29,7 @@ import '../../ui_config/ui_skill.dart';
 import '../../usage/usage_stats.dart';
 import '../account/ruyi_login_page.dart';
 import '../common/usage_privacy_notice.dart';
+import '../modes/mode_switch.dart';
 import '../onboarding/onboarding_flow.dart';
 import '../onboarding/setup_progress.dart';
 import '../remote/remote_screen.dart';
@@ -241,8 +243,14 @@ class _RootGateState extends ConsumerState<RootGate> {
     ref.read(ruyiAccountGateProvider.notifier).markSignedIn(modelCount: state.modelCount);
     unawaited(ref.read(ruyiLoginSnoozeProvider.notifier).clear());
     _autoStartDone = true;
-    unawaited(EngineControl.ensureStarted(_container));
+    // 模型在手机本地，不再等引擎；登录完直接进直连模式。
+    if (kLocalEngineHidden) unawaited(ref.read(appModeProvider.notifier).setStartup(AppMode.direct));
     _goTo(null);
+    if (kLocalEngineHidden) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openAppMode(context, AppMode.direct);
+      });
+    }
   }
 
   /// 「稍后再说」：这次不登录，几天内不再拦。
