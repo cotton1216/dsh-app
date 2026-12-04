@@ -107,9 +107,7 @@ class _DirectCallPageState extends ConsumerState<DirectCallPage> with WidgetsBin
         false,
       );
     }
-    if (_call.muted && _call.phase != CallPhase.speaking && _call.phase != CallPhase.thinking) {
-      return (l10n.speechCallMuted, false);
-    }
+    // 静音只是听不到回答，对话还在继续：状态照常显示，别用「已静音」盖住。
     return switch (_call.phase) {
       CallPhase.starting => (l10n.speechCallStarting, true),
       CallPhase.listening => (l10n.speechCallListening, true),

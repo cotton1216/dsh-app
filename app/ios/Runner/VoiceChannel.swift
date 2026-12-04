@@ -509,6 +509,9 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   /// 用户选的输出路由（true = 外放）。路由查询是异步生效的，reply 直接用它，
   /// 否则按钮会在听筒/外放之间来回跳。
   private var speakerOn = true
+
+  /// 输出静音：只是把回答的声音关掉，麦克风与对话照常。
+  private var outputMuted = false
   /// 系统朗读（兜底）：网络 TTS 合成失败时，直接用手机语音把文字念出来。
   private var synthesizer: AVSpeechSynthesizer?
 
@@ -545,6 +548,11 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
     case "callMute":
       muted = args["on"] as? Bool == true
       trace("call-mute-\(muted ? "on" : "off")")
+      reply(nil)
+    case "callOutputMute":
+      outputMuted = args["on"] as? Bool == true
+      player.volume = outputMuted ? 0 : 1
+      trace("call-output-mute-\(outputMuted ? "on" : "off")")
       reply(nil)
     case "callBargeIn": bargeIn = args["on"] as? Bool != false; reply(nil)
     case "callPlaying": externalPlaying = args["on"] as? Bool == true; reply(nil)
@@ -640,15 +648,22 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   /// override 被忽略时先关掉语音处理再切，否则免提按钮点了不生效。
   private func applySpeaker(_ on: Bool) {
     let session = AVAudioSession.sharedInstance()
+    // defaultToSpeaker 时 override(.none) 仍然走扬声器：想切回听筒，
+    // 必须把 defaultToSpeaker 去掉后重设 category，再 override。
+    let options: AVAudioSession.CategoryOptions = on ? [.defaultToSpeaker, .allowBluetooth] : [.allowBluetooth]
+    try? session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
     try? session.setActive(true)
     try? session.overrideOutputAudioPort(on ? .speaker : .none)
     var ports = session.currentRoute.outputs.map(\.portType)
     if ports.contains(.builtInSpeaker) != on {
       trace("call-speaker-locked")
       try? engine.inputNode.setVoiceProcessingEnabled(false)
+      try? session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
       try? session.overrideOutputAudioPort(on ? .speaker : .none)
       ports = session.currentRoute.outputs.map(\.portType)
     }
+    // 重设 category 会让引擎掉线，切完务必把它拉回来。
+    if !engine.isRunning { try? engine.start() }
     trace("call-speaker-\(on ? "on" : "off")-route-\(ports.map(\.rawValue).joined(separator: ","))")
   }
 
@@ -780,7 +795,7 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
       trace("play-open-engine")
       guard callActive ? callAudio.isValid : mediaAudio.isValid else { throw NoMicrophone() }
       playback = Playback(id: id, format: format, levels: args["levels"] as? Bool == true)
-      player.volume = 1
+      player.volume = outputMuted ? 0 : 1
       event(["type": "play", "id": id, "what": "start"])
       trace("play-open-ok")
       return true
