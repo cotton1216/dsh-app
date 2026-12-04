@@ -103,15 +103,8 @@ class DirectRealtimeCall extends ChangeNotifier {
     _framesSub = _mic.frames.listen((frame) => _transport?.sendAudio(frame));
     try {
       await audio.stop();
-      // 先开播放流：有的会话一连上就打招呼，早到的音频也能排队播出来。
-      if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
-        throw StateError('audio unavailable');
-      }
-      await _connect(settings);
-      if (_ending || _disposed) {
-        await _closeTransport();
-        return;
-      }
+      // 先进入通话态：原生只允许在通话里开播放流（call 模式的 open 会校验
+      // callActive），所以麦克风先就位，再开播放，最后连线。
       var called = await audio.startCall(bargeIn: true);
       if (called == CallStart.permission && await _requestMicrophone()) {
         called = await audio.startCall(bargeIn: true);
@@ -120,18 +113,23 @@ class DirectRealtimeCall extends ChangeNotifier {
         if (called == CallStart.ok) await audio.stopCall();
         return;
       }
-      switch (called) {
-        case CallStart.ok:
-          await _mic.start(StreamingPcmSource.call);
-          if (_disposed || _phase == CallPhase.ended) return;
-          _since = DateTime.now();
-          _set(CallPhase.listening);
-          return;
-        case CallStart.permission:
-          _end(DirectCallEnd.permission);
-        case CallStart.microphone || CallStart.unavailable:
-          _end(DirectCallEnd.microphone);
+      if (called != CallStart.ok) {
+        await _end(called == CallStart.permission ? DirectCallEnd.permission : DirectCallEnd.microphone);
+        return;
       }
+      // 播放流建在连接之前：有的会话一连上就打招呼，早到的音频也能排队播出来。
+      if (!await audio.open(_streamId, rate: 24000, call: true, levels: true)) {
+        throw StateError('audio channel busy');
+      }
+      await _connect(settings);
+      if (_ending || _disposed) {
+        await _closeTransport();
+        return;
+      }
+      await _mic.start(StreamingPcmSource.call);
+      if (_disposed || _phase == CallPhase.ended) return;
+      _since = DateTime.now();
+      _set(CallPhase.listening);
     } on Object catch (e) {
       _error = _friendly(e);
       await _end(DirectCallEnd.failed);
@@ -213,6 +211,7 @@ class DirectRealtimeCall extends ChangeNotifier {
     final text = '$error';
     final lower = text.toLowerCase();
     if (lower.contains('upstream usage unavailable')) return '上游语音服务暂时不可用';
+    if (lower.contains('audio channel busy')) return '音频通道打不开，可能被其他通话占用，稍后再试';
     if (lower.contains('socketexception') ||
         lower.contains('failed host lookup') ||
         lower.contains('network is unreachable') ||
