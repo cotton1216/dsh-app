@@ -14964,6 +14964,12 @@ abstract class L10n {
   /// **'实时语音未配置——通话将使用流式话轮回落'**
   String get directVoiceNotConfigured;
 
+  /// No description provided for @directVoiceModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音模型已就绪，通话走话轮回落'**
+  String get directVoiceModelReady;
+
   /// No description provided for @directVoiceConfigured.
   ///
   /// In zh, this message translates to:

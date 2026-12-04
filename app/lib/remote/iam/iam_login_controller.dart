@@ -275,7 +275,7 @@ class IamLoginController extends Notifier<IamLoginState> {
       // 先把 Key 与模型落进直连模式的本地供应商：没有引擎、没连主机也能立刻用。
       try {
         await importRuyiSignIn(ref, result);
-        await rememberRuyiVoiceModels(ref, result.voiceModels);
+        await rememberRuyiVoiceModels(ref, result.voiceModels, key: result.key.value);
       } catch (error) {
         debugPrint('[iam] direct import failed: $error');
       }

@@ -8015,6 +8015,9 @@ class L10nZh extends L10n {
   String get directVoiceNotConfigured => '实时语音未配置——通话将使用流式话轮回落';
 
   @override
+  String get directVoiceModelReady => '语音模型已就绪，通话走话轮回落';
+
+  @override
   String get directVoiceConfigured => '实时语音已就绪';
 
   @override

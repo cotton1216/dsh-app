@@ -79,6 +79,7 @@
   "directVoiceSaved": "Saved",
   "directVoiceFallback": "When unconfigured, calls automatically fall back to streaming-turn mode (key-direct ASR / TTS).",
   "directVoiceNotConfigured": "Realtime voice not configured — calls use streaming-turn fallback",
+  "directVoiceModelReady": "Voice models ready; calls fall back to turn-taking",
   "directVoiceConfigured": "Realtime voice ready",
   "directVoiceStartCall": "Start voice call",
   "directCallReconnecting": "Connection lost, reconnecting…"

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../direct/direct_chat.dart';
 import '../../direct/direct_models.dart';
+import '../../direct/direct_ruyi_account.dart';
 import '../../direct/direct_voice_settings.dart';
 import '../../l10n/l10n.dart';
 import '../common/empty_view.dart';
@@ -54,10 +55,18 @@ class DirectHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // 老安装：语音目录补齐进语音配置（只补空项）。
+    ref.watch(ruyiVoiceBootstrapProvider);
     final state = ref.watch(directProvidersProvider);
     final active = ref.watch(directActiveProviderProvider);
     final conversations = ref.watch(directConversationsProvider);
     final voiceSettings = ref.watch(directRealtimeSettingsProvider);
+    // 全双工要网关地址；只有语音模型时如实说「走话轮回落」，不是没配。
+    String voiceNote() => voiceSettings.configured
+        ? l10n.directVoiceConfigured
+        : voiceSettings.ttsConfigured
+        ? l10n.directVoiceModelReady
+        : l10n.directVoiceNotConfigured;
     final dateFmt = DateFormat('M/d HH:mm');
 
     return Scaffold(
@@ -121,7 +130,7 @@ class DirectHomePage extends ConsumerWidget {
                     leading: Icon(voiceSettings.configured ? Icons.phone_in_talk : Icons.phone_disabled_outlined),
                     title: Text(l10n.directVoiceStartCall),
                     subtitle: Text(
-                      voiceSettings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured,
+                      voiceNote(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -134,7 +143,7 @@ class DirectHomePage extends ConsumerWidget {
                   child: ListTile(
                     leading: Icon(voiceSettings.configured ? Icons.record_voice_over : Icons.record_voice_over_outlined),
                     title: Text(l10n.directVoiceRealtime),
-                    subtitle: Text(voiceSettings.configured ? l10n.directVoiceConfigured : l10n.directVoiceNotConfigured, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(voiceNote(), maxLines: 1, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DirectVoiceSettingsPage())),
                   ),

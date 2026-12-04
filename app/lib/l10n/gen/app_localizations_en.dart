@@ -8482,6 +8482,9 @@ class L10nEn extends L10n {
   String get directVoiceNotConfigured => 'Realtime voice not configured — calls use streaming-turn fallback';
 
   @override
+  String get directVoiceModelReady => 'Voice models ready; calls fall back to turn-taking';
+
+  @override
   String get directVoiceConfigured => 'Realtime voice ready';
 
   @override
