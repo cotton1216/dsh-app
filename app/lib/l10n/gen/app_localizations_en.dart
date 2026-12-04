@@ -8421,6 +8421,9 @@ class L10nEn extends L10n {
   String get directImageGenerating => 'Generating image…';
 
   @override
+  String get directReplying => 'Replying…';
+
+  @override
   String get directConfigureModel => 'Configure model';
 
   @override

@@ -4629,6 +4629,7 @@
   "directRealtimeEnable": "启用实时语音（全双工）",
   "directClearChat": "清空对话",
   "directImageGenerating": "正在生成图片…",
+  "directReplying": "正在回复…",
   "directConfigureModel": "去配置模型",
   "directConversations": "历史对话",
   "directUntitled": "未命名对话",

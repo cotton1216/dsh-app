@@ -7955,6 +7955,9 @@ class L10nZh extends L10n {
   String get directImageGenerating => '正在生成图片…';
 
   @override
+  String get directReplying => '正在回复…';
+
+  @override
   String get directConfigureModel => '去配置模型';
 
   @override

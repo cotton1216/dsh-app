@@ -239,7 +239,7 @@ class _DirectChatPageState extends ConsumerState<DirectChatPage> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: m.error != null
                             ? Text('${l10n.directRequestError}: ${m.error}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error))
-                            : _AssistantMessage(message: m, generatingLabel: l10n.directImageGenerating),
+                            : _AssistantMessage(message: m, generatingLabel: l10n.directReplying),
                       );
                     },
                   ),

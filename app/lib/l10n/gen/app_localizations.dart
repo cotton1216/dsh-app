@@ -14844,6 +14844,12 @@ abstract class L10n {
   /// **'正在生成图片…'**
   String get directImageGenerating;
 
+  /// No description provided for @directReplying.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在回复…'**
+  String get directReplying;
+
   /// No description provided for @directConfigureModel.
   ///
   /// In zh, this message translates to:

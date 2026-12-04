@@ -2455,6 +2455,7 @@
   "directRealtimeEnable": "Enable realtime voice (full-duplex)",
   "directClearChat": "Clear chat",
   "directImageGenerating": "Generating image…",
+  "directReplying": "Replying…",
   "directConfigureModel": "Configure model",
   "directConversations": "Conversations",
   "directUntitled": "Untitled chat",
