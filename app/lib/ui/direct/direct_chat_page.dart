@@ -15,6 +15,7 @@ import '../../direct/direct_chat.dart';
 import '../../direct/direct_markdown.dart';
 import '../../direct/direct_models.dart';
 import '../../direct/direct_read_aloud.dart';
+import '../../direct/direct_tts.dart' show DirectTtsException;
 import '../../l10n/l10n.dart';
 import '../chat/render/markdown_body.dart';
 import '../chat/voice/voice_bridge.dart';
@@ -421,6 +422,13 @@ class _ReadAloudButton extends ConsumerWidget {
   final String messageKey;
   final String text;
 
+  /// 失败原因（TTS 服务端的原文截断），用户能直接看出是 401 还是音色不对。
+  static String _reason(Object e) {
+    final text = e is DirectTtsException ? e.detail : e.toString();
+    final flat = text.trim().replaceAll('\n', ' ');
+    return flat.length > 80 ? '${flat.substring(0, 80)}…' : flat;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(directReadAloudProvider).phaseOf(messageKey);
@@ -431,9 +439,9 @@ class _ReadAloudButton extends ConsumerWidget {
           .toggle(
             messageKey,
             text,
-            onError: (_) =>
-                ScaffoldMessenger.maybeOf(context)
-                    ?.showSnackBar(SnackBar(content: Text(context.l10n.directReadAloudFailed))),
+            onError: (e) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(content: Text('${context.l10n.directReadAloudFailed}：${_reason(e)}')),
+            ),
           ),
       icon: phase == ReadAloudPhase.loading
           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))

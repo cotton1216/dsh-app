@@ -51,7 +51,7 @@ class DirectReadAloudController extends Notifier<ReadAloudState> {
           .synthesize(
             baseUrl: settings.voiceBaseUrl,
             apiKey: provider.apiKey,
-            model: settings.ttsModel.trim(),
+            model: settings.ttsModel.trim().isEmpty ? directTtsModelDefault : settings.ttsModel.trim(),
             voice: settings.ttsVoice.trim().isEmpty ? directTtsVoiceDefault : settings.ttsVoice.trim(),
             text: text,
           );
