@@ -20469,16 +20469,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String remoteRelayProvider(String project) {
-    return 'Service by $project';
-  }
-
-  @override
-  String remoteRelayProviderServer(String project, String server) {
-    return 'Service by $project · Current server: $server';
-  }
-
-  @override
   String remoteQuotedHostName(String name) {
     return '“$name”';
   }

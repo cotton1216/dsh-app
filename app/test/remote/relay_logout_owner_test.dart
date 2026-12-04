@@ -324,7 +324,10 @@ Future<void> _confirmLogout(WidgetTester tester, _Fixture fixture, {required int
 Future<RelayUser> _signInAgain(WidgetTester tester, _Fixture fixture) async {
   expect(fixture.uiSignedIn, isFalse);
   expect(fixture.container.read(relayServerProvider) == fixture.server.url.origin, isTrue);
-  await tester.runAsync(() => tester.tap(find.text(appL10n.remoteSelfHostedEmailSignIn)));
+  // 账号卡片上的自建服务器入口已下线：这里直接拉起登录弹层，只验证登录与会话流程。
+  await tester.runAsync(
+    () => showSelfHostedLogin(tester.element(find.byType(RemoteScreen)), initialServer: fixture.server.url.origin),
+  );
   await _frames(tester);
   expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
   final fields = find.descendant(of: find.byType(SelfHostedLoginSheet), matching: find.byType(TextField));

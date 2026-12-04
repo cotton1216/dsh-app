@@ -35754,18 +35754,6 @@ abstract class L10n {
   /// **'还没装如意AI？在主机上运行 {command}'**
   String remoteSshInstallCommand(String command);
 
-  /// Under the 如意远程card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供'**
-  String remoteRelayProvider(String project);
-
-  /// No description provided for @remoteRelayProviderServer.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供 · 当前服务器 {server}'**
-  String remoteRelayProviderServer(String project, String server);
-
   /// No description provided for @remoteQuotedHostName.
   ///
   /// In zh, this message translates to:
