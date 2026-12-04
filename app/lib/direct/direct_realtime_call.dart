@@ -317,8 +317,8 @@ class DirectRealtimeCall extends ChangeNotifier {
             if (_phase == CallPhase.thinking) _set(CallPhase.listening);
           });
         }
-      case CallError():
-        _error = '麦克风不可用';
+      case CallError(:final reason):
+        _error = reason.isEmpty ? '音频会话被中断' : '音频会话被中断（$reason）';
         unawaited(_end(DirectCallEnd.failed));
       case PlayEvent():
         break;

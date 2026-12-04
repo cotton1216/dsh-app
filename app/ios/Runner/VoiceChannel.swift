@@ -660,22 +660,19 @@ final class IOSSpeechChannel: NSObject, AVSpeechSynthesizerDelegate {
   /// override 被忽略时先关掉语音处理再切，否则免提按钮点了不生效。
   private func applySpeaker(_ on: Bool) {
     let session = AVAudioSession.sharedInstance()
-    // defaultToSpeaker 时 override(.none) 仍然走扬声器：想切回听筒，
-    // 必须把 defaultToSpeaker 去掉后重设 category，再 override。
-    let options: AVAudioSession.CategoryOptions = on ? [.defaultToSpeaker, .allowBluetooth] : [.allowBluetooth]
-    try? session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+    // 不要在这里 setCategory：协调器按 group.installed 校验租约，
+    // 私自改配置会让通话租约被判 replaced，直接挂断（表现为「麦克风不可用」）。
+    // 通话配置本身已不带 defaultToSpeaker，override(.none) 能真正回听筒。
     try? session.setActive(true)
     try? session.overrideOutputAudioPort(on ? .speaker : .none)
     var ports = session.currentRoute.outputs.map(\.portType)
     if ports.contains(.builtInSpeaker) != on {
       trace("call-speaker-locked")
       try? engine.inputNode.setVoiceProcessingEnabled(false)
-      try? session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+      try? engine.start()
       try? session.overrideOutputAudioPort(on ? .speaker : .none)
       ports = session.currentRoute.outputs.map(\.portType)
     }
-    // 重设 category 会让引擎掉线，切完务必把它拉回来。
-    if !engine.isRunning { try? engine.start() }
     trace("call-speaker-\(on ? "on" : "off")-route-\(ports.map(\.rawValue).joined(separator: ","))")
   }
 
