@@ -32,7 +32,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    expect(find.text('实时语音未配置——通话将使用流式话轮回落'), findsOneWidget);
+    expect(find.text('实时语音未开启'), findsOneWidget);
     expect(find.text('语音设置'), findsOneWidget);
 
     // 让页面按正常路径销毁（停表、收尾）。

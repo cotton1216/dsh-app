@@ -5999,6 +5999,24 @@ class L10nEn extends L10n {
   String get companionModeFullHint => 'DSH on the host, with tools and phone control';
 
   @override
+  String get companionModelTitle => 'Her model';
+
+  @override
+  String get companionModelFullHint => 'Her conversation\'s model; her screen remarks and memory use it too';
+
+  @override
+  String get companionModelFlash => 'DeepSeek Flash';
+
+  @override
+  String get companionModelFlashHint => 'Fast and cheap';
+
+  @override
+  String get companionModelPro => 'DeepSeek V4 Pro';
+
+  @override
+  String get companionModelProHint => 'Smarter, a bit slower and costlier';
+
+  @override
   String get companionLightNoKey => 'Light mode needs a DeepSeek API key. Add one in Settings and we can talk.';
 
   @override
@@ -7836,7 +7854,10 @@ class L10nEn extends L10n {
 
   @override
   String get companionScreenHint =>
-      'Watches the screen with you and chimes in when something’s fun—screenshots and text are never saved.';
+      'She watches along and chimes in when something catches her eye. Screenshots and screen text aren’t saved.';
+
+  @override
+  String get companionScreenSwitch => 'Let her watch with you';
 
   @override
   String get companionScreenNeedsAccess =>
@@ -7846,11 +7867,39 @@ class L10nEn extends L10n {
   String get companionScreenAllowProjection => 'Allow screen recording';
 
   @override
-  String get companionScreenVision => 'Allow screen images';
+  String get companionScreenOpenAccessibility => 'Turn on accessibility (recommended)';
+
+  @override
+  String get companionScreenOpenAccessibilityHint => 'Reads the screen better and can see pictures';
+
+  @override
+  String companionScreenMuted(String time) {
+    return 'Quiet until $time';
+  }
+
+  @override
+  String get companionScreenUnmute => 'Resume now';
+
+  @override
+  String get companionScreenStatusOff => 'Off';
+
+  @override
+  String companionScreenStatusWatching(String frequency) {
+    return 'Watching · $frequency';
+  }
+
+  @override
+  String get companionScreenStatusBlind => 'Can’t see the screen — tap to allow';
+
+  @override
+  String get companionScreenStatusAway => 'Turn on “Stay with me” first';
+
+  @override
+  String get companionScreenVision => 'Look at pictures too';
 
   @override
   String get companionScreenVisionHint =>
-      'Needs on-device OCR on to screen images for privacy first. Max 512 px, never saved.';
+      'Sends the picture, not just the text, to a model that can see images, with your last few messages so she can follow along. Checked for private content on the phone first; never saved.';
 
   @override
   String get companionScreenVisionTextOnly =>
@@ -7908,7 +7957,7 @@ class L10nEn extends L10n {
   String get companionScreenLive => 'Live';
 
   @override
-  String get companionScreenLiveHint => 'Keeps watching and can speak up several times a minute';
+  String get companionScreenLiveHint => 'Keeps watching and can speak several times a minute; costs the most';
 
   @override
   String get companionScreenPerHour => 'Most lines an hour';
@@ -7917,11 +7966,24 @@ class L10nEn extends L10n {
   String get companionScreenPerHourNone => 'No limit';
 
   @override
+  String companionScreenPerHourCount(int count) {
+    return '$count';
+  }
+
+  @override
   String get companionScreenUsageAccess => 'Let her know which app you\'re using';
+
+  @override
+  String get companionScreenUsageAccessHint => 'Screen recording needs this to tell which app you’re in';
 
   @override
   String companionScreenCost(String amount) {
     return 'About ¥$amount today';
+  }
+
+  @override
+  String companionScreenCostAtLeast(String amount) {
+    return 'At least ¥$amount today';
   }
 
   @override
@@ -8096,6 +8158,104 @@ class L10nEn extends L10n {
   String companionRosterRemoveConfirm(String name) {
     return 'Remove “$name” from this phone? Her files are deleted; memories and reminders stay.';
   }
+
+  @override
+  String get companionMemoryPaused => 'She can’t save new memories on her own right now';
+
+  @override
+  String get companionMemoryPausedKey => 'Light mode needs a model key on this phone first';
+
+  @override
+  String get companionMemoryPausedModel => 'Her conversation has no model yet';
+
+  @override
+  String get companionMemoryPausedTools => 'This model can’t use memory tools—try another';
+
+  @override
+  String get companionMemoryPausedHost =>
+      'Can’t reach the host; once it’s back, she’ll catch up the next time you talk';
+
+  @override
+  String get companionFloatSetup => 'Open her room to finish setting her up.';
+
+  @override
+  String get companionFloatNotReady => 'She isn’t ready yet—open her room.';
+
+  @override
+  String get companionFloatCheckTurn => 'That didn’t go through—open her room to see this turn.';
+
+  @override
+  String get companionFloatFailed => 'This turn didn’t finish. Open her room to see where it stopped.';
+
+  @override
+  String get companionScreenVisionFailed =>
+      'Pictures failed a few times: a failed glance falls back to text, and pictures are tried again next time';
+
+  @override
+  String get companionAppearanceTitle => 'Room appearance';
+
+  @override
+  String get companionAppearanceSubtitle => 'Accent color, brightness, and backdrop';
+
+  @override
+  String get companionAppearanceTheme => 'Accent color';
+
+  @override
+  String get companionAppearanceFollowApp => 'Match app';
+
+  @override
+  String get companionAppearanceBrightness => 'Brightness';
+
+  @override
+  String get companionAppearanceBackdrop => 'Room backdrop';
+
+  @override
+  String get companionBackdropTheme => 'Ambient glow';
+
+  @override
+  String get companionBackdropWater => 'Ocean scene';
+
+  @override
+  String get companionBackdropScene => 'Curated scenes';
+
+  @override
+  String get companionBackdropImage => 'Custom image';
+
+  @override
+  String get companionSceneAurora => 'Aurora night';
+
+  @override
+  String get companionSceneSunset => 'Warm dusk';
+
+  @override
+  String get companionSceneForest => 'Misty pines';
+
+  @override
+  String get companionSceneSakura => 'Sakura moon';
+
+  @override
+  String get companionBackdropPickImage => 'Choose image';
+
+  @override
+  String get companionBackdropChangeImage => 'Change image';
+
+  @override
+  String get companionBackdropClearImage => 'Remove image';
+
+  @override
+  String get companionBackdropBlur => 'Backdrop blur';
+
+  @override
+  String get companionBackdropDim => 'Backdrop scrim';
+
+  @override
+  String get companionBackdropImageFailed => 'Couldn’t load that image. Try another file.';
+
+  @override
+  String get companionAppearanceReset => 'Reset defaults';
+
+  @override
+  String get companionSpeechPullHint => 'Pull down for history';
 
   @override
   String get automaticDiagnosticsRecover => 'Recover local records';
@@ -11133,7 +11293,11 @@ class L10nEn extends L10n {
 
   @override
   String get feelSoundsHint =>
-      'Short sounds when you send, when a reply finishes or you stop it, when something waits for your OK, for questions, errors, switches, long presses, voice and switching modes. Quiet while the phone is on silent';
+      'Short sounds when you send, when a reply finishes or you stop it, when something waits for your OK, for questions, errors, switches, long presses, voice and switching modes. They follow the media volume (the volume keys set it in the app) and stay quiet while the phone is on silent or vibrate';
+
+  @override
+  String get feelSoundsHintIos =>
+      'Short sounds when you send, when a reply finishes or you stop it, when something waits for your OK, for questions, errors, switches, long presses, voice and switching modes. They follow the ringer volume and stay quiet in silent mode';
 
   @override
   String get feelLaunchSound => 'Launch sound';
@@ -11145,7 +11309,7 @@ class L10nEn extends L10n {
   String get searchKwFeelHaptics => 'vibration,vibrate,haptics,taptic,touch feedback';
 
   @override
-  String get searchKwFeelSounds => 'sound,sounds,sound effects,chime,audio,silent';
+  String get searchKwFeelSounds => 'sound,sounds,sound effects,chime,audio,silent,volume,media volume,ringer';
 
   @override
   String get searchKwFeelLaunchSound => 'launch sound,startup sound,splash,launch screen,chime';
@@ -22965,6 +23129,13 @@ class L10nEn extends L10n {
 
   @override
   String get speechCallCueHint => 'A soft chime when an answer is slow to start';
+
+  @override
+  String get speechCallBackground => 'Keep call in background';
+
+  @override
+  String get speechCallBackgroundHint =>
+      'Keep talking when switching apps or locking the screen; ends if turned off or restricted by the system';
 
   @override
   String get speechLiveSection => 'Live captions';

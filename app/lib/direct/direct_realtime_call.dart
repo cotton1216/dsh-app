@@ -317,6 +317,17 @@ class DirectRealtimeCall extends ChangeNotifier {
             if (_phase == CallPhase.thinking) _set(CallPhase.listening);
           });
         }
+      case CallActionEvent(:final action, :final muted):
+        // 系统通话通知上的按钮，和页面按钮同一套语义。
+        switch (action) {
+          case 'hangUp':
+            unawaited(hangUp());
+          case 'mute' when muted != null:
+            setMuted(muted);
+        }
+      case CallBackgroundEvent():
+        // 上游给系统通话通知用的后台保活信号；直连通话自己维持会话，忽略。
+        break;
       case CallError(:final reason):
         _error = reason.isEmpty ? '音频会话被中断' : '音频会话被中断（$reason）';
         unawaited(_end(DirectCallEnd.failed));
